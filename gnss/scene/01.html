@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時計のずれが距離を狂わせる</title>
+<style>
+:root{--bg:#0b0d12;--line:#2a303b;--dim:#6b7482;--ink:#dfe5ee;--analog:#ff9d3c;--digital:#b48cff;--out:#4be08a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:900px;margin:0 auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:10px;min-height:100%}
+h1{margin:0;font-size:clamp(18px,4.2vw,26px);font-weight:600;letter-spacing:.04em}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+text{fill:var(--dim);font-size:15px;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.val{fill:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}
+.thin{fill:none;stroke-width:1.2}
+.hit{cursor:help}
+input[type=range]{width:100%;accent-color:var(--digital);height:32px;margin:0}
+#tip{position:fixed;z-index:5;max-width:min(300px,86vw);padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#141821;color:var(--ink);font-size:13.5px;line-height:1.55;pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<h1 data-tip="衛星までの距離は、電波が届いた時間から測る">時計のずれが距離を狂わせる</h1>
+<svg id="sc" viewBox="0 0 800 500" role="img" aria-label="3つの衛星からの距離の円と受信機">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)">
+    <g id="rings"></g>
+    <g id="rays"></g>
+    <polygon id="gap" fill="rgba(75,224,138,.10)" stroke="var(--out)" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <g id="dots" filter="url(#glow)"></g>
+    <g id="sats"></g>
+    <g id="rx" class="hit" data-tip="3つの円が1点で交わる所が、受信機の位置になる">
+      <circle id="rxHalo" cx="400" cy="390" r="16" fill="transparent"/>
+      <circle id="rxDot" cx="400" cy="390" r="5" fill="var(--out)" filter="url(#glow)"/>
+      <text x="424" y="396">受信機</text>
+    </g>
+  </g>
+  <g class="hit" data-tip="受信機の時計の進み。1 ns で距離は 30 cm 変わる">
+    <text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486">0 ns</text>
+  </g>
+  <g class="hit" data-tip="どの衛星への距離も、同じだけ伸び縮みする">
+    <text x="776" y="462" text-anchor="end">距離のずれ</text><text id="vD" class="val" x="776" y="486" text-anchor="end">0 m</text>
+  </g>
+</svg>
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="0 にすると、3つの円が1点で交わる">
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg",R=[400,390],S=[[130,120],[395,52],[680,138]],PX=0.42;   // PX: 1 ns を何 px に描くか（誇張）
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;}
+  var rings=[],dots=[],G=function(i){return document.getElementById(i);};
+  var d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);});
+  S.forEach(function(s,i){
+    el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.28,"stroke-width":1},G("rays"));
+    var c=el("circle",{cx:s[0],cy:s[1],r:d0[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":.9,"data-tip":"測った距離の円。届いた時間 × 光の速さで決まる"},G("rings"));
+    el("circle",{cx:s[0],cy:s[1],r:d0[i],fill:"none",stroke:"transparent","stroke-width":16,class:"hit","data-tip":"測った距離の円。届いた時間 × 光の速さで決まる"},G("rings")); rings.push([c,G("rings").lastChild]);
+    var g=el("g",{class:"hit","data-tip":"位置の分かった衛星。送った時刻を電波に載せる"},G("sats"));
+    el("circle",{cx:s[0],cy:s[1],r:18,fill:"transparent"},g);
+    el("rect",{x:s[0]-7,y:s[1]-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);
+    el("line",{x1:s[0]-19,y1:s[1],x2:s[0]-7,y2:s[1],stroke:"var(--ink)","stroke-width":1.2},g);
+    el("line",{x1:s[0]+7,y1:s[1],x2:s[0]+19,y2:s[1],stroke:"var(--ink)","stroke-width":1.2},g);
+    el("text",{x:s[0]+(i===2?-24:24),y:s[1]-12,"text-anchor":i===2?"end":"start"},g).textContent="衛星";
+    for(var k=0;k<3;k++)dots.push({i:i,ph:k/3,e:el("circle",{r:3.2,fill:"var(--analog)"},G("dots"))});
+  });
+  function isect(a,ra,b,rb){var dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>ra+rb||d<Math.abs(ra-rb))return null;
+    var t=(ra*ra-rb*rb+d*d)/(2*d),h=Math.sqrt(Math.max(0,ra*ra-t*t)),mx=a[0]+t*dx/d,my=a[1]+t*dy/d;
+    var p=[mx-h*dy/d,my+h*dx/d],q=[mx+h*dy/d,my-h*dx/d];
+    return Math.hypot(p[0]-R[0],p[1]-R[1])<Math.hypot(q[0]-R[0],q[1]-R[1])?p:q;}
+  var b=0;
+  function upd(){b=+G("s").value;var r=d0.map(function(d){return d+b*PX;});
+    rings.forEach(function(c,i){c[0].setAttribute("r",r[i]);c[1].setAttribute("r",r[i]);});
+    var P=[isect(S[0],r[0],S[1],r[1]),isect(S[1],r[1],S[2],r[2]),isect(S[2],r[2],S[0],r[0])];
+    G("gap").setAttribute("points",P.every(Boolean)&&b!==0?P.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" "):"");
+    var ok=b===0;G("rxDot").setAttribute("r",ok?7:4);G("rxDot").setAttribute("fill-opacity",ok?1:.45);
+    G("vT").textContent=(b>0?"+":b<0?"−":"")+Math.abs(b)+" ns";
+    var m=Math.round(Math.abs(b)*0.299792458);G("vD").textContent=(b>0?"+":b<0?"−":"")+m+" m";}
+  G("s").addEventListener("input",upd);upd();
+  var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function frame(t){dots.forEach(function(d){var u=still?d.ph:(t/2600+d.ph)%1,s=S[d.i];
+      d.e.setAttribute("cx",s[0]+(R[0]-s[0])*u);d.e.setAttribute("cy",s[1]+(R[1]-s[1])*u);d.e.setAttribute("opacity",Math.min(1,u*8,(1-u)*8));});
+    if(!still)requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+  var tip=G("tip");
+  function show(e){var h=e.target.closest("[data-tip]");if(!h){tip.classList.remove("on");return;}
+    tip.textContent=h.getAttribute("data-tip");tip.classList.add("on");
+    var x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+18;if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-12;
+    tip.style.left=Math.max(8,x)+"px";tip.style.top=Math.max(8,y)+"px";}
+  document.addEventListener("pointermove",show);document.addEventListener("pointerdown",show);
+  document.addEventListener("pointerleave",function(){tip.classList.remove("on");});
+})();
+</script>
+</body>
+</html>
