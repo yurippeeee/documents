@@ -3,42 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時計のずれが距離を狂わせる</title>
+<title>時計がずれると位置もずれる</title>
 <link rel="stylesheet" href="scene.css">
 </head>
 <body>
 <main>
-<header><h1 data-tip="衛星までの距離は、電波が届いた時間から測る">時計のずれが距離を狂わせる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="時計のずれが距離を狂わせる">
+<header><h1 data-tip="円が 2 つなら必ず交わるので、ずれに気づけない">時計がずれると位置もずれる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="時計がずれると位置もずれる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><polygon id="gap" fill="rgba(75,224,138,.10)" stroke="var(--out)" stroke-width="1.2" stroke-dasharray="4 4"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
-    <g class="hit" data-tip="3つの円が1点で交わる所が、受信機の位置になる"><circle cx="400" cy="390" r="16" fill="transparent"/><circle id="rxDot" cx="400" cy="390" r="5" fill="var(--out)" filter="url(#glow)"/><text x="424" y="396">受信機</text></g>
+
+  <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><line id="err" stroke="var(--out)" stroke-width="1.6" stroke-dasharray="3 4"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
+    <g class="hit" data-tip="受信機が本当にいる場所"><circle cx="400" cy="370" r="16" fill="transparent"/><circle cx="400" cy="370" r="7" class="thin" stroke="var(--ink)"/><text x="386" y="402" text-anchor="end">本当の位置</text></g>
+    <circle id="est" r="6" fill="var(--out)" filter="url(#glow)" class="hit" data-tip="受信機が求めた位置。2 つの円の交わる点"/>
   </g>
-  <g class="hit" data-tip="受信機の時計の進み。1 ns で距離は 30 cm 変わる"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="どの衛星への距離も、同じだけ伸び縮みする"><text x="776" y="462" text-anchor="end">距離のずれ</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit" data-tip="受信機の時計の進み。受信機自身は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="求めた位置が、本当の位置から離れた距離"><text x="776" y="462" text-anchor="end">位置のずれ</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="0 にすると、3つの円が1点で交わる">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="ずらしても円は交わり続け、点だけが動く">
 </main>
 <script src="scene.js"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,R=[400,390],S=[[130,120],[395,52],[680,138]],PX=0.42,rings=[];
+(function(){var G=SC.G,el=SC.el,R=[400,370],S=[[150,120],[650,150]],PX=0.42,rings=[];
   var d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);});
-  S.forEach(function(s,i){var T="測った距離の円。届いた時間 × 光の速さで決まる";
-    el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.28},G("rays"));
-    rings.push([el("circle",{cx:s[0],cy:s[1],r:d0[i],class:"thin",stroke:"var(--digital)"},G("rings")),el("circle",{cx:s[0],cy:s[1],r:d0[i],fill:"none",stroke:"transparent","stroke-width":16,class:"hit","data-tip":T},G("rings"))]);
-    SC.sat(G("sats"),s[0],s[1],"位置の分かった衛星。送った時刻を電波に載せる","衛星",i===2?"end":"start");SC.flow(G("dots"),s,R);});
-  function isect(a,ra,b,rb){var dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>ra+rb||d<Math.abs(ra-rb))return null;
+  S.forEach(function(s,i){el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.28},G("rays"));
+    rings.push(el("circle",{cx:s[0],cy:s[1],r:d0[i],class:"thin hit",stroke:"var(--digital)","data-tip":"測った距離の円。時計のずれの分だけ伸び縮みする"},G("rings")));
+    SC.sat(G("sats"),s[0],s[1],"位置の分かった衛星","衛星",i===1?"end":"start");SC.flow(G("dots"),s,R);});
+  function upd(){var b=+G("s").value,ra=d0[0]+b*PX,rb=d0[1]+b*PX,a=S[0],c=S[1],dx=c[0]-a[0],dy=c[1]-a[1],d=Math.hypot(dx,dy);
+    rings[0].setAttribute("r",ra);rings[1].setAttribute("r",rb);
     var t=(ra*ra-rb*rb+d*d)/(2*d),h=Math.sqrt(Math.max(0,ra*ra-t*t)),mx=a[0]+t*dx/d,my=a[1]+t*dy/d,p=[mx-h*dy/d,my+h*dx/d],q=[mx+h*dy/d,my-h*dx/d];
-    return Math.hypot(p[0]-R[0],p[1]-R[1])<Math.hypot(q[0]-R[0],q[1]-R[1])?p:q;}
-  function upd(){var b=+G("s").value,r=d0.map(function(d){return d+b*PX;});
-    rings.forEach(function(c,i){c[0].setAttribute("r",r[i]);c[1].setAttribute("r",r[i]);});
-    var P=[isect(S[0],r[0],S[1],r[1]),isect(S[1],r[1],S[2],r[2]),isect(S[2],r[2],S[0],r[0])];
-    G("gap").setAttribute("points",P.every(Boolean)&&b!==0?P.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" "):"");
-    G("rxDot").setAttribute("r",b===0?7:4);G("rxDot").setAttribute("fill-opacity",b===0?1:.45);
-    G("vT").textContent=SC.sgn(b)+Math.abs(b)+" ns";G("vD").textContent=SC.sgn(b)+Math.round(Math.abs(b)*0.299792458)+" m";}
+    if(q[1]>p[1])p=q;   // 下の交点（受信機の側）
+    G("est").setAttribute("cx",p[0]);G("est").setAttribute("cy",p[1]);
+    var e=G("err");e.setAttribute("x1",R[0]);e.setAttribute("y1",R[1]);e.setAttribute("x2",p[0]);e.setAttribute("y2",p[1]);
+    G("vT").textContent=SC.sgn(b)+Math.abs(b)+" ns";G("vD").textContent=Math.round(Math.hypot(p[0]-R[0],p[1]-R[1])/PX*0.299792458)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(3);})();
 </script>
 </body>
