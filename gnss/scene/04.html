@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>未知数は4つ、衛星も4つ</title>
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<main>
+<header><h1 data-tip="衛星 1 つで式が 1 本。未知数の数だけ式が要る">未知数は4つ、衛星も4つ</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="未知数は4つ、衛星も4つ">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><path d="M40,330 Q400,250 760,330" class="thin" stroke="var(--line)"/><g id="rays"></g><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
+    <g class="hit" data-tip="4 つそろうと、位置と時計のずれが決まる"><circle cx="400" cy="300" r="16" fill="transparent"/><circle id="rxDot" cx="400" cy="300" r="5" fill="var(--out)" filter="url(#glow)"/></g>
+  </g>
+  <g id="slots"></g>
+  <g class="hit" data-tip="擬似距離の式の数 = 使う衛星の数"><text x="776" y="462" text-anchor="end">式の数</text><text id="vN" class="val" x="776" y="486" text-anchor="end"></text></g>
+</svg>
+<input id="s" type="range" min="0" max="4" step="1" value="1" aria-label="使う衛星の数" data-tip="衛星を 1 つずつ増やす">
+</main>
+<script src="scene.js"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,R=[400,300],S=[[120,150],[310,60],[520,80],[690,170]],n=1,rays=[],sl=[];
+  S.forEach(function(s,i){rays.push(el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays")));
+    SC.sat(G("sats"),s[0],s[1],"この衛星の擬似距離が、式を 1 本くれる",i===0?"衛星":null);SC.flow(G("dots"),s,R,function(){return i<n;});});
+  [["x","受信機の位置（東西）"],["y","受信機の位置（南北）"],["z","受信機の位置（高さ）"],["時計","受信機の時計のずれ。これも未知数"]].forEach(function(u,k){
+    var x=24+k*92,g=el("g",{class:"hit","data-tip":u[1]},G("slots"));
+    sl.push(el("rect",{x:x,y:440,width:80,height:46,rx:8,class:"thin",stroke:"var(--digital)"},g));
+    el("text",{x:x+40,y:469,"text-anchor":"middle",class:"val",style:"stroke:none"},g,u[0]);});
+  function upd(){n=+G("s").value;rays.forEach(function(l,i){l.setAttribute("opacity",i<n?1:0);});
+    sl.forEach(function(r,k){var ok=n>=4;r.setAttribute("stroke",ok?"var(--out)":"var(--digital)");r.setAttribute("fill",ok?"rgba(75,224,138,.16)":k<n?"rgba(180,140,255,.14)":"none");});
+    G("rxDot").setAttribute("r",n>=4?8:4);G("rxDot").setAttribute("fill-opacity",n>=4?1:.35);G("vN").textContent=n+" / 4";}
+  G("s").addEventListener("input",upd);upd();SC.init(4);})();
+</script>
+</body>
+</html>

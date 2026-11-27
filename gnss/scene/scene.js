@@ -1,0 +1,33 @@
+/* 図解シーンの共通部品: SVG の要素づくり・ホバーの説明・流れる光る点・前後のシーンへの移動 */
+var SC=(function(){
+  var NS="http://www.w3.org/2000/svg",TOTAL=6;
+  function G(i){return document.getElementById(i);}
+  function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
+  function sat(p,x,y,tip,label,anchor){var g=el("g",{class:"hit","data-tip":tip},p);
+    el("circle",{cx:x,cy:y,r:20,fill:"transparent"},g);
+    el("rect",{x:x-7,y:y-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);
+    el("line",{x1:x-19,y1:y,x2:x-7,y2:y,stroke:"var(--ink)","stroke-width":1.2},g);
+    el("line",{x1:x+7,y1:y,x2:x+19,y2:y,stroke:"var(--ink)","stroke-width":1.2},g);
+    if(label)el("text",{x:x+(anchor==="end"?-24:24),y:y-12,"text-anchor":anchor||"start"},g,label);return g;}
+  var still=matchMedia("(prefers-reduced-motion:reduce)").matches,flows=[],ticks=[];
+  /* a から b へ流れる光る点。on() が false の間は消す */
+  function flow(p,a,b,on,n,col){for(var k=0;k<(n||3);k++)flows.push({a:a,b:b,on:on||function(){return true;},ph:k/(n||3),e:el("circle",{r:3.2,fill:col||"var(--analog)"},p)});}
+  function frame(t){flows.forEach(function(d){var u=still?d.ph:(t/2600+d.ph)%1,a=typeof d.a==="function"?d.a():d.a,b=typeof d.b==="function"?d.b():d.b;
+      d.e.setAttribute("cx",a[0]+(b[0]-a[0])*u);d.e.setAttribute("cy",a[1]+(b[1]-a[1])*u);d.e.setAttribute("opacity",d.on()?Math.min(1,u*8,(1-u)*8):0);});
+    ticks.forEach(function(f){f(t);});if(!still)requestAnimationFrame(frame);}
+  function tick(f){ticks.push(f);}
+  function sgn(v){return v>0?"+":v<0?"−":"";}
+  function init(n){
+    var h=document.querySelector("header"),nav=document.createElement("nav"),f=function(k){return String(k).padStart(2,"0")+".html";};
+    nav.innerHTML='<a href="'+f(n-1)+'" aria-label="前へ"'+(n<=1?' class="off"':'')+'>‹</a><span>'+n+'/'+TOTAL+'</span><a href="'+f(n+1)+'" aria-label="次へ"'+(n>=TOTAL?' class="off"':'')+'>›</a>';
+    h.appendChild(nav);
+    var tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
+    function show(e){var q=e.target.closest&&e.target.closest("[data-tip]");if(!q){tip.classList.remove("on");return;}
+      tip.textContent=q.getAttribute("data-tip");tip.classList.add("on");
+      var x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+18;if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-12;
+      tip.style.left=Math.max(8,x)+"px";tip.style.top=Math.max(8,y)+"px";}
+    document.addEventListener("pointermove",show);document.addEventListener("pointerdown",show);
+    document.addEventListener("keydown",function(e){if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"&&n<TOTAL)location.href=f(n+1);if(e.key==="ArrowLeft"&&n>1)location.href=f(n-1);});
+    requestAnimationFrame(frame);}
+  return {G:G,el:el,sat:sat,flow:flow,tick:tick,sgn:sgn,init:init,still:still};
+})();

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空のどこに見えるか</title>
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<main>
+<header><h1 data-tip="受信機から見上げた空。中心が真上、外の円が地平線">空のどこに見えるか</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="空のどこに見えるか">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)">
+    <circle cx="400" cy="225" r="190" class="thin hit" stroke="var(--ink)" data-tip="地平線（仰角 0°）。これより外は見えない"/>
+    <circle cx="400" cy="225" r="126.7" class="thin" stroke="var(--line)"/><circle cx="400" cy="225" r="63.3" class="thin" stroke="var(--line)"/>
+    <line x1="400" y1="35" x2="400" y2="415" stroke="var(--line)"/><line x1="210" y1="225" x2="590" y2="225" stroke="var(--line)"/>
+    <circle cx="400" cy="225" r="4" fill="var(--out)" filter="url(#glow)" class="hit" data-tip="真上（仰角 90°）"/>
+    <g id="trk"></g><g id="svs" filter="url(#glow)"></g>
+    <text x="400" y="26" text-anchor="middle">北</text><text x="604" y="230">東</text><text x="400" y="438" text-anchor="middle">南</text><text x="196" y="230" text-anchor="end">西</text>
+  </g>
+  <g class="hit" data-tip="時刻を進めると、衛星が空を動いていく"><text x="24" y="462">時刻</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="地平線より上にある GPS 衛星の数（東京の例）"><text x="776" y="462" text-anchor="end">見える数</text><text id="vN" class="val" x="776" y="486" text-anchor="end"></text></g>
+</svg>
+<input id="s" type="range" min="0" max="12" step="0.05" value="0" aria-label="時刻" data-tip="12 時間で、衛星は軌道をほぼ 1 周する">
+</main>
+<script src="scene.js"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,sv=[],C=[400,225],RR=190;
+  // 近似の配置: 6 つの軌道面に 4 機ずつの円軌道
+  for(var p=0;p<6;p++)for(var k=0;k<4;k++)sv.push({O:p*60*D,u0:(k*90+p*15)*D,e:el("circle",{r:4.5,fill:"var(--analog)",class:"hit","data-tip":"GPS 衛星。中心に近いほど高く見える"},G("svs")),t:el("path",{class:"thin",stroke:"var(--digital)","stroke-opacity":.45},G("trk"))});
+  var rx=[RE*Math.cos(LAT)*Math.cos(LON),RE*Math.cos(LAT)*Math.sin(LON),RE*Math.sin(LAT)];
+  function elaz(s,t){var u=s.u0+W*t,O=s.O-WE*t,x=A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),y=A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),z=A*Math.sin(u)*Math.sin(INC);
+    var dx=x-rx[0],dy=y-rx[1],dz=z-rx[2],e=-Math.sin(LON)*dx+Math.cos(LON)*dy,n=-Math.sin(LAT)*Math.cos(LON)*dx-Math.sin(LAT)*Math.sin(LON)*dy+Math.cos(LAT)*dz,
+      up=Math.cos(LAT)*Math.cos(LON)*dx+Math.cos(LAT)*Math.sin(LON)*dy+Math.sin(LAT)*dz;
+    return [Math.atan2(up,Math.hypot(e,n)),Math.atan2(e,n)];}
+  function xy(q){var r=RR*(1-q[0]/(Math.PI/2));return [C[0]+r*Math.sin(q[1]),C[1]-r*Math.cos(q[1])];}
+  function upd(){var t=+G("s").value,n=0;sv.forEach(function(s){var q=elaz(s,t),vis=q[0]>0;if(vis)n++;var p=xy(q);
+      s.e.setAttribute("cx",p[0]);s.e.setAttribute("cy",p[1]);s.e.setAttribute("opacity",vis?1:0);
+      var d="";for(var j=0;j<=10;j++){var qq=elaz(s,t-j*0.1);if(qq[0]<=0)break;var pp=xy(qq);d+=(j?"L":"M")+pp[0].toFixed(1)+","+pp[1].toFixed(1);}
+      s.t.setAttribute("d",vis?d:"");});
+    G("vT").textContent=t.toFixed(1)+" h";G("vN").textContent=n+" 機";}
+  G("s").addEventListener("input",upd);upd();SC.init(6);})();
+</script>
+</body>
+</html>

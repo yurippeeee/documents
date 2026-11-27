@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高いほどゆっくり回る</title>
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<main>
+<header><h1 data-tip="軌道の高さで、1 周にかかる時間が決まる">高いほどゆっくり回る</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="高いほどゆっくり回る">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)">
+    <circle id="orb" cx="400" cy="235" class="thin hit" stroke="var(--digital)" stroke-opacity=".8" data-tip="衛星の軌道。高さはスライダーで変わる"/>
+    <circle cx="400" cy="235" r="36" class="thin hit" stroke="var(--ink)" data-tip="地球。1 日に 1 回まわる"/>
+    <line id="los" stroke="var(--analog)" stroke-opacity=".5"/>
+    <circle id="gnd" r="4.5" fill="var(--out)" filter="url(#glow)" class="hit" data-tip="地上の受信機。地球と一緒に回る"/>
+    <circle id="sv" r="5" fill="var(--analog)" filter="url(#glow)"/>
+  </g>
+  <g class="hit" data-tip="地表からの高さ。GPS は約 20 200 km"><text x="24" y="462">高さ</text><text id="vH" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="1 周の時間。約 24 時間なら地上から止まって見える"><text x="776" y="462" text-anchor="end">周期</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
+</svg>
+<input id="s" type="range" min="400" max="36000" step="200" value="20200" aria-label="軌道の高さ" data-tip="低い軌道 〜 GPS 〜 静止軌道">
+</main>
+<script src="scene.js"></script>
+<script>
+(function(){var G=SC.G,C=[400,235],RE=6371,MU=398600.4418,K=36/RE,T=1,a=1,ph=0,th=0,last=null,HPS=1.6;   // HPS: 1 秒に進める時間 [h]
+  function upd(){var h=+G("s").value;a=RE+h;T=2*Math.PI*Math.sqrt(a*a*a/MU)/3600;G("orb").setAttribute("r",a*K);
+    G("vH").textContent=h.toLocaleString("ja-JP").replace(/,/g," ")+" km";G("vP").textContent=T.toFixed(1)+" h";draw();}
+  function draw(){var r=a*K,sx=C[0]+r*Math.cos(ph),sy=C[1]-r*Math.sin(ph),gx=C[0]+36*Math.cos(th),gy=C[1]-36*Math.sin(th);
+    G("sv").setAttribute("cx",sx);G("sv").setAttribute("cy",sy);G("gnd").setAttribute("cx",gx);G("gnd").setAttribute("cy",gy);
+    var vis=(sx-gx)*Math.cos(th)+(-(sy-gy))*Math.sin(th)>0,l=G("los");l.setAttribute("x1",gx);l.setAttribute("y1",gy);l.setAttribute("x2",sx);l.setAttribute("y2",sy);l.setAttribute("opacity",vis?1:0);}
+  SC.tick(function(t){if(last!=null){var dh=(t-last)/1000*HPS;ph+=2*Math.PI*dh/T;th+=2*Math.PI*dh/23.934;}last=t;draw();});
+  G("s").addEventListener("input",upd);upd();SC.init(5);})();
+</script>
+</body>
+</html>
