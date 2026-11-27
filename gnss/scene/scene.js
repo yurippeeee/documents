@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・ホバーの説明・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=5;
+  var NS="http://www.w3.org/2000/svg",TOTAL=6;
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{class:"hit","data-tip":tip},p);
@@ -8,7 +8,7 @@ var SC=(function(){
     el("rect",{x:x-7,y:y-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);
     el("line",{x1:x-19,y1:y,x2:x-7,y2:y,stroke:"var(--ink)","stroke-width":1.2},g);
     el("line",{x1:x+7,y1:y,x2:x+19,y2:y,stroke:"var(--ink)","stroke-width":1.2},g);
-    if(label)el("text",{x:x+(anchor==="end"?-24:24),y:y-12,"text-anchor":anchor||"start"},g,label);return g;}
+    if(label)el("text",{x:x+(anchor==="end"?-24:24),y:y-22,"text-anchor":anchor||"start"},g,label);return g;}
   var still=matchMedia("(prefers-reduced-motion:reduce)").matches,flows=[],ticks=[];
   /* a から b へ流れる光る点。on() が false の間は消す */
   function flow(p,a,b,on,n,col){for(var k=0;k<(n||3);k++)flows.push({a:a,b:b,on:on||function(){return true;},ph:k/(n||3),e:el("circle",{r:3.2,fill:col||"var(--analog)"},p)});}
