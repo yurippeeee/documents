@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2本の線の交点が位置になる</title>
-<link rel="stylesheet" href="scene.css?v=1795935580">
+<link rel="stylesheet" href="scene.css?v=1795935864">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="円は動くが、差で決まる線と交点は動かない">
 </main>
-<script src="scene.js?v=1795935580"></script>
+<script src="scene.js?v=1795935864"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],hy=[];
   S.forEach(function(s,i){rings.push(el("circle",{cx:s[0],cy:s[1],class:"thin hit",stroke:"var(--digital)","stroke-opacity":.4,"stroke-dasharray":"3 5","data-tip":"測ったままの距離の円。時計のずれで伸び縮みする"},G("rings")));
