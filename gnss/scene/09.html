@@ -3,38 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>差が同じ点は線になる</title>
-<link rel="stylesheet" href="scene.css?v=1795935864">
+<title>差 48 m の場所を探す</title>
+<link rel="stylesheet" href="scene.css?v=1795936241">
 </head>
 <body>
 <main>
-<header><h1 data-tip="②までと①までの差が同じになる場所を、全部つないだ線">差が同じ点は線になる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="差が同じ点は線になる">
+<header><h1 data-tip="前の図で出た差 48 m と同じ差になる場所を、平面の全部から探す">差 48 m の場所を探す</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="差 48 m の場所を探す">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+    <clipPath id="rv"><rect id="rvr" x="0" y="0" width="0" height="440"/></clipPath>
   </defs>
-
-  <g clip-path="url(#cp)"><path id="hy" class="thin" stroke="var(--digital)" stroke-width="2"/><g id="pic"></g></g>
-  <g class="hit" data-tip="いまの点から衛星②までの距離"><text x="24" y="462">②まで</text><text id="vA" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="いまの点から衛星①までの距離"><text x="400" y="462" text-anchor="middle">①まで</text><text id="vB" class="val" x="400" y="486" text-anchor="middle"></text></g>
-  <path d="M226,474h14M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-  <g class="hit" data-tip="線の上なら、どこでも同じ値になる"><text x="776" y="462" text-anchor="end">差</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g clip-path="url(#cp)"><g id="grid"></g><g clip-path="url(#rv)"><path id="hy" class="thin" stroke="var(--out)" stroke-width="2"/><g id="hit"></g></g><g id="pic"></g></g>
+  <g class="hit" data-tip="いまの点から②までの距離 − ①までの距離"><text x="24" y="462">ここの②−①</text><text id="vA" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="前の図の引き算の答え。時計のずれは入っていない"><text x="776" y="462" text-anchor="end">測った②−①</text><text class="val" x="776" y="486" text-anchor="end" fill="var(--out)">48 m</text></g>
 </svg>
-<input id="s" type="range" min="-100" max="100" step="1" value="0" aria-label="線の上の点の位置" data-tip="点を線に沿って動かす。2 本の距離は変わるが差は同じ">
+<input id="s" type="range" min="40" max="760" step="2" value="250" aria-label="調べる場所" data-tip="調べる場所を左から右へ進める。差が合う点だけ緑で残る">
 </main>
-<script src="scene.js?v=1795935864"></script>
+<script src="scene.js?v=1795936241"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});var pg=G("pic"),F1=S[1],F2=S[0],cx=(F1[0]+F2[0])/2,cy=(F1[1]+F2[1])/2,dx=F2[0]-F1[0],dy=F2[1]-F1[1],c=Math.hypot(dx,dy)/2,ux=dx/(2*c),uy=dy/(2*c),a=(d0[1]-d0[0])/2,b=Math.sqrt(c*c-a*a);
-  function P(t){var x=a*Math.cosh(t),y=b*Math.sinh(t);return [cx+x*ux-y*uy,cy+x*uy+y*ux];}
-  var d="";for(var k=-70;k<=70;k++){var p=P(k/25);d+=(k>-70?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}G("hy").setAttribute("d",d);
-  var t0=Math.asinh(((R[0]-cx)*(-uy)+(R[1]-cy)*ux)/b);
-  var l1=el("line",{x1:S[1][0],y1:S[1][1],stroke:"var(--ink)","stroke-width":1.4},pg),l2=el("line",{x1:S[0][0],y1:S[0][1],stroke:"var(--ink)","stroke-width":1.4},pg);
-  S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]);if(i===2)q.setAttribute("opacity",.3);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:i===2?.3:1},pg,N[i]);});
-  var dot=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"線の上の点。受信機はこの線のどこかにいる"},pg);
-  function upd(){var p=P(t0+(+G("s").value)/100*1.1),A=Math.hypot(p[0]-S[1][0],p[1]-S[1][1])*M,B=Math.hypot(p[0]-S[0][0],p[1]-S[0][1])*M;
-    dot.setAttribute("cx",p[0]);dot.setAttribute("cy",p[1]);l1.setAttribute("x2",p[0]);l1.setAttribute("y2",p[1]);l2.setAttribute("x2",p[0]);l2.setAttribute("y2",p[1]);
-    G("vA").textContent=Math.round(A)+" m";G("vB").textContent=Math.round(B)+" m";G("vC").textContent=Math.round(A-B)+" m";}
+(function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),pg=G("pic");
+  function D(p,i){return Math.hypot(p[0]-S[i][0],p[1]-S[i][1]);}
+  // 衛星 i までの距離 − 衛星 j までの距離 が、本当の位置での値と同じになる点の集まり（双曲線の片方の枝）
+  function hyp(i,j){var F1=S[i],F2=S[j],cx=(F1[0]+F2[0])/2,cy=(F1[1]+F2[1])/2,dx=F2[0]-F1[0],dy=F2[1]-F1[1],c=Math.hypot(dx,dy)/2,ux=dx/(2*c),uy=dy/(2*c),a=(d0[i]-d0[j])/2,b=Math.sqrt(c*c-a*a);
+    function P(t){var x=a*Math.cosh(t),y=b*Math.sinh(t);return [cx+x*ux-y*uy,cy+x*uy+y*ux];}
+    var d="";for(var k=-300;k<=300;k++){var p=P(k/100);d+=(k>-300?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
+    return {P:P,d:d,t0:Math.asinh(((R[0]-cx)*(-uy)+(R[1]-cy)*ux)/b)};}
+  function sats(dimI){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]),o=i===dimI?.3:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
+  var h=hyp(1,0);G("hy").setAttribute("d",h.d);
+  var gd=[];for(var x=40;x<=760;x+=40)for(var y=40;y<=420;y+=38)gd.push([x,el("circle",{cx:x,cy:y,r:1.7,fill:"var(--dim)",opacity:0},G("grid"))]);
+  var last=null;for(var k=-300;k<=300;k++){var p=h.P(k/100);if(p[1]<10||p[1]>430||p[0]<10||p[0]>790)continue;if(!last||Math.hypot(p[0]-last[0],p[1]-last[1])>=24){el("circle",{cx:p[0],cy:p[1],r:3.4,fill:"var(--out)",class:"hit","data-tip":"ここも差が 48 m。合う点をつなぐと線になる"},G("hit"));last=p;}}
+  var sc=el("line",{y1:20,y2:430,stroke:"var(--dim)","stroke-dasharray":"2 5",class:"hit","data-tip":"ここより左は調べ終わった所"},pg),
+      l1=el("line",{x1:S[1][0],y1:S[1][1],"stroke-width":1.4},pg),l2=el("line",{x1:S[0][0],y1:S[0][1],"stroke-width":1.4},pg);
+  sats(2);
+  el("circle",{cx:R[0],cy:R[1],r:11,class:"thin hit",stroke:"var(--ink)","stroke-dasharray":"2 3","data-tip":"本当の位置。受信機はまだ知らない"},pg);
+  var dot=el("circle",{cy:R[1],r:6,class:"hit","data-tip":"いま調べている点"},pg);
+  function upd(){var x=+G("s").value,p=[x,R[1]],v=Math.round((D(p,1)-D(p,0))*M),ok=v===48,c=ok?"var(--out)":"var(--ink)";
+    G("rvr").setAttribute("width",x+2);sc.setAttribute("x1",x);sc.setAttribute("x2",x);gd.forEach(function(g){g[1].setAttribute("opacity",g[0]<=x?.55:0);});
+    dot.setAttribute("cx",x);dot.setAttribute("fill",c);if(ok)dot.setAttribute("filter","url(#glow)");else dot.removeAttribute("filter");
+    [l1,l2].forEach(function(l){l.setAttribute("x2",x);l.setAttribute("y2",R[1]);l.setAttribute("stroke",c);l.setAttribute("stroke-opacity",ok?1:.5);});
+    G("vA").textContent=(v<0?"−":"")+Math.abs(v)+" m";G("vA").style.fill=ok?"var(--out)":"";}
   G("s").addEventListener("input",upd);upd();SC.init(9);})();
 </script>
 </body>
