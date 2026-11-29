@@ -3,46 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そろえて引くと、ずれが消える</title>
+<title>平面でも同じだけ長くなる</title>
 <link rel="stylesheet" href="scene.css">
 </head>
 <body>
 <main>
-<header><h1 data-tip="2 本の棒の先（橙）をそろえると、残りの差に橙が入らない">そろえて引くと、ずれが消える</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そろえて引くと、ずれが消える">
+<header><h1 data-tip="前の図を平面にした。測った距離は 3 本とも同じだけ長い">平面でも同じだけ長くなる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="平面でも同じだけ長くなる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
 
-  <g id="pic"></g><g id="sc"></g>
-  <g class="hit" data-tip="本当のずれ。橙の長さを変える"><text x="24" y="486">時計のずれ</text></g>
+  <g id="pic" clip-path="url(#cp)"></g>
+  <g class="hit" data-tip="本当のずれ。受信機は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="測った距離が、本当の距離より長い分。3 本とも同じ"><text x="776" y="462" text-anchor="end">行き過ぎ</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="橙は伸び縮みするが、緑の差は変わらない">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="ずらすと、3 本の線が同じ長さだけ伸び縮みする">
 </main>
 <script src="scene.js"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});var pg=G("pic"),g=G("sc"),K=0.5,OX=-20,OY=40,XR=770,ln=[],tl=[],pairs=[];
-  function mp(p){return [OX+p[0]*K,OY+p[1]*K];}
-  // 左: 前の図を小さくしたもの
-  S.forEach(function(s,i){var q=mp(s);ln.push(el("line",{x1:q[0],y1:q[1],stroke:"var(--digital)","stroke-width":1.4},pg));tl.push(el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round"},pg));
-    el("circle",{cx:q[0],cy:q[1],r:4,fill:"var(--ink)"},pg);el("text",{x:q[0]+(i===2?-12:12),y:q[1]-8,"text-anchor":i===2?"end":"start",class:"val"},pg,N[i]);});
-  var r0=mp(R);el("circle",{cx:r0[0],cy:r0[1],r:5,class:"thin hit",stroke:"var(--ink)",fill:"var(--bg)","data-tip":"受信機"},pg);
-  // 右: 2 本ずつ、先（右の端）をそろえて並べる
-  [[1,0],[2,1]].forEach(function(q,k){var y=90+k*150,o={a:q[0],b:q[1],bars:[],tails:[],tags:[]};
-    [q[0],q[1]].forEach(function(i,j){var yy=y+j*34;
-      o.bars.push(el("rect",{y:yy,height:24,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit","data-tip":"左の図の線"+N[i]+"と同じ長さの棒"},g));
-      o.tails.push(el("rect",{y:yy,height:24,rx:3,fill:"rgba(255,157,60,.28)",stroke:"var(--analog)","stroke-width":1.2,class:"hit","data-tip":"時計のずれの分。どの棒も同じ長さ"},g));
-      o.tags.push(el("text",{y:yy+17,"text-anchor":"end",class:"val"},g,N[i]));});
-    o.diff=el("rect",{y:y,height:24,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.6,class:"hit","data-tip":"長いほうの棒の、はみ出した分。これが 2 本の差"},g);
-    o.val=el("text",{y:y+86,class:"val"},g);pairs.push(o);});
-  function upd(){var ns=+G("s").value,bp=ns*PX;
-    S.forEach(function(s,i){var ux=(R[0]-s[0])/d0[i],uy=(R[1]-s[1])/d0[i],e=mp([s[0]+ux*(d0[i]+bp),s[1]+uy*(d0[i]+bp)]);
-      ln[i].setAttribute("x2",e[0]);ln[i].setAttribute("y2",e[1]);tl[i].setAttribute("x1",r0[0]);tl[i].setAttribute("y1",r0[1]);tl[i].setAttribute("x2",e[0]);tl[i].setAttribute("y2",e[1]);tl[i].setAttribute("stroke-dasharray",bp>=0?"":"1 7");});
-    pairs.forEach(function(o){[o.a,o.b].forEach(function(i,j){var len=d0[i]+bp,x=XR-len;o.bars[j].setAttribute("x",x);o.bars[j].setAttribute("width",len);o.tags[j].setAttribute("x",x-10);
-        o.tails[j].setAttribute("x",XR-Math.max(bp,0));o.tails[j].setAttribute("width",Math.abs(bp));o.tails[j].setAttribute("stroke-dasharray",bp>=0?"":"4 4");if(bp<0)o.tails[j].setAttribute("x",XR);});
-      var xa=XR-(d0[o.a]+bp),xb=XR-(d0[o.b]+bp);o.diff.setAttribute("x",xa);o.diff.setAttribute("width",xb-xa);
-      o.val.setAttribute("x",xa);o.val.textContent=N[o.a]+"−"+N[o.b]+" "+(dm[o.a]-dm[o.b])+" m";});}
+(function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});var pg=G("pic"),ln=[],tl=[],tv=[];
+  S.forEach(function(s,i){ln.push(el("line",{x1:s[0],y1:s[1],stroke:"var(--digital)","stroke-width":1.6,class:"hit","data-tip":"衛星"+N[i]+"から測った距離（届く時間 × 光の速さ）"},pg));
+    tl.push(el("line",{stroke:"var(--analog)","stroke-width":5,"stroke-linecap":"round",class:"hit","data-tip":"時計のずれの分。3 本とも同じ長さ"},pg));
+    SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]);tv.push(el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg));});
+  var rx=el("g",{class:"hit","data-tip":"受信機が本当にいる場所"},pg);el("circle",{cx:R[0],cy:R[1],r:7,class:"thin",stroke:"var(--ink)",fill:"var(--bg)"},rx);el("text",{x:R[0]-16,y:R[1]+6,"text-anchor":"end"},rx,"受信機");
+  function upd(){var ns=+G("s").value,bp=ns*PX,bm=Math.round(ns*0.299792458);
+    S.forEach(function(s,i){var ux=(R[0]-s[0])/d0[i],uy=(R[1]-s[1])/d0[i],e=[s[0]+ux*(d0[i]+bp),s[1]+uy*(d0[i]+bp)];
+      ln[i].setAttribute("x2",e[0]);ln[i].setAttribute("y2",e[1]);tl[i].setAttribute("x1",R[0]);tl[i].setAttribute("y1",R[1]);tl[i].setAttribute("x2",e[0]);tl[i].setAttribute("y2",e[1]);
+      tl[i].setAttribute("stroke-dasharray",bp>=0?"":"1 8");tv[i].textContent=N[i]+" "+(dm[i]+bm)+" m";});
+    G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ns";G("vD").textContent=SC.sgn(bm)+Math.abs(bm)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(7);})();
 </script>
 </body>
