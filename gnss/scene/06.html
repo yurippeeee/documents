@@ -3,45 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>平面は3つ、空間は4つ</title>
+<title>差をとると時計が消える</title>
 <link rel="stylesheet" href="scene.css">
 </head>
 <body>
 <main>
-<header><h1 data-tip="位置の未知数の数 + 時計の 1 つ = 要る衛星の数">平面は3つ、空間は4つ</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="平面は3つ、空間は4つ">
+<header><h1 data-tip="どの距離にも同じずれが乗るので、引き算で消える">差をとると時計が消える</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="差をとると時計が消える">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
 
-  <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><polygon id="gap" fill="rgba(75,224,138,.10)" stroke="var(--out)" stroke-width="1.2" stroke-dasharray="4 4"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
-    <circle id="hit" cx="400" cy="390" r="0" fill="var(--out)" filter="url(#glow)" class="hit" data-tip="式が 3 本、未知数が 3 つ。答えは 1 つに決まる"/>
-  </g>
-  <g class="hit" data-tip="本当のずれ。受信機は知らず、衛星も見えない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="測った距離の数字だけから、計算で求めたずれ"><text x="776" y="462" text-anchor="end">受信機の答え</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g id="sc"></g>
+  <g class="hit" data-tip="本当のずれ。3 つの距離を同じだけ伸び縮みさせる"><text x="24" y="486">時計のずれ</text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="どう変えても、受信機は計算だけで同じ値にたどり着く">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="上の 3 本は変わるが、下の 2 本の差は変わらない">
 </main>
 <script src="scene.js"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,R=[400,390],S=[[130,120],[395,52],[680,138]],PX=0.42,rings=[],raw=[];   // BIAS: 受信機が知らない時計のずれ [ns]
-  var d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);});
-  S.forEach(function(s,i){el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.2},G("rays"));
-    raw.push(el("circle",{cx:s[0],cy:s[1],r:d0[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":.3,"stroke-dasharray":"3 5","data-tip":"測ったままの距離の円。どれも同じ分だけずれている"},G("rings")));rings.push(el("circle",{cx:s[0],cy:s[1],r:d0[i],class:"thin hit",stroke:"var(--digital)","data-tip":"受信機が計算で直している途中の円"},G("rings")));
-    SC.sat(G("sats"),s[0],s[1],"位置の分かった衛星","衛星",i===2?"end":"start");SC.flow(G("dots"),s,R);});
-  function isect(a,ra,b,rb){var dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>ra+rb||d<Math.abs(ra-rb))return null;
-    var t=(ra*ra-rb*rb+d*d)/(2*d),h=Math.sqrt(Math.max(0,ra*ra-t*t)),mx=a[0]+t*dx/d,my=a[1]+t*dy/d,p=[mx-h*dy/d,my+h*dx/d],q=[mx+h*dy/d,my-h*dx/d];
-    return Math.hypot(p[0]-R[0],p[1]-R[1])<Math.hypot(q[0]-R[0],q[1]-R[1])?p:q;}
-var bt=120,c=0,t0=null;
-  function ease(u){return 1-Math.pow(1-u,3);}
-  SC.tick(function(t){if(t0==null)t0=t;var u=((t-t0)/1000)%4.2;c=bt*ease(Math.min(1,u/2.4));if(SC.still)c=bt;if(typeof spin==="function")spin(t);show();});
-  function upd(){bt=+G("s").value;t0=null;G("vT").textContent=SC.sgn(bt)+Math.abs(bt)+" ns";show();}
-  function show(){var b=bt-c,r=d0.map(function(d){return d+b*PX;});
-    rings.forEach(function(e,i){e.setAttribute("r",r[i]);raw[i].setAttribute("r",d0[i]+bt*PX);});
-    var P=[isect(S[0],r[0],S[1],r[1]),isect(S[1],r[1],S[2],r[2]),isect(S[2],r[2],S[0],r[0])],done=Math.abs(b)<0.5;
-    G("gap").setAttribute("points",P.every(Boolean)&&!done?P.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" "):"");
-    G("hit").setAttribute("r",done?9:0);var a=Math.round(c);G("vD").textContent=SC.sgn(a)+Math.abs(a)+" ns";}
+(function(){var G=SC.G,el=SC.el,g=G("sc"),R=[400,330],S=[[130,120],[395,52],[680,138]],PX=0.42,M=0.299792458/PX,d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),X0=120,SC1=1.25,rows=[],tails=[],vals=[],dv=[];
+  var dm=d0.map(function(d){return Math.round(d*M);});   // 本当の距離 [m]
+  ["①","②","③"].forEach(function(n,i){var y=70+i*58;
+    el("text",{x:X0-16,y:y+17,"text-anchor":"end",class:"val"},g,n);
+    rows.push(el("rect",{x:X0,y:y,height:24,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit","data-tip":"衛星"+n+"から測った距離。時計のずれを含む"},g));
+    tails.push(el("rect",{y:y,height:24,rx:3,fill:"rgba(255,157,60,.28)",stroke:"var(--analog)","stroke-width":1.2,class:"hit","data-tip":"時計のずれの分。3 本とも同じ長さ"},g));
+    vals.push(el("text",{y:y+17,class:"val"},g));});
+  var X1=X0+90;
+  el("line",{x1:X1,y1:262,x2:X1,y2:400,stroke:"var(--dim)"},g);
+  [["①−②",0,1],["②−③",1,2]].forEach(function(q,k){var y=285+k*58,d=dm[q[1]]-dm[q[2]];
+    el("text",{x:X0-16,y:y+17,"text-anchor":"end",class:"val"},g,q[0]);
+    el("rect",{x:d>=0?X1:X1+d*SC1,y:y,width:Math.abs(d)*SC1,height:24,rx:3,fill:"rgba(75,224,138,.2)",stroke:"var(--out)","stroke-width":1.4,class:"hit","data-tip":"2 つの距離の差。時計のずれは打ち消し合う"},g);
+    dv.push([el("text",{x:X1+Math.max(0,d)*SC1+12,y:y+17,class:"val"},g),q[1],q[2]]);});
+  function upd(){var ns=+G("s").value,bm=Math.round(ns*0.299792458),rho=dm.map(function(d){return d+bm;});
+    rows.forEach(function(r,i){r.setAttribute("width",rho[i]*SC1);var a=Math.min(dm[i],rho[i]);tails[i].setAttribute("x",X0+a*SC1);tails[i].setAttribute("width",Math.abs(bm)*SC1);
+      tails[i].setAttribute("stroke-dasharray",bm>=0?"":"4 4");vals[i].setAttribute("x",X0+Math.max(dm[i],rho[i])*SC1+12);vals[i].textContent=rho[i]+" m";});
+    dv.forEach(function(q){var d=rho[q[1]]-rho[q[2]];q[0].textContent=SC.sgn(d)+Math.abs(d)+" m";});}
   G("s").addEventListener("input",upd);upd();SC.init(6);})();
 </script>
 </body>
