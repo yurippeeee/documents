@@ -16,7 +16,7 @@
   </defs>
 
   <g id="sc"></g>
-  <g class="hit" data-tip="受信機の時計の読み − 電波に書いてある値"><text x="24" y="462">かかった時間</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="受信機の時計の読み − 電波の札の値 = かかった時間"><text class="val" x="24" y="486"><tspan id="vA"></tspan> − <tspan id="vB" style="fill:var(--digital)"></tspan> = <tspan id="vC"></tspan></text></g>
   <g class="hit" data-tip="電波は光と同じ速さで進む。速さは変わらない"><text x="400" y="462" text-anchor="middle">電波の速さ</text><text class="val" x="400" y="486" text-anchor="middle">30万 km/秒</text></g>
   <path d="M236,468l12,12M248,468l-12,12M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
   <g class="hit" data-tip="かかった時間 × 光の速さ（1 ms に約 300 km）"><text x="776" y="462" text-anchor="end">距離</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
@@ -30,19 +30,19 @@
   var bar=el("line",{y1:Y+62,y2:Y+62,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"電波がここまでに進んだ距離"},g);
   var sat=SC.sat(g,0,0,"電波を出す。出した時刻を電波に書き込む","衛星");
   var rx=el("g",{class:"hit","data-tip":"電波が届いた時刻を、自分の時計で読む"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);
-  function clock(x,tip){var c=el("g",{class:"hit","data-tip":tip},g);el("rect",{x:x-30,y:Y+18,width:60,height:24,rx:5,fill:"var(--bg)",stroke:"var(--digital)"},c);
+  function clock(x,tip){var c=el("g",{class:"hit","data-tip":tip},g);el("rect",{x:x-34,y:Y+18,width:68,height:24,rx:5,fill:"var(--bg)",stroke:"var(--digital)"},c);
     return [c,el("text",{x:x,y:Y+35,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none"},c)];}
-  var cs=clock(0,"衛星の時計（ms）。正確で、止まらず進む"),cr=clock(XR,"受信機の時計（ms）。届いた瞬間の読みが、届いた時刻");
-  var stamp=el("g",{class:"hit","data-tip":"電波に書き込まれた、送った瞬間の衛星の時計の値"},g);el("rect",{width:44,height:20,rx:4,y:-42,x:-22,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
-  var st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:13px;stroke:none"},stamp),T0=250;
+  var cr=clock(XR,"受信機の時計。届いた瞬間の読みが、届いた時刻");
+  var stamp=el("g",{class:"hit","data-tip":"電波に書き込まれた、送った瞬間の衛星の時計の値"},g);el("rect",{width:60,height:22,rx:4,y:-44,x:-30,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
+  var st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none;fill:var(--digital)"},stamp),T0=250;
   var dot=el("circle",{r:5,fill:"var(--analog)",filter:"url(#glow)"},g);
   // 10 ms（約 3000 km）ごとの目盛。点が同じ調子で通り過ぎるので、速さが一定だと分かる
   var tk=el("g",{class:"hit","data-tip":"目盛は 10 ms ごと。どこでも同じ速さで進む"},g);for(var q=0;q<=8;q++)el("line",{x1:XR-q*10*C*K,x2:XR-q*10*C*K,y1:Y-5,y2:Y+5,stroke:"var(--dim)"},tk);
-  function upd(){d=+G("s").value;t0=null;sat.setAttribute("transform","translate("+(XR-d*K).toFixed(1)+","+Y+")");cs[0].setAttribute("transform","translate("+(XR-d*K).toFixed(1)+",0)");}
+  function upd(){d=+G("s").value;t0=null;sat.setAttribute("transform","translate("+(XR-d*K).toFixed(1)+","+Y+")");}
   SC.tick(function(t){if(t0==null)t0=t;var T=d/C,u=((t-t0)/1000*SPD)%(T+10),e=Math.min(u,T);if(SC.still)e=T;
     var xs=XR-d*K,x=xs+e*C*K;dot.setAttribute("cx",x);dot.setAttribute("cy",Y);stamp.setAttribute("transform","translate("+x.toFixed(1)+","+Y+")");
-    st.textContent=T0;cs[1].textContent=Math.floor(T0+e);cr[1].textContent=Math.floor(T0+e);bar.setAttribute("x1",xs);bar.setAttribute("x2",x);
-    G("vT").textContent=e.toFixed(1)+" ms";
+    var now=Math.floor(T0+e);st.textContent=T0+" ms";cr[1].textContent=now+" ms";G("vA").textContent=now;G("vB").textContent=T0;G("vC").textContent=(now-T0)+" ms";bar.setAttribute("x1",xs);bar.setAttribute("x2",x);
+    
     G("vD").textContent=Math.round(e*C/100*1)*100>0?(Math.round(e*C/100)*100).toLocaleString("ja-JP").replace(/,/g," ")+" km":"0 km";});
   G("s").addEventListener("input",upd);upd();SC.init(2);})();
 </script>
