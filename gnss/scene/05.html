@@ -16,29 +16,32 @@
   </defs>
 
   <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><polygon id="gap" fill="rgba(75,224,138,.10)" stroke="var(--out)" stroke-width="1.2" stroke-dasharray="4 4"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
-    <circle id="hit" cx="400" cy="390" r="0" fill="var(--out)" filter="url(#glow)" class="hit" data-tip="3 つの円が 1 点で合った。位置と時計が同時に決まる"/>
+    <circle id="hit" cx="400" cy="390" r="0" fill="var(--out)" filter="url(#glow)" class="hit" data-tip="式が 3 本、未知数が 3 つ。答えは 1 つに決まる"/>
   </g>
-  <g class="hit" data-tip="全部の円を同じだけ縮める量。受信機が探す値"><text x="24" y="462">時計の直し</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="3 つの円が合わない分。0 になる直し方は 1 つだけ"><text x="776" y="462" text-anchor="end">円のすき間</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit" data-tip="本当のずれ。受信機は知らず、衛星も見えない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="測った距離の数字だけから、計算で求めたずれ"><text x="776" y="462" text-anchor="end">受信機の答え</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="0" aria-label="時計の直し" data-tip="すき間が 0 になる所を探す">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="どう変えても、受信機は計算だけで同じ値にたどり着く">
 </main>
 <script src="scene.js"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,R=[400,390],S=[[130,120],[395,52],[680,138]],PX=0.42,BIAS=120,rings=[];   // BIAS: 受信機が知らない時計のずれ [ns]
+(function(){var G=SC.G,el=SC.el,R=[400,390],S=[[130,120],[395,52],[680,138]],PX=0.42,rings=[],raw=[];   // BIAS: 受信機が知らない時計のずれ [ns]
   var d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);});
   S.forEach(function(s,i){el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.2},G("rays"));
-    rings.push(el("circle",{cx:s[0],cy:s[1],r:d0[i],class:"thin hit",stroke:"var(--digital)","data-tip":"測った距離の円。どれも同じ時計のずれを含む"},G("rings")));
+    raw.push(el("circle",{cx:s[0],cy:s[1],r:d0[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":.3,"stroke-dasharray":"3 5","data-tip":"測ったままの距離の円。どれも同じ分だけずれている"},G("rings")));rings.push(el("circle",{cx:s[0],cy:s[1],r:d0[i],class:"thin hit",stroke:"var(--digital)","data-tip":"受信機が計算で直している途中の円"},G("rings")));
     SC.sat(G("sats"),s[0],s[1],"位置の分かった衛星","衛星",i===2?"end":"start");SC.flow(G("dots"),s,R);});
   function isect(a,ra,b,rb){var dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d>ra+rb||d<Math.abs(ra-rb))return null;
     var t=(ra*ra-rb*rb+d*d)/(2*d),h=Math.sqrt(Math.max(0,ra*ra-t*t)),mx=a[0]+t*dx/d,my=a[1]+t*dy/d,p=[mx-h*dy/d,my+h*dx/d],q=[mx+h*dy/d,my-h*dx/d];
     return Math.hypot(p[0]-R[0],p[1]-R[1])<Math.hypot(q[0]-R[0],q[1]-R[1])?p:q;}
-  function upd(){var c=+G("s").value,b=BIAS-c,r=d0.map(function(d){return d+b*PX;});
-    rings.forEach(function(e,i){e.setAttribute("r",r[i]);});
-    var P=[isect(S[0],r[0],S[1],r[1]),isect(S[1],r[1],S[2],r[2]),isect(S[2],r[2],S[0],r[0])];
-    G("gap").setAttribute("points",P.every(Boolean)&&b!==0?P.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" "):"");
-    G("hit").setAttribute("r",b===0?9:0);
-    G("vT").textContent=SC.sgn(c)+Math.abs(c)+" ns";G("vD").textContent=Math.round(Math.abs(b)*0.299792458)+" m";}
+var bt=120,c=0,t0=null;
+  function ease(u){return 1-Math.pow(1-u,3);}
+  SC.tick(function(t){if(t0==null)t0=t;var u=((t-t0)/1000)%4.2;c=bt*ease(Math.min(1,u/2.4));if(SC.still)c=bt;if(typeof spin==="function")spin(t);show();});
+  function upd(){bt=+G("s").value;t0=null;G("vT").textContent=SC.sgn(bt)+Math.abs(bt)+" ns";show();}
+  function show(){var b=bt-c,r=d0.map(function(d){return d+b*PX;});
+    rings.forEach(function(e,i){e.setAttribute("r",r[i]);raw[i].setAttribute("r",d0[i]+bt*PX);});
+    var P=[isect(S[0],r[0],S[1],r[1]),isect(S[1],r[1],S[2],r[2]),isect(S[2],r[2],S[0],r[0])],done=Math.abs(b)<0.5;
+    G("gap").setAttribute("points",P.every(Boolean)&&!done?P.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" "):"");
+    G("hit").setAttribute("r",done?9:0);var a=Math.round(c);G("vD").textContent=SC.sgn(a)+Math.abs(a)+" ns";}
   G("s").addEventListener("input",upd);upd();SC.init(5);})();
 </script>
 </body>

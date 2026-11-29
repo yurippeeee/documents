@@ -16,14 +16,14 @@
   </defs>
 
   <g id="sc" clip-path="url(#cp)"></g>
-  <g class="hit" data-tip="4 つの球を同じだけ縮める量。受信機が探す値"><text x="24" y="462">時計の直し</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="4 つの球の面が囲む、小さな四面体の大きさ"><text x="776" y="462" text-anchor="end">球のすき間</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit" data-tip="本当のずれ。受信機は知らず、衛星も見えない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="測った距離の数字だけから、計算で求めたずれ"><text x="776" y="462" text-anchor="end">受信機の答え</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="0" aria-label="時計の直し " data-tip="四面体がつぶれて 1 点になる所を探す">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="どう変えても、受信機は計算だけで同じ値にたどり着く">
 </main>
 <script src="scene.js"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=290,PX=0.42,BIAS=-140,CX=400,CY=360,TILT=30*D,th=0.6,last=null,b=BIAS;
+(function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=290,PX=0.42,CX=400,CY=360,TILT=30*D,th=0.6,last=null,b=0;
   // 受信機を原点に置く。衛星の向き（方位角・仰角）
   var U=[[30,32],[150,32],[270,32],[0,90]].map(function(q){var a=q[0]*D,e=q[1]*D;return [Math.cos(e)*Math.sin(a),Math.cos(e)*Math.cos(a),Math.sin(e)];});
   function pr(p){var c=Math.cos(th),s=Math.sin(th),x=p[0]*c-p[1]*s,y=p[0]*s+p[1]*c;return [CX+x,CY-(p[2]*Math.cos(TILT)+y*Math.sin(TILT))];}
@@ -51,12 +51,16 @@
       for(j=0;j<=36;j++){var f=j/36*2*Math.PI,q=[0,1,2].map(function(m){return S[m]+r*(-u[m]*Math.cos(al)+(e1[m]*Math.cos(f)+e2[m]*Math.sin(f))*Math.sin(al));}),p=pr(q);dd+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
       caps[i].setAttribute("d",dd+"Z");var ps=pr(S),p0=pr([0,0,0]);rays[i].setAttribute("x1",ps[0]);rays[i].setAttribute("y1",ps[1]);rays[i].setAttribute("x2",p0[0]);rays[i].setAttribute("y2",p0[1]);
       sats[i].setAttribute("transform","translate("+ps[0].toFixed(1)+","+ps[1].toFixed(1)+")");});
-    if(b!==0){var V=[vert(1,2,3,k),vert(0,2,3,k),vert(0,1,3,k),vert(0,1,2,k)].map(pr),t="";
+    if(Math.abs(b)>=0.5){var V=[vert(1,2,3,k),vert(0,2,3,k),vert(0,1,3,k),vert(0,1,2,k)].map(pr),t="";
       [[0,1,2],[0,1,3],[0,2,3],[1,2,3]].forEach(function(f){t+="M"+f.map(function(m){return V[m][0].toFixed(1)+","+V[m][1].toFixed(1);}).join("L")+"Z";});tet.setAttribute("d",t);}
     else tet.setAttribute("d","");
-    var o=pr([0,0,0]);hit.setAttribute("cx",o[0]);hit.setAttribute("cy",o[1]);hit.setAttribute("r",b===0?9:0);}
-  function upd(){var c=+G("s").value;b=BIAS-c;G("vT").textContent=SC.sgn(c)+Math.abs(c)+" ns";G("vD").textContent=Math.round(Math.abs(b)*0.299792458)+" m";draw();}
-  SC.tick(function(t){if(last!=null)th+=(t-last)/1000*0.25;last=t;draw();});
+    var o=pr([0,0,0]);hit.setAttribute("cx",o[0]);hit.setAttribute("cy",o[1]);hit.setAttribute("r",Math.abs(b)<0.5?9:0);}
+function spin(t){if(last!=null)th+=(t-last)/1000*0.25;last=t;}
+  var bt=120,c=0,t0=null;
+  function ease(u){return 1-Math.pow(1-u,3);}
+  SC.tick(function(t){if(t0==null)t0=t;var u=((t-t0)/1000)%4.2;c=bt*ease(Math.min(1,u/2.4));if(SC.still)c=bt;if(typeof spin==="function")spin(t);show();});
+  function upd(){bt=+G("s").value;t0=null;G("vT").textContent=SC.sgn(bt)+Math.abs(bt)+" ns";show();}
+  function show(){b=-(bt-c);draw();var a=Math.round(c);G("vD").textContent=SC.sgn(a)+Math.abs(a)+" ns";}
   G("s").addEventListener("input",upd);upd();SC.init(6);})();
 </script>
 </body>

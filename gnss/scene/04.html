@@ -16,8 +16,8 @@
   </defs>
 
   <g id="sc" clip-path="url(#cp)"></g>
-  <g class="hit" data-tip="受信機の時計の進み。受信機自身は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="この長さ ÷ 光の速さ = 時計のずれ。位置は真ん中"><text x="776" y="462" text-anchor="end">重なりの半分</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit" data-tip="本当のずれ。受信機は知らず、衛星も見えない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="重なりの半分 ÷ 光の速さ。引き算と割り算だけで出る"><text x="776" y="462" text-anchor="end">受信機の答え</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="ずれが大きいほど、2 本の距離が大きく重なる">
 </main>
@@ -36,7 +36,7 @@
     G("vT").textContent=SC.sgn(b)+Math.abs(b)+" ns";var m=Math.round(Math.abs(b)*0.299792458);
     if(TWO){bB.setAttribute("x2",xb);eB.setAttribute("x1",xb);eB.setAttribute("x2",xb);
       gap.setAttribute("x",Math.min(xa,xb));gap.setAttribute("width",Math.abs(xa-xb));gap.setAttribute("fill",b>0?"rgba(75,224,138,.22)":"none");gap.setAttribute("stroke","var(--out)");gap.setAttribute("stroke-dasharray",b>0?"":"4 4");gap.setAttribute("opacity",b===0?0:1);
-      est.setAttribute("cx",(xa+xb)/2);G("vD").textContent=SC.sgn(b)+m+" m";}
+      est.setAttribute("cx",(xa+xb)/2);var ans=Math.round((xa-xb)/2/PX);G("vD").textContent=SC.sgn(ans)+Math.abs(ans)+" ns";}
     else{gap.setAttribute("opacity",0);est.setAttribute("cx",xa);G("vD").textContent=SC.sgn(b)+m+" m";}}
   G("s").addEventListener("input",upd);upd();SC.init(4);})();
 </script>
