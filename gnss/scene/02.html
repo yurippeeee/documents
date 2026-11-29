@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-<header><h1 data-tip="電波は光の速さで進む。時間が分かれば距離が分かる">届くまでの時間が距離になる</h1></header>
+<header><h1 data-tip="速さが一定なので、時間を掛ければ距離になる">届くまでの時間が距離になる</h1></header>
 <svg viewBox="0 0 800 500" role="img" aria-label="届くまでの時間が距離になる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -17,6 +17,8 @@
 
   <g id="sc"></g>
   <g class="hit" data-tip="届いた時刻 − 電波に書いてある送った時刻"><text x="24" y="462">かかった時間</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="電波は光と同じ速さで進む。速さは変わらない"><text x="400" y="462" text-anchor="middle">電波の速さ</text><text class="val" x="400" y="486" text-anchor="middle">30万 km/秒</text></g>
+  <path d="M236,468l12,12M248,468l-12,12M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
   <g class="hit" data-tip="かかった時間 × 光の速さ（1 ms に約 300 km）"><text x="776" y="462" text-anchor="end">距離</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="20200" max="25800" step="200" value="22000" aria-label="衛星までの距離" data-tip="衛星を遠ざけると、届くまでの時間が延びる">
@@ -30,12 +32,13 @@
   var rx=el("g",{class:"hit","data-tip":"電波が届いた時刻を、自分の時計で読む"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);el("text",{x:XR,y:Y-22,"text-anchor":"middle"},rx,"受信機");
   var stamp=el("g",{class:"hit","data-tip":"電波に書いてある、送った時刻（ここでは 0 ms）"},g),sr=el("rect",{width:44,height:20,rx:4,y:-42,x:-22,fill:"var(--bg)",stroke:"var(--digital)"},stamp),st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:13px;stroke:none"},stamp,"0 ms");
   var dot=el("circle",{r:5,fill:"var(--analog)",filter:"url(#glow)"},g);
-  var clk=el("g",{class:"hit","data-tip":"受信機の時計の読み。届いた瞬間の値が、届いた時刻"},g);el("rect",{x:XR-36,y:Y+22,width:72,height:24,rx:5,fill:"none",stroke:"var(--digital)"},clk);var ct=el("text",{x:XR,y:Y+39,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none"},clk);
+  // 10 ms（約 3000 km）ごとの目盛。点が同じ調子で通り過ぎるので、速さが一定だと分かる
+  var tk=el("g",{class:"hit","data-tip":"目盛は 10 ms ごと。どこでも同じ速さで進む"},g);for(var q=0;q<=8;q++)el("line",{x1:XR-q*10*C*K,x2:XR-q*10*C*K,y1:Y-5,y2:Y+5,stroke:"var(--dim)"},tk);
   function upd(){d=+G("s").value;t0=null;sat.setAttribute("transform","translate("+(XR-d*K).toFixed(1)+","+Y+")");}
   SC.tick(function(t){if(t0==null)t0=t;var T=d/C,u=((t-t0)/1000*SPD)%(T+10),e=Math.min(u,T);if(SC.still)e=T;
     var xs=XR-d*K,x=xs+e*C*K;dot.setAttribute("cx",x);dot.setAttribute("cy",Y);stamp.setAttribute("transform","translate("+x.toFixed(1)+","+Y+")");
     bar.setAttribute("x1",xs);bar.setAttribute("x2",x);
-    ct.textContent=e.toFixed(1)+" ms";G("vT").textContent=e.toFixed(1)+" ms";
+    G("vT").textContent=e.toFixed(1)+" ms";
     G("vD").textContent=Math.round(e*C/100*1)*100>0?(Math.round(e*C/100)*100).toLocaleString("ja-JP").replace(/,/g," ")+" km":"0 km";});
   G("s").addEventListener("input",upd);upd();SC.init(2);})();
 </script>
