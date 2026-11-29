@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>届くまでの時間が距離になる</title>
+<title>届く時間が距離になる</title>
 <link rel="stylesheet" href="scene.css">
 </head>
 <body>
 <main>
-<header><h1 data-tip="速さが一定なので、時間を掛ければ距離になる">届くまでの時間が距離になる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="届くまでの時間が距離になる">
+<header><h1 data-tip="速さが一定なので、時間を掛ければ距離になる">届く時間が距離になる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="届く時間が距離になる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
 
   <g id="sc"></g>
-  <g class="hit" data-tip="届いた時刻 − 電波に書いてある送った時刻"><text x="24" y="462">かかった時間</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="受信機の時計の読み − 電波に書いてある値"><text x="24" y="462">かかった時間</text><text id="vT" class="val" x="24" y="486"></text></g>
   <g class="hit" data-tip="電波は光と同じ速さで進む。速さは変わらない"><text x="400" y="462" text-anchor="middle">電波の速さ</text><text class="val" x="400" y="486" text-anchor="middle">30万 km/秒</text></g>
   <path d="M236,468l12,12M248,468l-12,12M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
   <g class="hit" data-tip="かかった時間 × 光の速さ（1 ms に約 300 km）"><text x="776" y="462" text-anchor="end">距離</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
@@ -27,17 +27,21 @@
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),XR=690,Y=210,K=0.022,C=299.792458,d=22000,t0=null,SPD=7;   // K: 1 km を何 px に描くか。SPD: 1 秒に進める時間 [ms]
   el("line",{x1:60,y1:Y,x2:XR,y2:Y,stroke:"var(--line)"},g);
-  var bar=el("line",{y1:Y+46,y2:Y+46,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"電波がここまでに進んだ距離"},g);
+  var bar=el("line",{y1:Y+62,y2:Y+62,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"電波がここまでに進んだ距離"},g);
   var sat=SC.sat(g,0,0,"電波を出す。出した時刻を電波に書き込む","衛星");
-  var rx=el("g",{class:"hit","data-tip":"電波が届いた時刻を、自分の時計で読む"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);el("text",{x:XR,y:Y-22,"text-anchor":"middle"},rx,"受信機");
-  var stamp=el("g",{class:"hit","data-tip":"電波に書いてある、送った時刻（ここでは 0 ms）"},g),sr=el("rect",{width:44,height:20,rx:4,y:-42,x:-22,fill:"var(--bg)",stroke:"var(--digital)"},stamp),st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:13px;stroke:none"},stamp,"0 ms");
+  var rx=el("g",{class:"hit","data-tip":"電波が届いた時刻を、自分の時計で読む"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);
+  function clock(x,tip){var c=el("g",{class:"hit","data-tip":tip},g);el("rect",{x:x-30,y:Y+18,width:60,height:24,rx:5,fill:"var(--bg)",stroke:"var(--digital)"},c);
+    return [c,el("text",{x:x,y:Y+35,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none"},c)];}
+  var cs=clock(0,"衛星の時計（ms）。正確で、止まらず進む"),cr=clock(XR,"受信機の時計（ms）。届いた瞬間の読みが、届いた時刻");
+  var stamp=el("g",{class:"hit","data-tip":"電波に書き込まれた、送った瞬間の衛星の時計の値"},g);el("rect",{width:44,height:20,rx:4,y:-42,x:-22,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
+  var st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:13px;stroke:none"},stamp),T0=250;
   var dot=el("circle",{r:5,fill:"var(--analog)",filter:"url(#glow)"},g);
   // 10 ms（約 3000 km）ごとの目盛。点が同じ調子で通り過ぎるので、速さが一定だと分かる
   var tk=el("g",{class:"hit","data-tip":"目盛は 10 ms ごと。どこでも同じ速さで進む"},g);for(var q=0;q<=8;q++)el("line",{x1:XR-q*10*C*K,x2:XR-q*10*C*K,y1:Y-5,y2:Y+5,stroke:"var(--dim)"},tk);
-  function upd(){d=+G("s").value;t0=null;sat.setAttribute("transform","translate("+(XR-d*K).toFixed(1)+","+Y+")");}
+  function upd(){d=+G("s").value;t0=null;sat.setAttribute("transform","translate("+(XR-d*K).toFixed(1)+","+Y+")");cs[0].setAttribute("transform","translate("+(XR-d*K).toFixed(1)+",0)");}
   SC.tick(function(t){if(t0==null)t0=t;var T=d/C,u=((t-t0)/1000*SPD)%(T+10),e=Math.min(u,T);if(SC.still)e=T;
     var xs=XR-d*K,x=xs+e*C*K;dot.setAttribute("cx",x);dot.setAttribute("cy",Y);stamp.setAttribute("transform","translate("+x.toFixed(1)+","+Y+")");
-    bar.setAttribute("x1",xs);bar.setAttribute("x2",x);
+    st.textContent=T0;cs[1].textContent=Math.floor(T0+e);cr[1].textContent=Math.floor(T0+e);bar.setAttribute("x1",xs);bar.setAttribute("x2",x);
     G("vT").textContent=e.toFixed(1)+" ms";
     G("vD").textContent=Math.round(e*C/100*1)*100>0?(Math.round(e*C/100)*100).toLocaleString("ja-JP").replace(/,/g," ")+" km":"0 km";});
   G("s").addEventListener("input",upd);upd();SC.init(2);})();
