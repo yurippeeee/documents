@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>予想して、差で直す</title>
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<main>
+<header><h1 data-tip="受信機の計算の中身。予想 → 差 → 直す、をくり返す">予想して、差で直す</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="予想して、差で直す">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+  </defs>
+
+  <clipPath id="c8"><rect x="0" y="0" width="800" height="408"/></clipPath><g clip-path="url(#c8)"><g id="rings"></g><g id="res"></g><path id="trail" class="thin" stroke="var(--out)" stroke-opacity=".5" stroke-dasharray="3 4"/><g id="sats"></g>
+    <g class="hit" data-tip="本当の位置。受信機は知らない"><circle cx="400" cy="330" r="16" fill="transparent"/><circle cx="400" cy="330" r="7" class="thin" stroke="var(--ink)"/></g>
+    <circle id="est" r="6" fill="var(--out)" filter="url(#glow)" class="hit" data-tip="受信機のいまの予想の位置"/>
+  </g>
+  <g id="bars" class="hit" data-tip="衛星ごとの、測った距離 − 予想から計算した距離"></g><text x="400" y="486" text-anchor="middle">差</text>
+  <g class="hit" data-tip="計算をくり返した回数。数回で差が 0 になる"><text x="24" y="462">くり返し</text><text id="vK" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="位置と一緒に解いた、時計のずれ（本当は +120 ns）"><text x="776" y="462" text-anchor="end">受信機の答え</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+</svg>
+<input id="s" type="range" min="0" max="4" step="1" value="0" aria-label="くり返しの回数" data-tip="1 回ずつ進めて、予想が動くのを見る">
+</main>
+<script src="scene.js"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,R=[400,330],S=[[130,120],[395,52],[680,138]],PX=0.42,BT=120,rings=[],res=[],bars=[];
+  var rho=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1])+BT*PX;});   // 測った距離（時計のずれを含む）
+  function resid(x){return S.map(function(s,i){return rho[i]-(Math.hypot(s[0]-x[0],s[1]-x[1])+x[2]);});}
+  function solve3(M,v){var a=M.map(function(r,i){return r.concat([v[i]]);}),i,j,k;
+    for(i=0;i<3;i++){var p=i;for(j=i+1;j<3;j++)if(Math.abs(a[j][i])>Math.abs(a[p][i]))p=j;var t=a[i];a[i]=a[p];a[p]=t;
+      for(j=i+1;j<3;j++){var f=a[j][i]/a[i][i];for(k=i;k<4;k++)a[j][k]-=f*a[i][k];}}
+    var x=[0,0,0];for(i=2;i>=0;i--){var q=a[i][3];for(k=i+1;k<3;k++)q-=a[i][k]*x[k];x[i]=q/a[i][i];}return x;}
+  // 予想 → 差 → 直す（式を予想のまわりで 1 次にして、3 本の式を解く）
+  var X=[[250,330,0]];for(var k=0;k<4;k++){var x=X[k],r=resid(x),M=S.map(function(s){var d=Math.hypot(s[0]-x[0],s[1]-x[1]);return [-(s[0]-x[0])/d,-(s[1]-x[1])/d,1];}),dx=solve3(M,r);X.push([x[0]+dx[0],x[1]+dx[1],x[2]+dx[2]]);}
+  S.forEach(function(s,i){rings.push(el("circle",{cx:s[0],cy:s[1],class:"thin hit",stroke:"var(--digital)","stroke-opacity":.8,"data-tip":"測った距離から、予想の時計のずれを引いた円"},G("rings")));
+    res.push(el("line",{stroke:"var(--digital)","stroke-width":3,"stroke-linecap":"round"},G("res")));
+    SC.sat(G("sats"),s[0],s[1],"位置の分かった衛星",i===0?"衛星":null);
+    el("line",{x1:340+i*60,y1:420,x2:340+i*60,y2:470,stroke:"var(--line)"},G("bars"));bars.push(el("rect",{x:332+i*60,width:16,rx:2,fill:"var(--digital)"},G("bars")));});
+  el("line",{x1:320,y1:445,x2:480,y2:445,stroke:"var(--dim)"},G("bars"));
+  function upd(){var k=+G("s").value,x=X[k],r=resid(x);
+    G("est").setAttribute("cx",x[0]);G("est").setAttribute("cy",x[1]);
+    G("trail").setAttribute("d",X.slice(0,k+1).map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}).join(""));
+    S.forEach(function(s,i){rings[i].setAttribute("r",Math.max(1,rho[i]-x[2]));var d=Math.hypot(s[0]-x[0],s[1]-x[1]),ux=(x[0]-s[0])/d,uy=(x[1]-s[1])/d;
+      res[i].setAttribute("x1",x[0]);res[i].setAttribute("y1",x[1]);res[i].setAttribute("x2",x[0]+ux*r[i]);res[i].setAttribute("y2",x[1]+uy*r[i]);
+      var h=Math.max(-24,Math.min(24,r[i]/4));bars[i].setAttribute("y",h>=0?445-h:445);bars[i].setAttribute("height",Math.max(0.8,Math.abs(h)));});
+    var a=Math.round(x[2]/PX);G("vK").textContent=k+" 回";G("vD").textContent=SC.sgn(a)+Math.abs(a)+" ns";}
+  G("s").addEventListener("input",upd);upd();SC.init(8);})();
+</script>
+</body>
+</html>

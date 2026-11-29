@@ -3,48 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>いつでも4つ見えるには</title>
+<title>空間では、4つの球が1点で合う</title>
 <link rel="stylesheet" href="scene.css">
 </head>
 <body>
 <main>
-<header><h1 data-tip="衛星は約 12 時間で 1 周し、空の顔ぶれが入れ替わる">いつでも4つ見えるには</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="いつでも4つ見えるには">
+<header><h1 data-tip="平面の 3 つの円と同じことを、空間の 4 つの球でやる">空間では、4つの球が1点で合う</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="空間では、4つの球が1点で合う">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
 
-  <g clip-path="url(#cp)">
-    <circle cx="400" cy="205" r="170" class="thin hit" stroke="var(--ink)" data-tip="見上げた空。外の円が地平線、中心が真上"/>
-    <circle cx="400" cy="205" r="113.3" class="thin" stroke="var(--line)"/><circle cx="400" cy="205" r="56.7" class="thin" stroke="var(--line)"/>
-    <g id="svs" filter="url(#glow)"></g>
-    <text id="cnt" class="val" x="400" y="212" text-anchor="middle" style="font-size:30px"></text>
-  </g>
-  <g id="strip" class="hit" data-tip="24 時間の帯。緑は 4 つ以上見える時間"></g><line id="cur" y1="400" y2="428" stroke="var(--ink)" stroke-width="1.5"/>
-  <g class="hit" data-tip="6 つの軌道に同じ数ずつ並べた衛星の合計"><text x="24" y="462">衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="1 日のうち、4 つ以上見える時間の割合"><text x="776" y="462" text-anchor="end">4つ以上</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g id="sc" clip-path="url(#cp)"></g>
+  <g class="hit" data-tip="本当のずれ。受信機は知らず、衛星も見えない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="測った距離の数字だけから、計算で求めたずれ"><text x="776" y="462" text-anchor="end">受信機の答え</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数" data-tip="GPS は 24 機より多い衛星で運用している">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="どう変えても、受信機は計算だけで同じ値にたどり着く">
 </main>
 <script src="scene.js"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[400,205],RR=170,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
-  var rx=[RE*Math.cos(LAT)*Math.cos(LON),RE*Math.cos(LAT)*Math.sin(LON),RE*Math.sin(LAT)];
-  function elaz(s,t){var u=s.u0+W*t,O=s.O-WE*t,x=A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),y=A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),z=A*Math.sin(u)*Math.sin(INC);
-    var dx=x-rx[0],dy=y-rx[1],dz=z-rx[2],e=-Math.sin(LON)*dx+Math.cos(LON)*dy,n=-Math.sin(LAT)*Math.cos(LON)*dx-Math.sin(LAT)*Math.sin(LON)*dy+Math.cos(LAT)*dz,
-      up=Math.cos(LAT)*Math.cos(LON)*dx+Math.cos(LAT)*Math.sin(LON)*dy+Math.sin(LAT)*dz;return [Math.atan2(up,Math.hypot(e,n)),Math.atan2(e,n)];}
-  function vis(t){var n=0;sv.forEach(function(s){if(elaz(s,t)[0]>MASK)n++;});return n;}
-  for(var k=0;k<NT;k++)cells.push(el("rect",{x:X0+(X1-X0)*k/NT,y:404,width:(X1-X0)/NT+0.5,height:20},G("strip")));
-  for(var i=0;i<30;i++)dots.push(el("circle",{r:4.5,fill:"var(--analog)"},G("svs")));
-  function upd(){var N=+G("s").value,m=N/6;sv=[];for(var p=0;p<6;p++)for(var k=0;k<m;k++)sv.push({O:p*60*D,u0:(k*360/m+p*360/N*2.5)*D});
-    var ok=0;cells.forEach(function(c,k){var g=vis(24*k/NT)>=4;if(g)ok++;c.setAttribute("fill",g?"var(--out)":"var(--line)");c.setAttribute("fill-opacity",g?.75:.6);});
-    G("vN").textContent=N+" 機";G("vP").textContent=Math.round(100*ok/NT)+" %";draw();}
-  var tnow=0,last=null;
-  function draw(){var n=0;dots.forEach(function(d,i){var s=sv[i];if(!s){d.setAttribute("opacity",0);return;}var q=elaz(s,tnow),v=q[0]>MASK;if(v)n++;
-      var r=RR*(1-Math.max(q[0],0)/(Math.PI/2));d.setAttribute("cx",C[0]+r*Math.sin(q[1]));d.setAttribute("cy",C[1]-r*Math.cos(q[1]));d.setAttribute("opacity",v?1:0);});
-    G("cnt").textContent=n;G("cnt").style.fill=n>=4?"var(--out)":"var(--dim)";var x=X0+(X1-X0)*(tnow%24)/24;G("cur").setAttribute("x1",x);G("cur").setAttribute("x2",x);}
-  SC.tick(function(t){if(last!=null)tnow+=(t-last)/1000*1.2;last=t;draw();});
+(function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=290,PX=0.42,CX=400,CY=360,TILT=30*D,th=0.6,last=null,b=0;
+  // 受信機を原点に置く。衛星の向き（方位角・仰角）
+  var U=[[30,32],[150,32],[270,32],[0,90]].map(function(q){var a=q[0]*D,e=q[1]*D;return [Math.cos(e)*Math.sin(a),Math.cos(e)*Math.cos(a),Math.sin(e)];});
+  function pr(p){var c=Math.cos(th),s=Math.sin(th),x=p[0]*c-p[1]*s,y=p[0]*s+p[1]*c;return [CX+x,CY-(p[2]*Math.cos(TILT)+y*Math.sin(TILT))];}
+  function mul(u,k){return [u[0]*k,u[1]*k,u[2]*k];}
+  function cross(a,c){return [a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]];}
+  function dot(a,c){return a[0]*c[0]+a[1]*c[1]+a[2]*c[2];}
+  function norm(a){var n=Math.hypot(a[0],a[1],a[2]);return mul(a,1/n);}
+  var ground=el("path",{class:"thin",stroke:"var(--line)"},g),tet=el("path",{fill:"rgba(75,224,138,.14)",stroke:"var(--out)","stroke-width":1.2,"stroke-linejoin":"round"},g);
+  var caps=[],rays=[],sats=[];
+  U.forEach(function(u,i){rays.push(el("line",{stroke:"var(--analog)","stroke-opacity":.3},g));
+    caps.push(el("path",{fill:"rgba(180,140,255,.07)",stroke:"var(--digital)","stroke-width":1.2,class:"hit","data-tip":"衛星を中心にした球の面の一部。測った距離が半径"},g));});
+  var dg=el("g",{filter:"url(#glow)"},g);
+  U.forEach(function(u,i){SC.flow(dg,function(){return pr(mul(u,DIST));},function(){return pr([0,0,0]);});});
+  U.forEach(function(u,i){var s=el("g",{class:"hit","data-tip":"位置の分かった衛星。空間では 4 つ要る"},g);
+    el("circle",{r:18,fill:"transparent"},s);el("rect",{x:-7,y:-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},s);
+    el("line",{x1:-19,y1:0,x2:-7,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);el("line",{x1:7,y1:0,x2:19,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);
+    if(i===1)el("text",{x:24,y:-14},s,"衛星");sats.push(s);});
+  var hit=el("circle",{r:0,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"4 つの球が 1 点で合った。位置と時計が決まる"},g);
+  // 3 つの面 u_i·x = -k の交点（球の面は、受信機の近くではほぼ平ら）
+  function vert(i,j,k,kk){var a=U[i],c=U[j],d=U[k],det=dot(a,cross(c,d)),r=[1,1,1];
+    var x=dot(r,[cross(c,d)[0],cross(d,a)[0],cross(a,c)[0]])/det,y=dot(r,[cross(c,d)[1],cross(d,a)[1],cross(a,c)[1]])/det,z=dot(r,[cross(c,d)[2],cross(d,a)[2],cross(a,c)[2]])/det;return mul([x,y,z],-kk);}
+  function draw(){var k=b*PX,d="",i,j;
+    for(j=0;j<=48;j++){var a=j/48*2*Math.PI,p=pr([230*Math.cos(a),230*Math.sin(a),0]);d+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}ground.setAttribute("d",d+"Z");
+    U.forEach(function(u,i){var S=mul(u,DIST),r=DIST+k,al=46/r,e1=norm(cross(u,[0.3,0.2,1])),e2=cross(u,e1),dd="";
+      for(j=0;j<=36;j++){var f=j/36*2*Math.PI,q=[0,1,2].map(function(m){return S[m]+r*(-u[m]*Math.cos(al)+(e1[m]*Math.cos(f)+e2[m]*Math.sin(f))*Math.sin(al));}),p=pr(q);dd+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
+      caps[i].setAttribute("d",dd+"Z");var ps=pr(S),p0=pr([0,0,0]);rays[i].setAttribute("x1",ps[0]);rays[i].setAttribute("y1",ps[1]);rays[i].setAttribute("x2",p0[0]);rays[i].setAttribute("y2",p0[1]);
+      sats[i].setAttribute("transform","translate("+ps[0].toFixed(1)+","+ps[1].toFixed(1)+")");});
+    if(Math.abs(b)>=0.5){var V=[vert(1,2,3,k),vert(0,2,3,k),vert(0,1,3,k),vert(0,1,2,k)].map(pr),t="";
+      [[0,1,2],[0,1,3],[0,2,3],[1,2,3]].forEach(function(f){t+="M"+f.map(function(m){return V[m][0].toFixed(1)+","+V[m][1].toFixed(1);}).join("L")+"Z";});tet.setAttribute("d",t);}
+    else tet.setAttribute("d","");
+    var o=pr([0,0,0]);hit.setAttribute("cx",o[0]);hit.setAttribute("cy",o[1]);hit.setAttribute("r",Math.abs(b)<0.5?9:0);}
+function spin(t){if(last!=null)th+=(t-last)/1000*0.25;last=t;}
+  var bt=120,c=0,t0=null;
+  function ease(u){return 1-Math.pow(1-u,3);}
+  SC.tick(function(t){if(t0==null)t0=t;var u=((t-t0)/1000)%4.2;c=bt*ease(Math.min(1,u/2.4));if(SC.still)c=bt;if(typeof spin==="function")spin(t);show();});
+  function upd(){bt=+G("s").value;t0=null;G("vT").textContent=SC.sgn(bt)+Math.abs(bt)+" ns";show();}
+  function show(){b=-(bt-c);draw();var a=Math.round(c);G("vD").textContent=SC.sgn(a)+Math.abs(a)+" ns";}
   G("s").addEventListener("input",upd);upd();SC.init(7);})();
 </script>
 </body>
