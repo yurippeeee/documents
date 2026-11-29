@@ -2,10 +2,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 main{max-width:900px;margin:0 auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:10px}
-header{display:flex;align-items:baseline;gap:12px}
+header{display:flex;align-items:center;gap:12px}
 h1{margin:0;flex:1;font-size:clamp(17px,4.2vw,26px);font-weight:600;letter-spacing:.04em}
-nav{flex:none;display:flex;align-items:center;gap:2px;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
-nav a{color:var(--dim);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:18px}
+nav{flex:none;display:flex;align-items:center;gap:8px;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+nav a{color:var(--ink);text-decoration:none;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;font-size:22px;touch-action:manipulation}
 nav a:hover{color:var(--ink);background:#141821}
 nav a.off{visibility:hidden}
 svg{width:100%;height:auto;display:block;touch-action:manipulation}
