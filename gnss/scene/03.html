@@ -3,41 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>衛星1つでは、ずれに気づけない</title>
+<title>時間のずれは距離のずれ</title>
 <link rel="stylesheet" href="scene.css">
 </head>
 <body>
 <main>
-<header><h1 data-tip="測った距離の先を、そのまま自分の位置だと思ってしまう">衛星1つでは、ずれに気づけない</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="衛星1つでは、ずれに気づけない">
+<header><h1 data-tip="距離 = 光の速さ × 電波が届くまでの時間">時間のずれは距離のずれ</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="時間のずれは距離のずれ">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-
-  <g id="sc" clip-path="url(#cp)"></g>
-  <g class="hit" data-tip="受信機の時計の進み。受信機自身は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="求めた位置が、本当の位置から離れた距離"><text x="776" y="462" text-anchor="end">位置のずれ</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g clip-path="url(#cp)"><g id="rays"></g><path id="arc" class="thin hit" stroke="var(--digital)" data-tip="受信機が測った距離。時間を測り誤った分だけずれる"/><line id="gapl" stroke="var(--out)" stroke-width="2"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
+    <g class="hit" data-tip="電波が届いた時刻を、自分の時計で読む"><circle cx="560" cy="330" r="16" fill="transparent"/><circle cx="560" cy="330" r="5" fill="var(--out)" filter="url(#glow)"/><text x="548" y="362" text-anchor="end">受信機</text></g>
+  </g>
+  <g id="ruler"></g>
+  <g class="hit" data-tip="届いた時間を測り誤った量"><text x="24" y="462">時間のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="光は 1 ns に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離のずれ</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="ずらすと、求めた位置がそのまま動く">
+<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時間のずれ" data-tip="1 ns から 1 ms まで、10 倍ずつ">
 </main>
 <script src="scene.js"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,TWO=false,A=[90,250],B=[710,250],R=[330,250],PX=0.42,dA=R[0]-A[0],dB=B[0]-R[0],g=G("sc");
-  el("line",{x1:A[0],y1:250,x2:B[0],y2:250,stroke:"var(--line)",class:"hit","data-tip":"1 本の道の上の世界。位置の未知数は 1 つだけ"},g);
-  SC.sat(g,A[0],A[1],"位置の分かった衛星","衛星");if(TWO)SC.sat(g,B[0],B[1],"もう 1 つの衛星。衛星どうしの間隔は分かっている","衛星","end");
-  var gap=el("rect",{y:222,height:56,rx:4},g);
-  var bA=el("line",{x1:A[0],y1:236,y2:236,stroke:"var(--digital)","stroke-width":2.2,class:"hit","data-tip":"左の衛星から測った距離。時計のずれの分だけ長い"},g),eA=el("line",{y1:228,y2:244,stroke:"var(--digital)","stroke-width":2.2},g);
-  var bB=TWO?el("line",{x1:B[0],y1:264,y2:264,stroke:"var(--digital)","stroke-width":2.2,class:"hit","data-tip":"右の衛星から測った距離。同じ分だけ長い"},g):null,eB=TWO?el("line",{y1:256,y2:272,stroke:"var(--digital)","stroke-width":2.2},g):null;
-  var dg=el("g",{filter:"url(#glow)"},g);SC.flow(dg,A,R);if(TWO)SC.flow(dg,B,R);
-  var tr=el("g",{class:"hit","data-tip":"受信機が本当にいる場所"},g);el("circle",{cx:R[0],cy:250,r:16,fill:"transparent"},tr);el("circle",{cx:R[0],cy:250,r:7,class:"thin",stroke:"var(--ink)"},tr);el("text",{x:R[0],y:310,"text-anchor":"middle"},tr,"本当の位置");
-  var est=el("circle",{cy:250,r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":TWO?"重なりの真ん中。時計がずれていても正しい位置":"受信機が求めた位置。測った距離の先"},g);
-  function upd(){var b=+G("s").value,xa=A[0]+dA+b*PX,xb=B[0]-dB-b*PX;bA.setAttribute("x2",xa);eA.setAttribute("x1",xa);eA.setAttribute("x2",xa);
-    G("vT").textContent=SC.sgn(b)+Math.abs(b)+" ns";var m=Math.round(Math.abs(b)*0.299792458);
-    if(TWO){bB.setAttribute("x2",xb);eB.setAttribute("x1",xb);eB.setAttribute("x2",xb);
-      gap.setAttribute("x",Math.min(xa,xb));gap.setAttribute("width",Math.abs(xa-xb));gap.setAttribute("fill",b>0?"rgba(75,224,138,.22)":"none");gap.setAttribute("stroke","var(--out)");gap.setAttribute("stroke-dasharray",b>0?"":"4 4");gap.setAttribute("opacity",b===0?0:1);
-      est.setAttribute("cx",(xa+xb)/2);G("vD").textContent=SC.sgn(b)+m+" m";}
-    else{gap.setAttribute("opacity",0);est.setAttribute("cx",xa);G("vD").textContent=SC.sgn(b)+m+" m";}}
+(function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
+  el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));
+  SC.sat(G("sats"),S[0],S[1],"電波を送った時刻を、電波に載せて送る","衛星");SC.flow(G("dots"),S,R,null,4);
+  // 対数の物差し: 30 cm 〜 300 km
+  var X0=250,X1=560,Y=474,names=["30 cm","3 m","30 m","300 m","3 km","30 km","300 km"];
+  el("line",{x1:X0,y1:Y,x2:X1,y2:Y,stroke:"var(--line)"},G("ruler"));
+  names.forEach(function(t,k){var x=X0+(X1-X0)*k/6,g=el("g",{class:"hit","data-tip":"この目盛は "+t+"（10 倍ごと）"},G("ruler"));
+    el("rect",{x:x-10,y:Y-14,width:20,height:28,fill:"transparent"},g);el("line",{x1:x,y1:Y-6,x2:x,y2:Y+6,stroke:"var(--dim)"},g);});
+  var mk=el("circle",{cy:Y,r:5,fill:"var(--out)",filter:"url(#glow)"},G("ruler"));
+  function fmtT(ns){return ns<1e3?(+ns.toPrecision(2))+" ns":ns<1e6?(+(ns/1e3).toPrecision(2))+" μs":(+(ns/1e6).toPrecision(2))+" ms";}
+  function fmtD(m){return m<1?Math.round(m*100)+" cm":m<1e3?(+m.toPrecision(2))+" m":(+(m/1e3).toPrecision(2))+" km";}
+  function upd(){var k=+G("s").value,ns=Math.pow(10,k),px=8+k*14,r=d+px,a0=Math.atan2(uy,ux)-0.5,a1=Math.atan2(uy,ux)+0.5;
+    G("arc").setAttribute("d","M"+(S[0]+r*Math.cos(a0))+","+(S[1]+r*Math.sin(a0))+" A"+r+","+r+" 0 0 1 "+(S[0]+r*Math.cos(a1))+","+(S[1]+r*Math.sin(a1)));
+    var gl=G("gapl");gl.setAttribute("x1",R[0]);gl.setAttribute("y1",R[1]);gl.setAttribute("x2",R[0]+ux*px);gl.setAttribute("y2",R[1]+uy*px);
+    mk.setAttribute("cx",X0+(X1-X0)*k/6);G("vT").textContent=fmtT(ns);G("vD").textContent=fmtD(ns*0.299792458);}
   G("s").addEventListener("input",upd);upd();SC.init(3);})();
 </script>
 </body>

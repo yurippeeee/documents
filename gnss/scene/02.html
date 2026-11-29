@@ -3,43 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時間のずれは距離のずれ</title>
+<title>届くまでの時間が距離になる</title>
 <link rel="stylesheet" href="scene.css">
 </head>
 <body>
 <main>
-<header><h1 data-tip="距離 = 光の速さ × 電波が届くまでの時間">時間のずれは距離のずれ</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="時間のずれは距離のずれ">
+<header><h1 data-tip="電波は光の速さで進む。時間が分かれば距離が分かる">届くまでの時間が距離になる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="届くまでの時間が距離になる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="rays"></g><path id="arc" class="thin hit" stroke="var(--digital)" data-tip="受信機が測った距離。時間を測り誤った分だけずれる"/><line id="gapl" stroke="var(--out)" stroke-width="2"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
-    <g class="hit" data-tip="電波が届いた時刻を、自分の時計で読む"><circle cx="560" cy="330" r="16" fill="transparent"/><circle cx="560" cy="330" r="5" fill="var(--out)" filter="url(#glow)"/><text x="548" y="362" text-anchor="end">受信機</text></g>
-  </g>
-  <g id="ruler"></g>
-  <g class="hit" data-tip="届いた時間を測り誤った量"><text x="24" y="462">時間のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="光は 1 ns に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離のずれ</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+
+  <g id="sc"></g>
+  <g class="hit" data-tip="届いた時刻 − 電波に書いてある送った時刻"><text x="24" y="462">かかった時間</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="かかった時間 × 光の速さ（1 ms に約 300 km）"><text x="776" y="462" text-anchor="end">距離</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時間のずれ" data-tip="1 ns から 1 ms まで、10 倍ずつ">
+<input id="s" type="range" min="20200" max="25800" step="200" value="22000" aria-label="衛星までの距離" data-tip="衛星を遠ざけると、届くまでの時間が延びる">
 </main>
 <script src="scene.js"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
-  el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));
-  SC.sat(G("sats"),S[0],S[1],"電波を送った時刻を、電波に載せて送る","衛星");SC.flow(G("dots"),S,R,null,4);
-  // 対数の物差し: 30 cm 〜 300 km
-  var X0=250,X1=560,Y=474,names=["30 cm","3 m","30 m","300 m","3 km","30 km","300 km"];
-  el("line",{x1:X0,y1:Y,x2:X1,y2:Y,stroke:"var(--line)"},G("ruler"));
-  names.forEach(function(t,k){var x=X0+(X1-X0)*k/6,g=el("g",{class:"hit","data-tip":"この目盛は "+t+"（10 倍ごと）"},G("ruler"));
-    el("rect",{x:x-10,y:Y-14,width:20,height:28,fill:"transparent"},g);el("line",{x1:x,y1:Y-6,x2:x,y2:Y+6,stroke:"var(--dim)"},g);});
-  var mk=el("circle",{cy:Y,r:5,fill:"var(--out)",filter:"url(#glow)"},G("ruler"));
-  function fmtT(ns){return ns<1e3?(+ns.toPrecision(2))+" ns":ns<1e6?(+(ns/1e3).toPrecision(2))+" μs":(+(ns/1e6).toPrecision(2))+" ms";}
-  function fmtD(m){return m<1?Math.round(m*100)+" cm":m<1e3?(+m.toPrecision(2))+" m":(+(m/1e3).toPrecision(2))+" km";}
-  function upd(){var k=+G("s").value,ns=Math.pow(10,k),px=8+k*14,r=d+px,a0=Math.atan2(uy,ux)-0.5,a1=Math.atan2(uy,ux)+0.5;
-    G("arc").setAttribute("d","M"+(S[0]+r*Math.cos(a0))+","+(S[1]+r*Math.sin(a0))+" A"+r+","+r+" 0 0 1 "+(S[0]+r*Math.cos(a1))+","+(S[1]+r*Math.sin(a1)));
-    var gl=G("gapl");gl.setAttribute("x1",R[0]);gl.setAttribute("y1",R[1]);gl.setAttribute("x2",R[0]+ux*px);gl.setAttribute("y2",R[1]+uy*px);
-    mk.setAttribute("cx",X0+(X1-X0)*k/6);G("vT").textContent=fmtT(ns);G("vD").textContent=fmtD(ns*0.299792458);}
+(function(){var G=SC.G,el=SC.el,g=G("sc"),XR=690,Y=210,K=0.022,C=299.792458,d=22000,t0=null,SPD=7;   // K: 1 km を何 px に描くか。SPD: 1 秒に進める時間 [ms]
+  el("line",{x1:60,y1:Y,x2:XR,y2:Y,stroke:"var(--line)"},g);
+  var bar=el("line",{y1:Y+46,y2:Y+46,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"電波がここまでに進んだ距離"},g);
+  var sat=SC.sat(g,0,0,"電波を出す。出した時刻を電波に書き込む","衛星");
+  var rx=el("g",{class:"hit","data-tip":"電波が届いた時刻を、自分の時計で読む"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);el("text",{x:XR,y:Y-22,"text-anchor":"middle"},rx,"受信機");
+  var stamp=el("g",{class:"hit","data-tip":"電波に書いてある、送った時刻（ここでは 0 ms）"},g),sr=el("rect",{width:44,height:20,rx:4,y:-42,x:-22,fill:"var(--bg)",stroke:"var(--digital)"},stamp),st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:13px;stroke:none"},stamp,"0 ms");
+  var dot=el("circle",{r:5,fill:"var(--analog)",filter:"url(#glow)"},g);
+  var clk=el("g",{class:"hit","data-tip":"受信機の時計の読み。届いた瞬間の値が、届いた時刻"},g);el("rect",{x:XR-36,y:Y+22,width:72,height:24,rx:5,fill:"none",stroke:"var(--digital)"},clk);var ct=el("text",{x:XR,y:Y+39,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none"},clk);
+  function upd(){d=+G("s").value;t0=null;sat.setAttribute("transform","translate("+(XR-d*K).toFixed(1)+","+Y+")");}
+  SC.tick(function(t){if(t0==null)t0=t;var T=d/C,u=((t-t0)/1000*SPD)%(T+10),e=Math.min(u,T);if(SC.still)e=T;
+    var xs=XR-d*K,x=xs+e*C*K;dot.setAttribute("cx",x);dot.setAttribute("cy",Y);stamp.setAttribute("transform","translate("+x.toFixed(1)+","+Y+")");
+    bar.setAttribute("x1",xs);bar.setAttribute("x2",x);
+    ct.textContent=e.toFixed(1)+" ms";G("vT").textContent=e.toFixed(1)+" ms";
+    G("vD").textContent=Math.round(e*C/100*1)*100>0?(Math.round(e*C/100)*100).toLocaleString("ja-JP").replace(/,/g," ")+" km":"0 km";});
   G("s").addEventListener("input",upd);upd();SC.init(2);})();
 </script>
 </body>
