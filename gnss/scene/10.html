@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2つ目の差で1点に決まる</title>
-<link rel="stylesheet" href="scene.css?v=1795936241">
+<title>2つ目の差で位置が決まる</title>
+<link rel="stylesheet" href="scene.css?v=1795942673">
 </head>
 <body>
 <main>
-<header><h1 data-tip="1 本目の線の上で、③と②の差も測った値に合う所は 1 つだけ">2つ目の差で1点に決まる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="2つ目の差で1点に決まる">
+<header><h1 data-tip="1 本目の線の上で、③と②の差も測った値に合う所は 1 つだけ">2つ目の差で位置が決まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="2つ目の差で位置が決まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
     <clipPath id="rv"><rect id="rvr" x="0" y="0" width="0" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><path id="h2" class="thin hit" stroke="var(--digital)" stroke-opacity=".55" stroke-dasharray="4 5" data-tip="③−②が 54 m になる点をつないだ線"/><path id="h1" class="thin hit" stroke="var(--out)" stroke-width="2" data-tip="前の図で見つけた線。②−①が 48 m になる点"/><g id="pic"></g></g>
-  <g class="hit" data-tip="いまの点から③までの距離 − ②までの距離"><text x="24" y="462">ここの③−②</text><text id="vA" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="受信機がこの点にいたら、2 つ目の差はこの値になるはず"><text x="24" y="462">ここにいたら③−②</text><text id="vA" class="val" x="24" y="486"></text></g>
   <g class="hit" data-tip="8 枚目の 2 つ目の引き算の答え"><text x="776" y="462" text-anchor="end">測った③−②</text><text class="val" x="776" y="486" text-anchor="end" fill="var(--out)">54 m</text></g>
 </svg>
 <input id="s" type="range" min="-30" max="100" step="1" value="60" aria-label="線の上の点の位置" data-tip="点を緑の線に沿って動かす。差が 54 m になる所を探す">
 </main>
-<script src="scene.js?v=1795936241"></script>
+<script src="scene.js?v=1795942673"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),pg=G("pic");
   function D(p,i){return Math.hypot(p[0]-S[i][0],p[1]-S[i][1]);}
@@ -32,11 +32,12 @@
     return {P:P,d:d,t0:Math.asinh(((R[0]-cx)*(-uy)+(R[1]-cy)*ux)/b)};}
   function sats(dimI){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]),o=i===dimI?.3:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
   var h=hyp(1,0),g=hyp(2,1);G("h1").setAttribute("d",h.d);G("h2").setAttribute("d",g.d);
+  (function(){for(var k=-300;k<=300;k++){var q=h.P(k/100);if(q[1]>105&&q[1]<125){el("text",{x:q[0]+14,y:q[1]+4,style:"fill:var(--out)",class:"hit","data-tip":"受信機がいるかもしれない場所。差が測った値に合う点の集まり"},G("pic"),"候補");break;}}})();
   var l1=el("line",{x1:S[2][0],y1:S[2][1],"stroke-width":1.4},pg),l2=el("line",{x1:S[1][0],y1:S[1][1],"stroke-width":1.4},pg);
   sats(0);
-  var dot=el("circle",{r:7,class:"hit","data-tip":"1 本目の線の上の点"},pg);
+  var dot=el("circle",{r:7,class:"hit","data-tip":"候補の線の上で、受信機がここにいると仮定した点"},pg),mk=el("text",{class:"val","font-size":22},pg);
   function upd(){var p=h.P(h.t0+(+G("s").value)/100*1.15),v=Math.round((D(p,2)-D(p,1))*M),ok=+G("s").value===0,c=ok?"var(--out)":"var(--ink)";
-    dot.setAttribute("cx",p[0]);dot.setAttribute("cy",p[1]);dot.setAttribute("fill",c);if(ok)dot.setAttribute("filter","url(#glow)");else dot.removeAttribute("filter");
+    mk.setAttribute("x",p[0]+14);mk.setAttribute("y",p[1]+26);mk.textContent=ok?"○":"✕";mk.style.fill=ok?"var(--out)":"var(--dim)";dot.setAttribute("cx",p[0]);dot.setAttribute("cy",p[1]);dot.setAttribute("fill",c);if(ok)dot.setAttribute("filter","url(#glow)");else dot.removeAttribute("filter");
     [l1,l2].forEach(function(l){l.setAttribute("x2",p[0]);l.setAttribute("y2",p[1]);l.setAttribute("stroke",c);l.setAttribute("stroke-opacity",ok?1:.5);});
     G("h2").setAttribute("stroke",ok?"var(--out)":"var(--digital)");
     G("vA").textContent=(v<0?"−":"")+Math.abs(v)+" m";G("vA").style.fill=ok?"var(--out)":"";}
