@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空間では、4つの球に触れる球を探す</title>
-<link rel="stylesheet" href="scene.css?v=1796040217">
+<link rel="stylesheet" href="scene.css?v=1796040425">
 </head>
 <body>
 <main>
@@ -16,12 +16,11 @@
   </defs>
 
   <g id="sc" clip-path="url(#cp)"></g>
-  <g class="hit" data-tip="本当の時計のずれ。受信機は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="橙の長さ ÷ 電波の速さ。受信機が出した時計のずれ"><text x="776" y="462" text-anchor="end">求めた値</text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="本当の時計のずれと、それを距離に直した値。受信機は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="本当のずれを変える。測った球が伸び縮みしても、緑の球の中心は動かない">
 </main>
-<script src="scene.js?v=1796040217"></script>
+<script src="scene.js?v=1796040425"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
   // 受信機を原点に置く。衛星の向き（方位角・仰角）
@@ -54,7 +53,7 @@
   function upd(){var ns=+G("s").value,r=Math.round(ns*0.299792458),a=Math.round(r/0.299792458/5)*5;k=ns*PX;var rr=Math.abs(k);
     gs.setAttribute("r",rr);gs.setAttribute("stroke-dasharray",k>=0?"":"5 4");ge.setAttribute("rx",rr);ge.setAttribute("ry",rr*Math.sin(TILT));
     tr.setAttribute("x",CX-rr-12);tr.textContent="距離のずれ "+(r<0?"−":"")+Math.abs(r)+" m";
-    G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ns";G("vD").textContent=SC.sgn(a)+Math.abs(a)+" ns";draw();}
+    G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ns = "+(r<0?"−":"")+Math.abs(Math.round(r))+" m";draw();}
   G("s").addEventListener("input",upd);upd();SC.init(9);})();
 </script>
 </body>
