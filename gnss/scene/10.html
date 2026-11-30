@@ -3,53 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>空間の答えを緯度と高さに直す</title>
-<link rel="stylesheet" href="scene.css?v=1796041296">
+<title>解いた答えはX・Y・Zの3つ</title>
+<link rel="stylesheet" href="scene.css?v=1796044232">
 </head>
 <body>
 <main>
-<header><h1 data-tip="解いて出るのは地球の中心からの X・Y・Z。楕円体を基準に緯度・経度・高さへ直す">空間の答えを緯度と高さに直す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="空間の答えを緯度と高さに直す">
+<header><h1 data-tip="4 つの球で出る位置は、地球の中心から 3 つの向きに何 km かで表される">解いた答えはX・Y・Zの3つ</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="解いた答えはX・Y・Zの3つ">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit" data-tip="楕円体の面に垂直な線が、赤道の面となす角。経度は地球を真上から見た回転の角"><text x="24" y="462">緯度</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
-  <g class="hit" data-tip="楕円体の面からの高さ。計算で直接出るのはこちら"><text x="400" y="462" text-anchor="middle">楕円体から</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
-  <g class="hit" data-tip="標高。楕円体からの高さから、その場所の海面の高さを引く"><text x="776" y="462" text-anchor="end">海面から</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="中心から X の向きに進む長さ"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="そこから Y の向きに進む長さ"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="そこから Z の向き（北）に進む長さ"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
 </svg>
-<input id="s" type="range" min="5" max="85" step="1" value="35" aria-label="受信機のいる緯度" data-tip="受信機のいる場所を変える。海面と楕円体の差は場所ごとに違う">
+<input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かす。X と Y が変わり、Z は変わらない">
 </main>
-<script src="scene.js?v=1796041296"></script>
+<script src="scene.js?v=1796044232"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,CX=330,CY=300,A=235,B=172,KM=1.1,H=40;   // A,B: 楕円体の半径（つぶれ方は誇張）。KM: 高さ 1 m を何 px に描くか（誇張）。H: 受信機の標高 [m]
-  // 緯度 f の楕円体の面の点と、面に垂直な外向きの向き
-  function surf(f){var c=Math.cos(f),s=Math.sin(f),n=A*A/Math.sqrt(A*A*c*c+B*B*s*s);return [n*c,n*B*B/(A*A)*s];}
-  function geoid(f){return 22+22*Math.sin(4*f);}   // 海面（ジオイド）が楕円体より高い量 [m]。場所で変わることを示すための例の値
-  function scr(x,z){return [CX+x,CY-z];}
-  function off(f,m){var p=surf(f);return scr(p[0]+m*KM*Math.cos(f),p[1]+m*KM*Math.sin(f));}
-  var d="",g="",k,p;for(k=-20;k<=200;k++){p=off(k*D,0);d+=(k>-20?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);p=off(k*D,geoid(k*D));g+=(k>-20?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
-  el("line",{x1:CX-A-40,y1:CY,x2:CX+A+70,y2:CY,stroke:"var(--line)",class:"hit","data-tip":"赤道の面。X 軸と Y 軸はこの面の中にある"},pg);
-  el("line",{x1:CX,y1:CY+120,x2:CX,y2:CY-B-70,stroke:"var(--line)",class:"hit","data-tip":"地球の回る軸。Z 軸"},pg);
-  el("text",{x:CX+A+78,y:CY+5},pg,"X");el("text",{x:CX+8,y:CY-B-58},pg,"Z");
-  el("path",{d:g,class:"thin hit",stroke:"var(--dim)","stroke-dasharray":"3 4","data-tip":"海面の高さの基準（ジオイド）。楕円体と数十 m ずれ、場所で変わる"},pg);
-  el("path",{d:d,class:"thin hit",stroke:"var(--ink)","stroke-width":1.5,"data-tip":"地球の形に合わせた楕円体。つぶれ方と高さは大きく誇張して描いている"},pg);
-  p=off(118*D,0);el("text",{x:p[0]-10,y:p[1]+26,"text-anchor":"end"},pg,"楕円体");p=off(150*D,geoid(150*D));el("text",{x:p[0]-12,y:p[1]-6,"text-anchor":"end"},pg,"海面");
-  var vec=el("line",{x1:CX,y1:CY,stroke:"var(--digital)","stroke-width":1.6,class:"hit","data-tip":"解いて出た位置。地球の中心からの X・Y・Z で表されている"},pg),
-      nor=el("line",{stroke:"var(--out)","stroke-opacity":.5,"stroke-dasharray":"4 4",class:"hit","data-tip":"楕円体の面に垂直な線。地球の中心は通らない"},pg),
-      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":1.6,"data-tip":"緯度。垂直な線が赤道の面となす角"},pg),
-      hE=el("line",{stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"楕円体の面からの高さ"},pg),
-      hG=el("line",{stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round","stroke-opacity":.55,class:"hit","data-tip":"海面からの高さ。地図の標高"},pg),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機"},pg);
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
+  // 緯度・経度 [度] と楕円体からの高さ [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
+  function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
+  function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
+  function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit","data-tip":tip};for(var k in o)a[k]=o[k];return el("line",a,pg);}
+  function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
+  var CX=400,CY=262,K=165/6371,C=110*D,T=22*D,L=8200;
+  function pr(p){var r=-p[0]*Math.sin(C)+p[1]*Math.cos(C),d=p[0]*Math.cos(C)+p[1]*Math.sin(C);return [CX+r*K,CY-(p[2]*Math.cos(T)-d*Math.sin(T))*K];}
+  function ax(v,name,tip){var a=pr([-v[0]*L,-v[1]*L,-v[2]*L]),b=pr([v[0]*L,v[1]*L,v[2]*L]),l=el("line",{stroke:"var(--line)",class:"hit","data-tip":tip},pg);put(l,a,b);el("text",{x:b[0]+(b[0]<CX?-16:8),y:b[1]+(b[1]<CY-40?-6:16),class:"val"},pg,name);}
+  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)","data-tip":"地球"},pg);
+  var eq="",k,q;for(k=0;k<=72;k++){q=pr([6371*Math.cos(k*5*D),6371*Math.sin(k*5*D),0]);eq+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
+  el("path",{d:eq,class:"thin hit",stroke:"var(--dim)","data-tip":"赤道。X 軸と Y 軸はこの面の中にある"},pg);
+  ax([1,0,0],"X","X 軸。中心から、赤道の上の経度 0° の点へ向かう");ax([0,1,0],"Y","Y 軸。中心から、赤道の上の東経 90° の点へ向かう");ax([0,0,1],"Z","Z 軸。地球の回る軸。中心から北極へ向かう");
+  var sx=seg("X の長さ"),sy=seg("Y の長さ"),sz=seg("Z の長さ"),
+      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機の位置"},pg);
   el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit","data-tip":"地球の中心。X・Y・Z の原点"},pg);
-  function upd(){var deg=+G("s").value,f=deg*D,N=geoid(f),h=H+N,P=off(f,h),s0=off(f,0),s=surf(f),t=s[1]/Math.sin(f),q=scr(s[0]-t*Math.cos(f),0),nx=-Math.sin(f)*5,ny=-Math.cos(f)*5,gp=off(f,N);
-    vec.setAttribute("x2",P[0]);vec.setAttribute("y2",P[1]);dot.setAttribute("cx",P[0]);dot.setAttribute("cy",P[1]);
-    nor.setAttribute("x1",q[0]);nor.setAttribute("y1",q[1]);nor.setAttribute("x2",s0[0]);nor.setAttribute("y2",s0[1]);
-    arc.setAttribute("d","M"+(q[0]+34)+","+q[1]+"A34,34 0 0 0 "+(q[0]+34*Math.cos(f)).toFixed(1)+","+(q[1]-34*Math.sin(f)).toFixed(1));
-    hE.setAttribute("x1",s0[0]+nx);hE.setAttribute("y1",s0[1]+ny);hE.setAttribute("x2",P[0]+nx);hE.setAttribute("y2",P[1]+ny);
-    hG.setAttribute("x1",gp[0]-nx);hG.setAttribute("y1",gp[1]-ny);hG.setAttribute("x2",P[0]-nx);hG.setAttribute("y2",P[1]-ny);
-    G("vA").textContent=deg+"°";G("vB").textContent=Math.round(h)+" m";G("vC").textContent=H+" m";}
+  function upd(){var p=ecef(LAT,+G("s").value,HT),o=pr([0,0,0]),a=pr([p[0],0,0]),b=pr([p[0],p[1],0]),c=pr(p);
+    put(sx,o,a);put(sy,a,b);put(sz,b,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
+    G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=km(p[2]);}
   G("s").addEventListener("input",upd);upd();SC.init(10);})();
 </script>
 </body>
