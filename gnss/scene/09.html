@@ -3,53 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>受信機の位置を、差から探す</title>
-<link rel="stylesheet" href="scene.css?v=1795995444">
+<title>差の値が、線を1本選ぶ</title>
+<link rel="stylesheet" href="scene.css?v=1796010602">
 </head>
 <body>
 <main>
-<header><h1 data-tip="ずれの消えた差 48 m に合う場所だけが、受信機の位置の候補になる">受信機の位置を、差から探す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="受信機の位置を、差から探す">
+<header><h1 data-tip="差が同じ点をつないだ線は、衛星の位置だけで先に引ける。測った差がその 1 本を選ぶ">差の値が、線を1本選ぶ</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="差の値が、線を1本選ぶ">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
-    <clipPath id="rv"><rect id="rvr" x="0" y="0" width="0" height="440"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="grid"></g><g clip-path="url(#rv)"><path id="hy" class="thin" stroke="var(--out)" stroke-width="2"/><g id="hit"></g></g><g id="pic"></g></g>
-  <g class="hit" data-tip="○の点から衛星②までの距離"><text x="24" y="462">②まで</text><text id="vA" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="○の点から衛星①までの距離"><text x="400" y="462" text-anchor="middle">①まで</text><text id="vB" class="val" x="400" y="486" text-anchor="middle"></text></g>
+  <g clip-path="url(#cp)"><g id="fam"></g><g id="sel"></g><g id="pic"></g></g>
+  <g class="hit" data-tip="受信機が測った②までの距離。時計のずれ込み"><text x="24" y="462">測った②</text><text id="vA" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="受信機が測った①までの距離。時計のずれ込み"><text x="400" y="462" text-anchor="middle">測った①</text><text id="vB" class="val" x="400" y="486" text-anchor="middle"></text></g>
   <path d="M226,474h14M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-  <g class="hit" data-tip="8 枚目で出した差。○の点ではいつもこの値になる"><text x="776" y="462" text-anchor="end">測った差と同じ</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="引き算の答え。時計のずれは消えている"><text x="776" y="462" text-anchor="end">差</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="40" max="760" step="2" value="250" aria-label="調べる場所" data-tip="調べる縦の線を右へ進める。差が合う点だけ緑で残る">
+<input id="s" type="range" min="150" max="600" step="2" value="330" aria-label="受信機の位置" data-tip="受信機を動かす。測った距離が変わり、差が選ぶ線も変わる">
 </main>
-<script src="scene.js?v=1795995444"></script>
+<script src="scene.js?v=1796010602"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),pg=G("pic");
+(function(){var G=SC.G,el=SC.el,S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],B=36,pg=G("pic");
   function D(p,i){return Math.hypot(p[0]-S[i][0],p[1]-S[i][1]);}
-  // 衛星 i までの距離 − 衛星 j までの距離 が、本当の位置での値と同じになる点の集まり（双曲線の片方の枝）
-  function hyp(i,j){var F1=S[i],F2=S[j],cx=(F1[0]+F2[0])/2,cy=(F1[1]+F2[1])/2,dx=F2[0]-F1[0],dy=F2[1]-F1[1],c=Math.hypot(dx,dy)/2,ux=dx/(2*c),uy=dy/(2*c),a=(d0[i]-d0[j])/2,b=Math.sqrt(c*c-a*a);
-    function P(t){var x=a*Math.cosh(t),y=b*Math.sinh(t);return [cx+x*ux-y*uy,cy+x*uy+y*ux];}
-    var d="";for(var k=-300;k<=300;k++){var p=P(k/100);d+=(k>-300?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
-    return {P:P,d:d,t0:Math.asinh(((R[0]-cx)*(-uy)+(R[1]-cy)*ux)/b)};}
-  function sats(dimI){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]),o=i===dimI?.3:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
-  var h=hyp(1,0);G("hy").setAttribute("d",h.d);
-  var gd=[];for(var x=40;x<=760;x+=40)for(var y=40;y<=420;y+=38)gd.push([x,el("circle",{cx:x,cy:y,r:1.7,fill:"var(--dim)",opacity:0},G("grid"))]);
-  var last=null;for(var k=-300;k<=300;k++){var p=h.P(k/100);if(p[1]<10||p[1]>430||p[0]<10||p[0]>790)continue;if(!last||Math.hypot(p[0]-last[0],p[1]-last[1])>=24){el("circle",{cx:p[0],cy:p[1],r:3.4,fill:"var(--out)",class:"hit","data-tip":"ここも差が 48 m。受信機がいるかもしれない点"},G("hit"));last=p;}}
-  (function(){for(var k=-300;k<=300;k++){var q=h.P(k/100);if(q[1]>105&&q[1]<125){el("text",{x:q[0]+14,y:q[1]+4,style:"fill:var(--out)",class:"hit","data-tip":"受信機がいるかもしれない場所。差が測った値に合う点の集まり"},G("hit"),"候補");break;}}})();
-  var sc=el("line",{y1:20,y2:430,stroke:"var(--dim)","stroke-dasharray":"2 5",class:"hit","data-tip":"いま調べている縦の線。左は調べ終わった所"},pg),
-      l1=el("line",{x1:S[1][0],y1:S[1][1],"stroke-width":1.4},pg),l2=el("line",{x1:S[0][0],y1:S[0][1],"stroke-width":1.4},pg);
-  sats(2);
-  el("circle",{cx:R[0],cy:R[1],r:11,class:"thin hit",stroke:"var(--ink)","stroke-dasharray":"2 3","data-tip":"本当の位置。受信機はまだ知らない"},pg);
-  var dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"この縦の線の上で、差が 48 m に合うただ 1 つの点"},pg),mk=el("text",{class:"val","font-size":22,style:"fill:var(--out)"},pg,"○");
-  var pts=[];for(var k=-3000;k<=3000;k++){var q=h.P(k/1000);if(q[1]>=20&&q[1]<=430)pts.push(q);}
-  function upd(){var x=+G("s").value,m=null,bd=3;pts.forEach(function(q){var e=Math.abs(q[0]-x);if(e<bd){bd=e;m=q;}});
-    G("rvr").setAttribute("width",x+1);sc.setAttribute("x1",x);sc.setAttribute("x2",x);gd.forEach(function(g){g[1].setAttribute("opacity",g[0]<=x?.55:0);});
-    [dot,mk,l1,l2].forEach(function(e){e.setAttribute("opacity",m?1:0);});
-    if(m){dot.setAttribute("cx",m[0]);dot.setAttribute("cy",m[1]);mk.setAttribute("x",m[0]-30);mk.setAttribute("y",m[1]+28);
-      [l1,l2].forEach(function(l){l.setAttribute("x2",m[0]);l.setAttribute("y2",m[1]);l.setAttribute("stroke","var(--out)");});}
-    var A=m?Math.round(D(m,1)*M):null,B=m?Math.round(D(m,0)*M):null;
-    G("vA").textContent=m?A+" m":"—";G("vB").textContent=m?B+" m":"—";G("vC").textContent=m?(A-B)+" m":"—";}
+  // 衛星 i までの距離 − 衛星 j までの距離 = v [m] になる点の集まり（双曲線の片方の枝）。衛星の位置と v だけで決まる
+  function hyp(i,j,v){var F1=S[i],F2=S[j],cx=(F1[0]+F2[0])/2,cy=(F1[1]+F2[1])/2,dx=F2[0]-F1[0],dy=F2[1]-F1[1],c=Math.hypot(dx,dy)/2,ux=dx/(2*c),uy=dy/(2*c),a=v/M/2;if(Math.abs(a)>=c)return "";
+    var b=Math.sqrt(c*c-a*a),d="";for(var k=-150;k<=150;k++){var t=k/50,x=a*Math.cosh(t),y=b*Math.sinh(t);d+=(k>-150?"L":"M")+(cx+x*ux-y*uy).toFixed(1)+","+(cy+x*uy+y*ux).toFixed(1);}return d;}
+  function fam(i,j,tip){for(var v=-350;v<=350;v+=25){var d=hyp(i,j,v);if(d)el("path",{d:d,class:"thin hit",stroke:"var(--digital)","stroke-opacity":v%100?.16:.3,"data-tip":tip},G("fam"));}}
+  // 受信機が測る距離 = 本当の距離 + 時計のずれの分 B [m]
+  function meas(p){return S.map(function(s,i){return Math.round(D(p,i)*M)+B;});}
+  fam(1,0,"②まで − ①まで が同じ値の点をつないだ線。25 m ごと");
+  var h=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2,"data-tip":"測った差と同じ値の線。受信機はこの線のどこかにいる"},G("sel")),
+      l=[1,0].map(function(i){return el("line",{x1:S[i][0],y1:S[i][1],stroke:"var(--digital)","stroke-opacity":.7,"stroke-width":1.2},pg);});
+  S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]),o=i===2?.3:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});
+  var rc=el("circle",{cy:340,r:8,class:"thin hit",stroke:"var(--ink)",fill:"var(--bg,#0b0d12)","data-tip":"受信機の本当の位置。受信機自身は知らない"},pg);
+  function upd(){var p=[+G("s").value,340],m=meas(p),v=m[1]-m[0];
+    rc.setAttribute("cx",p[0]);l.forEach(function(e){e.setAttribute("x2",p[0]);e.setAttribute("y2",p[1]);});h.setAttribute("d",hyp(1,0,v));
+    G("vA").textContent=m[1]+" m";G("vB").textContent=m[0]+" m";G("vC").textContent=(v<0?"−":"")+Math.abs(v)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(9);})();
 </script>
 </body>

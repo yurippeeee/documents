@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そろえて引くと、ずれが消える</title>
-<link rel="stylesheet" href="scene.css?v=1795995444">
+<link rel="stylesheet" href="scene.css?v=1796010602">
 </head>
 <body>
 <main>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="橙は伸び縮みするが、緑の差は変わらない">
 </main>
-<script src="scene.js?v=1795995444"></script>
+<script src="scene.js?v=1796010602"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});var pg=G("pic"),g=G("sc"),K=0.5,OX=-20,OY=40,XR=770,ln=[],tl=[],pairs=[];
   function mp(p){return [OX+p[0]*K,OY+p[1]*K];}
