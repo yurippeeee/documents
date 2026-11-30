@@ -3,48 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>いつでも4つ見えるには</title>
-<link rel="stylesheet" href="scene.css?v=1796041014">
+<title>空間の答えを緯度と高さに直す</title>
+<link rel="stylesheet" href="scene.css?v=1796041296">
 </head>
 <body>
 <main>
-<header><h1 data-tip="衛星は約 12 時間で 1 周し、空の顔ぶれが入れ替わる">いつでも4つ見えるには</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="いつでも4つ見えるには">
+<header><h1 data-tip="解いて出るのは地球の中心からの X・Y・Z。楕円体を基準に緯度・経度・高さへ直す">空間の答えを緯度と高さに直す</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="空間の答えを緯度と高さに直す">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
-
-  <g clip-path="url(#cp)">
-    <circle cx="400" cy="205" r="170" class="thin hit" stroke="var(--ink)" data-tip="見上げた空。外の円が地平線、中心が真上"/>
-    <circle cx="400" cy="205" r="113.3" class="thin" stroke="var(--line)"/><circle cx="400" cy="205" r="56.7" class="thin" stroke="var(--line)"/>
-    <g id="svs" filter="url(#glow)"></g>
-    <text id="cnt" class="val" x="400" y="212" text-anchor="middle" style="font-size:30px"></text>
-  </g>
-  <g id="strip" class="hit" data-tip="24 時間の帯。緑は 4 つ以上見える時間"></g><line id="cur" y1="400" y2="428" stroke="var(--ink)" stroke-width="1.5"/>
-  <g class="hit" data-tip="6 つの軌道に同じ数ずつ並べた衛星の合計"><text x="24" y="462">衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="1 日のうち、4 つ以上見える時間の割合"><text x="776" y="462" text-anchor="end">4つ以上</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <g class="hit" data-tip="楕円体の面に垂直な線が、赤道の面となす角。経度は地球を真上から見た回転の角"><text x="24" y="462">緯度</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="楕円体の面からの高さ。計算で直接出るのはこちら"><text x="400" y="462" text-anchor="middle">楕円体から</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="標高。楕円体からの高さから、その場所の海面の高さを引く"><text x="776" y="462" text-anchor="end">海面から</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数" data-tip="GPS は 24 機より多い衛星で運用している">
+<input id="s" type="range" min="5" max="85" step="1" value="35" aria-label="受信機のいる緯度" data-tip="受信機のいる場所を変える。海面と楕円体の差は場所ごとに違う">
 </main>
-<script src="scene.js?v=1796041014"></script>
+<script src="scene.js?v=1796041296"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[400,205],RR=170,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
-  var rx=[RE*Math.cos(LAT)*Math.cos(LON),RE*Math.cos(LAT)*Math.sin(LON),RE*Math.sin(LAT)];
-  function elaz(s,t){var u=s.u0+W*t,O=s.O-WE*t,x=A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),y=A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),z=A*Math.sin(u)*Math.sin(INC);
-    var dx=x-rx[0],dy=y-rx[1],dz=z-rx[2],e=-Math.sin(LON)*dx+Math.cos(LON)*dy,n=-Math.sin(LAT)*Math.cos(LON)*dx-Math.sin(LAT)*Math.sin(LON)*dy+Math.cos(LAT)*dz,
-      up=Math.cos(LAT)*Math.cos(LON)*dx+Math.cos(LAT)*Math.sin(LON)*dy+Math.sin(LAT)*dz;return [Math.atan2(up,Math.hypot(e,n)),Math.atan2(e,n)];}
-  function vis(t){var n=0;sv.forEach(function(s){if(elaz(s,t)[0]>MASK)n++;});return n;}
-  for(var k=0;k<NT;k++)cells.push(el("rect",{x:X0+(X1-X0)*k/NT,y:404,width:(X1-X0)/NT+0.5,height:20},G("strip")));
-  for(var i=0;i<30;i++)dots.push(el("circle",{r:4.5,fill:"var(--analog)"},G("svs")));
-  function upd(){var N=+G("s").value,m=N/6;sv=[];for(var p=0;p<6;p++)for(var k=0;k<m;k++)sv.push({O:p*60*D,u0:(k*360/m+p*360/N*2.5)*D});
-    var ok=0;cells.forEach(function(c,k){var g=vis(24*k/NT)>=4;if(g)ok++;c.setAttribute("fill",g?"var(--out)":"var(--line)");c.setAttribute("fill-opacity",g?.75:.6);});
-    G("vN").textContent=N+" 機";G("vP").textContent=Math.round(100*ok/NT)+" %";draw();}
-  var tnow=0,last=null;
-  function draw(){var n=0;dots.forEach(function(d,i){var s=sv[i];if(!s){d.setAttribute("opacity",0);return;}var q=elaz(s,tnow),v=q[0]>MASK;if(v)n++;
-      var r=RR*(1-Math.max(q[0],0)/(Math.PI/2));d.setAttribute("cx",C[0]+r*Math.sin(q[1]));d.setAttribute("cy",C[1]-r*Math.cos(q[1]));d.setAttribute("opacity",v?1:0);});
-    G("cnt").textContent=n;G("cnt").style.fill=n>=4?"var(--out)":"var(--dim)";var x=X0+(X1-X0)*(tnow%24)/24;G("cur").setAttribute("x1",x);G("cur").setAttribute("x2",x);}
-  SC.tick(function(t){if(last!=null)tnow+=(t-last)/1000*1.2;last=t;draw();});
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,CX=330,CY=300,A=235,B=172,KM=1.1,H=40;   // A,B: 楕円体の半径（つぶれ方は誇張）。KM: 高さ 1 m を何 px に描くか（誇張）。H: 受信機の標高 [m]
+  // 緯度 f の楕円体の面の点と、面に垂直な外向きの向き
+  function surf(f){var c=Math.cos(f),s=Math.sin(f),n=A*A/Math.sqrt(A*A*c*c+B*B*s*s);return [n*c,n*B*B/(A*A)*s];}
+  function geoid(f){return 22+22*Math.sin(4*f);}   // 海面（ジオイド）が楕円体より高い量 [m]。場所で変わることを示すための例の値
+  function scr(x,z){return [CX+x,CY-z];}
+  function off(f,m){var p=surf(f);return scr(p[0]+m*KM*Math.cos(f),p[1]+m*KM*Math.sin(f));}
+  var d="",g="",k,p;for(k=-20;k<=200;k++){p=off(k*D,0);d+=(k>-20?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);p=off(k*D,geoid(k*D));g+=(k>-20?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
+  el("line",{x1:CX-A-40,y1:CY,x2:CX+A+70,y2:CY,stroke:"var(--line)",class:"hit","data-tip":"赤道の面。X 軸と Y 軸はこの面の中にある"},pg);
+  el("line",{x1:CX,y1:CY+120,x2:CX,y2:CY-B-70,stroke:"var(--line)",class:"hit","data-tip":"地球の回る軸。Z 軸"},pg);
+  el("text",{x:CX+A+78,y:CY+5},pg,"X");el("text",{x:CX+8,y:CY-B-58},pg,"Z");
+  el("path",{d:g,class:"thin hit",stroke:"var(--dim)","stroke-dasharray":"3 4","data-tip":"海面の高さの基準（ジオイド）。楕円体と数十 m ずれ、場所で変わる"},pg);
+  el("path",{d:d,class:"thin hit",stroke:"var(--ink)","stroke-width":1.5,"data-tip":"地球の形に合わせた楕円体。つぶれ方と高さは大きく誇張して描いている"},pg);
+  p=off(118*D,0);el("text",{x:p[0]-10,y:p[1]+26,"text-anchor":"end"},pg,"楕円体");p=off(150*D,geoid(150*D));el("text",{x:p[0]-12,y:p[1]-6,"text-anchor":"end"},pg,"海面");
+  var vec=el("line",{x1:CX,y1:CY,stroke:"var(--digital)","stroke-width":1.6,class:"hit","data-tip":"解いて出た位置。地球の中心からの X・Y・Z で表されている"},pg),
+      nor=el("line",{stroke:"var(--out)","stroke-opacity":.5,"stroke-dasharray":"4 4",class:"hit","data-tip":"楕円体の面に垂直な線。地球の中心は通らない"},pg),
+      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":1.6,"data-tip":"緯度。垂直な線が赤道の面となす角"},pg),
+      hE=el("line",{stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"楕円体の面からの高さ"},pg),
+      hG=el("line",{stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round","stroke-opacity":.55,class:"hit","data-tip":"海面からの高さ。地図の標高"},pg),
+      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機"},pg);
+  el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit","data-tip":"地球の中心。X・Y・Z の原点"},pg);
+  function upd(){var deg=+G("s").value,f=deg*D,N=geoid(f),h=H+N,P=off(f,h),s0=off(f,0),s=surf(f),t=s[1]/Math.sin(f),q=scr(s[0]-t*Math.cos(f),0),nx=-Math.sin(f)*5,ny=-Math.cos(f)*5,gp=off(f,N);
+    vec.setAttribute("x2",P[0]);vec.setAttribute("y2",P[1]);dot.setAttribute("cx",P[0]);dot.setAttribute("cy",P[1]);
+    nor.setAttribute("x1",q[0]);nor.setAttribute("y1",q[1]);nor.setAttribute("x2",s0[0]);nor.setAttribute("y2",s0[1]);
+    arc.setAttribute("d","M"+(q[0]+34)+","+q[1]+"A34,34 0 0 0 "+(q[0]+34*Math.cos(f)).toFixed(1)+","+(q[1]-34*Math.sin(f)).toFixed(1));
+    hE.setAttribute("x1",s0[0]+nx);hE.setAttribute("y1",s0[1]+ny);hE.setAttribute("x2",P[0]+nx);hE.setAttribute("y2",P[1]+ny);
+    hG.setAttribute("x1",gp[0]-nx);hG.setAttribute("y1",gp[1]-ny);hG.setAttribute("x2",P[0]-nx);hG.setAttribute("y2",P[1]-ny);
+    G("vA").textContent=deg+"°";G("vB").textContent=Math.round(h)+" m";G("vC").textContent=H+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(10);})();
 </script>
 </body>

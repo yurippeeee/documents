@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>いつでも4つ見えるには</title>
+<link rel="stylesheet" href="scene.css?v=1796041296">
+</head>
+<body>
+<main>
+<header><h1 data-tip="衛星は約 12 時間で 1 周し、空の顔ぶれが入れ替わる">いつでも4つ見えるには</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="いつでも4つ見えるには">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#cp)">
+    <circle cx="400" cy="205" r="170" class="thin hit" stroke="var(--ink)" data-tip="見上げた空。外の円が地平線、中心が真上"/>
+    <circle cx="400" cy="205" r="113.3" class="thin" stroke="var(--line)"/><circle cx="400" cy="205" r="56.7" class="thin" stroke="var(--line)"/>
+    <g id="svs" filter="url(#glow)"></g>
+    <text id="cnt" class="val" x="400" y="212" text-anchor="middle" style="font-size:30px"></text>
+  </g>
+  <g id="strip" class="hit" data-tip="24 時間の帯。緑は 4 つ以上見える時間"></g><line id="cur" y1="400" y2="428" stroke="var(--ink)" stroke-width="1.5"/>
+  <g class="hit" data-tip="6 つの軌道に同じ数ずつ並べた衛星の合計"><text x="24" y="462">衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="1 日のうち、4 つ以上見える時間の割合"><text x="776" y="462" text-anchor="end">4つ以上</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
+</svg>
+<input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数" data-tip="GPS は 24 機より多い衛星で運用している">
+</main>
+<script src="scene.js?v=1796041296"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[400,205],RR=170,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
+  var rx=[RE*Math.cos(LAT)*Math.cos(LON),RE*Math.cos(LAT)*Math.sin(LON),RE*Math.sin(LAT)];
+  function elaz(s,t){var u=s.u0+W*t,O=s.O-WE*t,x=A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),y=A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),z=A*Math.sin(u)*Math.sin(INC);
+    var dx=x-rx[0],dy=y-rx[1],dz=z-rx[2],e=-Math.sin(LON)*dx+Math.cos(LON)*dy,n=-Math.sin(LAT)*Math.cos(LON)*dx-Math.sin(LAT)*Math.sin(LON)*dy+Math.cos(LAT)*dz,
+      up=Math.cos(LAT)*Math.cos(LON)*dx+Math.cos(LAT)*Math.sin(LON)*dy+Math.sin(LAT)*dz;return [Math.atan2(up,Math.hypot(e,n)),Math.atan2(e,n)];}
+  function vis(t){var n=0;sv.forEach(function(s){if(elaz(s,t)[0]>MASK)n++;});return n;}
+  for(var k=0;k<NT;k++)cells.push(el("rect",{x:X0+(X1-X0)*k/NT,y:404,width:(X1-X0)/NT+0.5,height:20},G("strip")));
+  for(var i=0;i<30;i++)dots.push(el("circle",{r:4.5,fill:"var(--analog)"},G("svs")));
+  function upd(){var N=+G("s").value,m=N/6;sv=[];for(var p=0;p<6;p++)for(var k=0;k<m;k++)sv.push({O:p*60*D,u0:(k*360/m+p*360/N*2.5)*D});
+    var ok=0;cells.forEach(function(c,k){var g=vis(24*k/NT)>=4;if(g)ok++;c.setAttribute("fill",g?"var(--out)":"var(--line)");c.setAttribute("fill-opacity",g?.75:.6);});
+    G("vN").textContent=N+" 機";G("vP").textContent=Math.round(100*ok/NT)+" %";draw();}
+  var tnow=0,last=null;
+  function draw(){var n=0;dots.forEach(function(d,i){var s=sv[i];if(!s){d.setAttribute("opacity",0);return;}var q=elaz(s,tnow),v=q[0]>MASK;if(v)n++;
+      var r=RR*(1-Math.max(q[0],0)/(Math.PI/2));d.setAttribute("cx",C[0]+r*Math.sin(q[1]));d.setAttribute("cy",C[1]-r*Math.cos(q[1]));d.setAttribute("opacity",v?1:0);});
+    G("cnt").textContent=n;G("cnt").style.fill=n>=4?"var(--out)":"var(--dim)";var x=X0+(X1-X0)*(tnow%24)/24;G("cur").setAttribute("x1",x);G("cur").setAttribute("x2",x);}
+  SC.tick(function(t){if(last!=null)tnow+=(t-last)/1000*1.2;last=t;draw();});
+  G("s").addEventListener("input",upd);upd();SC.init(11);})();
+</script>
+</body>
+</html>
