@@ -3,39 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>距離が分かれば位置が決まる</title>
-<link rel="stylesheet" href="scene.css?v=1796044232">
+<title>衛星4つから緯度・経度・高さを知る</title>
+<link rel="stylesheet" href="scene.css?v=1796045010">
 </head>
 <body>
 <main>
-<header><h1 data-tip="位置の分かった点からの距離を、円にして重ねる">距離が分かれば位置が決まる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="距離が分かれば位置が決まる">
+<header><h1 data-tip="この図解の目的。受信機は 4 つの衛星の電波だけから、自分の緯度・経度・高さを出す">衛星4つから緯度・経度・高さを知る</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="衛星4つから緯度・経度・高さを知る">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><g id="cand" filter="url(#glow)"></g><g id="dots" filter="url(#glow)"></g><g id="sats"></g></g>
-  <g class="hit" data-tip="距離を測る相手の数。3 つで位置が 1 つに決まる"><text x="24" y="462">使う衛星</text><text id="vN" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="緑が、受信機がいるかもしれない場所"><text x="776" y="462" text-anchor="end">位置の候補</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g id="pic"></g>
 </svg>
-<input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数" data-tip="衛星を 1 つずつ増やす">
+<input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="求める順番" data-tip="求める順番を 1 つずつ進める">
 </main>
-<script src="scene.js?v=1796044232"></script>
+<script src="scene.js?v=1796045010"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
-  var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];
-  S.forEach(function(s,i){
-    rays.push(el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.28},G("rays")));
-    rings.push(el("circle",{cx:s[0],cy:s[1],r:d[i],class:"thin hit",stroke:"var(--digital)","data-tip":"この衛星からの距離が同じ点の集まり"},G("rings")));
-    SC.sat(G("sats"),s[0],s[1],"位置の分かった衛星",i<1?"衛星":null);
-    SC.flow(G("dots"),s,R,function(){return i<n;});});
-  // 円 1 と円 2 のもう 1 つの交点（S1-S2 の線について R を折り返した点）
-  var ax=S[1][0]-S[0][0],ay=S[1][1]-S[0][1],t=((R[0]-S[0][0])*ax+(R[1]-S[0][1])*ay)/(ax*ax+ay*ay),M=[2*(S[0][0]+t*ax)-R[0],2*(S[0][1]+t*ay)-R[1]];
-  var cRing=el("circle",{cx:S[0][0],cy:S[0][1],r:d[0],fill:"none",stroke:"var(--out)","stroke-width":2.2,"stroke-dasharray":"2 7"},G("cand"));
-  var cM=el("circle",{cx:M[0],cy:M[1],r:6,fill:"var(--out)"},G("cand")),cR=el("circle",{cx:R[0],cy:R[1],r:6,fill:"var(--out)"},G("cand"));
-  function upd(){n=+G("s").value;rings.forEach(function(c,i){c.setAttribute("opacity",i<n?1:0.12);rays[i].setAttribute("opacity",i<n?1:0);});
-    cRing.setAttribute("opacity",n===1?1:0);cM.setAttribute("opacity",n===2?1:0);cR.setAttribute("opacity",n>=2?1:0);cR.setAttribute("r",n===3?8:6);
-    G("vN").textContent=n+" つ";G("vC").textContent=["円の上すべて","2 点","1 点"][n-1];}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[400,236],S=[[130,96],[310,40],[520,48],[680,110]],n=1;
+  el("path",{d:"M40,286Q400,206 760,286",class:"thin hit",stroke:"var(--ink)","data-tip":"地球の表面"},pg);
+  var ln=S.map(function(s){return el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--digital)","stroke-width":1.5,class:"hit","data-tip":"衛星から受信機までの距離"},pg);});
+  var dg=el("g",{filter:"url(#glow)"},pg);
+  S.forEach(function(s){SC.sat(pg,s[0],s[1],"位置の分かった衛星。送った時刻を電波に入れて出す");SC.flow(dg,s,R);});
+  // 受信機を通る X・Y・Z の向きの短い線（3 つの数で位置を表す印）
+  var ax=el("path",{d:"M"+R[0]+","+R[1]+"h46M"+R[0]+","+R[1]+"v-46M"+R[0]+","+R[1]+"l-30,24",class:"thin hit",stroke:"var(--digital)","stroke-width":2,"data-tip":"位置を、地球の中心からの 3 つの数 X・Y・Z で表す"},pg);
+  el("circle",{cx:R[0],cy:R[1],r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。自分の位置も正確な時刻も知らない"},pg);
+  // 求める順番の 4 つの箱
+  var ST=[["時刻の差","衛星が送った時刻と、受信機に届いた時刻の差。3 枚目"],["距離","時刻の差 × 電波の速さ。時計のずれの扱いは 4〜10 枚目"],["X・Y・Z","4 つの距離から解いた位置。地球の中心からの 3 つの数。11 枚目"],["緯度・経度・高さ","X・Y・Z を、人が使う表し方に直したもの。12〜14 枚目"]],
+      X=[40,222,404,586],W=174,Y=340,bx=[],tx=[];
+  ST.forEach(function(s,i){var g=el("g",{class:"hit","data-tip":s[1]},pg);bx.push(el("rect",{x:X[i],y:Y,width:W,height:46,rx:8,fill:"var(--bg)","stroke-width":1.5},g));
+    tx.push(el("text",{x:X[i]+W/2,y:Y+29,"text-anchor":"middle",class:"val",style:"stroke:none"},g,s[0]));
+    if(i<3){el("path",{d:"M"+(X[i]+W+4)+","+(Y+23)+"h8",stroke:"var(--dim)","stroke-width":1.5},pg);SC.flow(dg,[X[i]+W,Y+23],[X[i+1],Y+23],function(){return n===i+2;},2,"var(--out)");}});
+  var ex=el("text",{x:X[3]+W/2,y:Y+76,"text-anchor":"middle",class:"val hit","data-tip":"最後に出てくる答えの例"},pg,"35.7° 139.8° 76 m");
+  function upd(){n=+G("s").value;
+    bx.forEach(function(b,i){b.setAttribute("stroke",i+1===n?"var(--out)":i+1<n?"var(--digital)":"var(--line)");tx[i].style.fill=i+1===n?"var(--out)":i+1<n?"var(--ink)":"var(--dim)";});
+    ln.forEach(function(l){l.setAttribute("opacity",n>=2?1:0);});ax.setAttribute("opacity",n>=3?1:0);ex.style.fill=n===4?"var(--out)":"var(--line)";}
   G("s").addEventListener("input",upd);upd();SC.init(1);})();
 </script>
 </body>

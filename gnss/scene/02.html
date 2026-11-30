@@ -3,47 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時刻の差が距離になる</title>
-<link rel="stylesheet" href="scene.css?v=1796044232">
+<title>距離が分かれば位置が決まる</title>
+<link rel="stylesheet" href="scene.css?v=1796045010">
 </head>
 <body>
 <main>
-<header><h1 data-tip="送った時刻と届いた時刻の差に、電波の速さを掛けると距離になる">時刻の差が距離になる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="時刻の差が距離になる">
+<header><h1 data-tip="位置の分かった点からの距離を、円にして重ねる">距離が分かれば位置が決まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="距離が分かれば位置が決まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-
-  <g id="sc"></g>
-  <g class="hit" data-tip="届いた時刻 − 送った時刻 = 電波が届くまでにかかった時間"><text class="val" x="24" y="486">差 <tspan id="vC"></tspan></text></g>
-  <g class="hit" data-tip="電波の速さ。光と同じで、いつでもどこでも変わらない"><text class="val" x="400" y="486" text-anchor="middle">30万 km/秒</text></g>
-  <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-  <g class="hit" data-tip="かかった時間 × 電波の速さ（1 ms に約 300 km）"><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><g id="cand" filter="url(#glow)"></g><g id="dots" filter="url(#glow)"></g><g id="sats"></g></g>
+  <g class="hit" data-tip="距離を測る相手の数。3 つで位置が 1 つに決まる"><text x="24" y="462">使う衛星</text><text id="vN" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="緑が、受信機がいるかもしれない場所"><text x="776" y="462" text-anchor="end">位置の候補</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="20200" max="25800" step="200" value="22000" aria-label="衛星までの距離" data-tip="衛星を遠ざけると、届くまでの時間が延びる">
+<input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数" data-tip="衛星を 1 つずつ増やす">
 </main>
-<script src="scene.js?v=1796044232"></script>
+<script src="scene.js?v=1796045010"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,g=G("sc"),XR=690,Y=210,K=0.022,C=299.792458,d=22000,t0=null,SPD=7;   // K: 1 km を何 px に描くか。SPD: 1 秒に進める時間 [ms]
-  el("line",{x1:60,y1:Y,x2:XR,y2:Y,stroke:"var(--line)"},g);
-  var bar=el("line",{y1:Y+62,y2:Y+62,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"電波がここまでに進んだ距離"},g);
-  var sat=SC.sat(g,0,0,"衛星。電波を出し、送った時刻を電波に書き込む");
-  var rx=el("g",{class:"hit","data-tip":"電波が届いた時刻を、自分の時計で読む"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);
-  function clock(x,tip){var c=el("g",{class:"hit","data-tip":tip},g);el("rect",{x:x-56,y:Y+18,width:112,height:24,rx:5,fill:"var(--bg)",stroke:"var(--digital)"},c);
-    return [c,el("text",{x:x,y:Y+35,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none"},c)];}
-  var cr=clock(XR,"受信機の時計が指す時刻。届いた瞬間の値が、届いた時刻");
-  var stamp=el("g",{class:"hit","data-tip":"電波に書き込まれた、送った時刻。衛星の時計で読んだ値"},g);el("rect",{width:112,height:22,rx:4,y:-44,x:-56,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
-  var st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none;fill:var(--digital)"},stamp);function hms(ms){return "12:00:00."+String(ms).padStart(3,"0");}
-  var dot=el("circle",{r:5,fill:"var(--analog)",filter:"url(#glow)"},g);
-  // 10 ms（約 3000 km）ごとの目盛。点が同じ調子で通り過ぎるので、速さが一定だと分かる
-  var tk=el("g",{class:"hit","data-tip":"目盛は 10 ms ごと。どこでも同じ速さで進む"},g);for(var q=0;q<=8;q++)el("line",{x1:XR-q*10*C*K,x2:XR-q*10*C*K,y1:Y-5,y2:Y+5,stroke:"var(--dim)"},tk);
-  function upd(){d=+G("s").value;t0=null;sat.setAttribute("transform","translate("+(XR-d*K).toFixed(1)+","+Y+")");}
-  SC.tick(function(t){if(t0==null)t0=t;var T=d/C,u=((t-t0)/1000*SPD)%(T+10),e=Math.min(u,T);if(SC.still)e=T;
-    var xs=XR-d*K,x=xs+e*C*K;dot.setAttribute("cx",x);dot.setAttribute("cy",Y);stamp.setAttribute("transform","translate("+x.toFixed(1)+","+Y+")");
-    var now=Math.floor(e);st.textContent=hms(0);cr[1].textContent=hms(now);G("vC").textContent=now+" ms";bar.setAttribute("x1",xs);bar.setAttribute("x2",x);
-    
-    G("vD").textContent=Math.round(e*C/100*1)*100>0?(Math.round(e*C/100)*100).toLocaleString("ja-JP").replace(/,/g," ")+" km":"0 km";});
+(function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
+  var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];
+  S.forEach(function(s,i){
+    rays.push(el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.28},G("rays")));
+    rings.push(el("circle",{cx:s[0],cy:s[1],r:d[i],class:"thin hit",stroke:"var(--digital)","data-tip":"この衛星からの距離が同じ点の集まり"},G("rings")));
+    SC.sat(G("sats"),s[0],s[1],"位置の分かった衛星",i<1?"衛星":null);
+    SC.flow(G("dots"),s,R,function(){return i<n;});});
+  // 円 1 と円 2 のもう 1 つの交点（S1-S2 の線について R を折り返した点）
+  var ax=S[1][0]-S[0][0],ay=S[1][1]-S[0][1],t=((R[0]-S[0][0])*ax+(R[1]-S[0][1])*ay)/(ax*ax+ay*ay),M=[2*(S[0][0]+t*ax)-R[0],2*(S[0][1]+t*ay)-R[1]];
+  var cRing=el("circle",{cx:S[0][0],cy:S[0][1],r:d[0],fill:"none",stroke:"var(--out)","stroke-width":2.2,"stroke-dasharray":"2 7"},G("cand"));
+  var cM=el("circle",{cx:M[0],cy:M[1],r:6,fill:"var(--out)"},G("cand")),cR=el("circle",{cx:R[0],cy:R[1],r:6,fill:"var(--out)"},G("cand"));
+  function upd(){n=+G("s").value;rings.forEach(function(c,i){c.setAttribute("opacity",i<n?1:0.12);rays[i].setAttribute("opacity",i<n?1:0);});
+    cRing.setAttribute("opacity",n===1?1:0);cM.setAttribute("opacity",n===2?1:0);cR.setAttribute("opacity",n>=2?1:0);cR.setAttribute("r",n===3?8:6);
+    G("vN").textContent=n+" つ";G("vC").textContent=["円の上すべて","2 点","1 点"][n-1];}
   G("s").addEventListener("input",upd);upd();SC.init(2);})();
 </script>
 </body>
