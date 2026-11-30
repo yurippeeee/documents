@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>空間では、4つの球に触れる球</title>
-<link rel="stylesheet" href="scene.css?v=1796038284">
+<title>空間では、4つの球に触れる球を探す</title>
+<link rel="stylesheet" href="scene.css?v=1796040217">
 </head>
 <body>
 <main>
-<header><h1 data-tip="空間では円が球になる。球に触れる球を 1 つに決めるには衛星が 4 つ要る">空間では、4つの球に触れる球</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="空間では、4つの球に触れる球">
+<header><h1 data-tip="空間では円が球になる。球に触れる球を 1 つに決めるには衛星が 4 つ要る">空間では、4つの球に触れる球を探す</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="空間では、4つの球に触れる球を探す">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
 
   <g id="sc" clip-path="url(#cp)"></g>
-  <g class="hit" data-tip="本当の時計のずれ。受信機は知らない"><text x="24" y="462">本当</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="橙の長さ ÷ 電波の速さ。受信機が出した時計のずれ"><text x="776" y="462" text-anchor="end">答え</text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="本当の時計のずれ。受信機は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="橙の長さ ÷ 電波の速さ。受信機が出した時計のずれ"><text x="776" y="462" text-anchor="end">求めた値</text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="本当のずれを変える。測った球が伸び縮みしても、緑の球の中心は動かない">
 </main>
-<script src="scene.js?v=1796038284"></script>
+<script src="scene.js?v=1796040217"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
   // 受信機を原点に置く。衛星の向き（方位角・仰角）
@@ -46,14 +46,14 @@
     for(j=0;j<=48;j++){var a=j/48*2*Math.PI,p=pr([150*Math.cos(a),150*Math.sin(a),0]);d+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}ground.setAttribute("d",d+"Z");
     U.forEach(function(u,i){var S=mul(u,DIST),r=DIST+k,al=48/r,e1=norm(cross(u,[0.3,0.2,1])),e2=cross(u,e1),dd="";
       for(j=0;j<=36;j++){var f=j/36*2*Math.PI,q=[0,1,2].map(function(m){return S[m]+r*(-u[m]*Math.cos(al)+(e1[m]*Math.cos(f)+e2[m]*Math.sin(f))*Math.sin(al));}),p=pr(q);dd+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
-      caps[i].setAttribute("d",dd+"Z");var ps=pr(S);sil[i].setAttribute("cx",ps[0]);sil[i].setAttribute("cy",ps[1]);sil[i].setAttribute("r",r);var ps=pr(S),pt=pr(mul(u,-k));   // 測った球は、受信機から衛星と反対の向きに k だけ行き過ぎる
+      caps[i].setAttribute("d",dd+"Z");var ps=pr(S);sil[i].setAttribute("cx",ps[0]);sil[i].setAttribute("cy",ps[1]);sil[i].setAttribute("r",r);var ps=pr(S),pt=pr(mul(u,-k));   // 測った球は、受信機から衛星と反対の向きに k だけ距離のずれる
       rays[i].setAttribute("x1",ps[0]);rays[i].setAttribute("y1",ps[1]);rays[i].setAttribute("x2",CX);rays[i].setAttribute("y2",CY);
       gaps[i].setAttribute("x2",pt[0]);gaps[i].setAttribute("y2",pt[1]);
       sats[i].setAttribute("transform","translate("+ps[0].toFixed(1)+","+ps[1].toFixed(1)+")");});}
   SC.tick(function(t){if(last!=null)th+=(t-last)/1000*0.2;last=t;draw();});
   function upd(){var ns=+G("s").value,r=Math.round(ns*0.299792458),a=Math.round(r/0.299792458/5)*5;k=ns*PX;var rr=Math.abs(k);
     gs.setAttribute("r",rr);gs.setAttribute("stroke-dasharray",k>=0?"":"5 4");ge.setAttribute("rx",rr);ge.setAttribute("ry",rr*Math.sin(TILT));
-    tr.setAttribute("x",CX-rr-12);tr.textContent="ずれ "+(r<0?"−":"")+Math.abs(r)+" m";
+    tr.setAttribute("x",CX-rr-12);tr.textContent="距離のずれ "+(r<0?"−":"")+Math.abs(r)+" m";
     G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ns";G("vD").textContent=SC.sgn(a)+Math.abs(a)+" ns";draw();}
   G("s").addEventListener("input",upd);upd();SC.init(9);})();
 </script>
