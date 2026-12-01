@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>いつでも4つ見えるには</title>
-<link rel="stylesheet" href="scene.css?v=1796045502">
+<link rel="stylesheet" href="scene.css?v=1796083244">
 </head>
 <body>
 <main>
@@ -17,7 +17,7 @@
 
   <g clip-path="url(#cp)">
     <g id="orb"></g>
-    <text x="215" y="22" text-anchor="middle" class="hit" data-tip="宇宙から見た図。6 つの軌道は向きが変わらず、地球がその中で自転する">軌道</text>
+    <text x="215" y="22" text-anchor="middle" class="hit" data-tip="宇宙から見た図。立体だと分かるように、見る向きをゆっくり回している">軌道</text>
     <text x="590" y="22" text-anchor="middle" class="hit" data-tip="受信機から見上げた空。左の図で線のつながった衛星が、ここに点で出る">受信機の空</text>
     <circle cx="590" cy="215" r="150" class="thin hit" stroke="var(--ink)" data-tip="見上げた空。外の円が地平線、中心が真上"/>
     <circle cx="590" cy="215" r="100" class="thin" stroke="var(--line)"/><circle cx="590" cy="215" r="50" class="thin" stroke="var(--line)"/>
@@ -30,14 +30,15 @@
 </svg>
 <input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数" data-tip="衛星の数を変える。実際の GPS は 6 つの軌道に 24 機を基本に置き、それより多く運用している">
 </main>
-<script src="scene.js?v=1796045502"></script>
+<script src="scene.js?v=1796083244"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[590,215],RR=150,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
   var OC=[215,215],OK=165/26560,CAM=-50*D,TL=24*D,og=G("orb");
   // 宇宙に固定した向きから見た図への写し方（地球は自転し、軌道の面は動かない）
   function pr(p){var r=-p[0]*Math.sin(CAM)+p[1]*Math.cos(CAM),d=p[0]*Math.cos(CAM)+p[1]*Math.sin(CAM);return [OC[0]+r*OK,OC[1]-(p[2]*Math.cos(TL)-d*Math.sin(TL))*OK,d];}
   function orbp(O,u){return [A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),A*Math.sin(u)*Math.sin(INC)];}
-  for(var p6=0;p6<6;p6++){var dd="";for(var j=0;j<=72;j++){var q=pr(orbp(p6*60*D,j*5*D));dd+=(j?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}el("path",{d:dd,class:"thin hit",stroke:"var(--line)","stroke-width":1,"data-tip":"軌道。高さ約 20 200 km、赤道から 55° 傾き、約 12 時間で 1 周"},og);}
+  var op=[];for(var p6=0;p6<6;p6++)op.push(el("path",{class:"thin hit",stroke:"var(--line)","stroke-width":1,"data-tip":"軌道。高さ約 20 200 km、赤道から 55° 傾き、約 12 時間で 1 周"},og));
+  function rings(){op.forEach(function(e,k){var dd="";for(var j=0;j<=72;j++){var q=pr(orbp(k*60*D,j*5*D));dd+=(j?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}e.setAttribute("d",dd);});}
   var lines=[],od=[];for(var i0=0;i0<30;i0++)lines.push(el("line",{stroke:"var(--analog)","stroke-opacity":.55},og));
   el("circle",{cx:OC[0],cy:OC[1],r:RE*OK,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.2,class:"hit","data-tip":"地球。約 24 時間で 1 回転する"},og);
   for(i0=0;i0<30;i0++)od.push(el("circle",{class:"hit","data-tip":"衛星。橙は、いま受信機から見えているもの"},og));
@@ -53,13 +54,13 @@
     var ok=0;cells.forEach(function(c,k){var g=vis(24*k/NT)>=4;if(g)ok++;c.setAttribute("fill",g?"var(--out)":"var(--line)");c.setAttribute("fill-opacity",g?.75:.6);});
     G("vN").textContent=N+" 機";G("vP").textContent=Math.round(100*ok/NT)+" %";draw();}
   var tnow=0,last=null;
-  function draw(){var n=0,g=LON+WE*tnow,rp=pr([RE*Math.cos(LAT)*Math.cos(g),RE*Math.cos(LAT)*Math.sin(g),RE*Math.sin(LAT)]);rd.setAttribute("cx",rp[0]);rd.setAttribute("cy",rp[1]);rd.setAttribute("opacity",rp[2]>0?1:.3);
+  function draw(){rings();var n=0,g=LON+WE*tnow,rp=pr([RE*Math.cos(LAT)*Math.cos(g),RE*Math.cos(LAT)*Math.sin(g),RE*Math.sin(LAT)]);rd.setAttribute("cx",rp[0]);rd.setAttribute("cy",rp[1]);rd.setAttribute("opacity",rp[2]>0?1:.3);
     dots.forEach(function(d,i){var s=sv[i];if(!s){d.setAttribute("opacity",0);od[i].setAttribute("opacity",0);lines[i].setAttribute("opacity",0);return;}var q=elaz(s,tnow),v=q[0]>MASK;if(v)n++;
       var sp=pr(orbp(s.O,s.u0+W*tnow));od[i].setAttribute("cx",sp[0]);od[i].setAttribute("cy",sp[1]);od[i].setAttribute("r",v?4:2.6);od[i].setAttribute("fill",v?"var(--analog)":"var(--dim)");od[i].setAttribute("opacity",1);
       lines[i].setAttribute("opacity",v?1:0);lines[i].setAttribute("x1",rp[0]);lines[i].setAttribute("y1",rp[1]);lines[i].setAttribute("x2",sp[0]);lines[i].setAttribute("y2",sp[1]);
       var r=RR*(1-Math.max(q[0],0)/(Math.PI/2));d.setAttribute("cx",C[0]+r*Math.sin(q[1]));d.setAttribute("cy",C[1]-r*Math.cos(q[1]));d.setAttribute("opacity",v?1:0);});
     G("cnt").textContent=n;G("cnt").style.fill=n>=4?"var(--out)":"var(--dim)";var x=X0+(X1-X0)*(tnow%24)/24;G("cur").setAttribute("x1",x);G("cur").setAttribute("x2",x);}
-  SC.tick(function(t){if(last!=null)tnow+=(t-last)/1000*1.2;last=t;draw();});
+  SC.tick(function(t){if(last!=null){tnow+=(t-last)/1000*1.2;CAM+=(t-last)/1000*0.12;}last=t;draw();});   // 見る向きをゆっくり回す
   G("s").addEventListener("input",upd);upd();SC.init(15);})();
 </script>
 </body>
