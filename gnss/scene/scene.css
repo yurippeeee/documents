@@ -1,4 +1,4 @@
-:root{--bg:#0b0d12;--line:#2a303b;--dim:#6b7482;--ink:#dfe5ee;--analog:#ff9d3c;--digital:#b48cff;--out:#4be08a}
+:root{--bg:#0b0d12;--line:#5a6577;--dim:#a3adbc;--ink:#dfe5ee;--analog:#ff9d3c;--digital:#b48cff;--out:#4be08a}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 main{max-width:900px;margin:0 auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:10px}
