@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空間では4つの球に触れる球を探す</title>
-<link rel="stylesheet" href="scene.css?v=1796208837">
+<link rel="stylesheet" href="scene.css?v=1796210182">
 </head>
 <body>
 <main>
@@ -19,10 +19,10 @@
   <g class="hit" data-tip="本当の時計のずれと、それを距離に直した値。受信機は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="本当のずれを変える。測った球が伸び縮みしても、緑の球の中心は動かない">
-<div id="fx" data-tex="\begin{pmatrix}x\\y\\z\\b\end{pmatrix}_{\!\text{新}}=\ \begin{pmatrix}x\\y\\z\\b\end{pmatrix}_{\!\text{今}}+G^{-1}\begin{pmatrix}\rho_1-\hat\rho_1\\\rho_2-\hat\rho_2\\\rho_3-\hat\rho_3\\\rho_4-\hat\rho_4\end{pmatrix},\qquad \hat\rho_i=r_i+b,\quad r_i=\sqrt{(x_i-x)^2+(y_i-y)^2+(z_i-z)^2}"></div>
-<p id="fl">「今」は手元にある仮の値、「新」はそれを直した値。右辺の $G,\ \hat\rho_i,\ r_i$ は「今」の値で計算する。最初の「今」は何でもよい（例: 地球の中心、ずれ 0）。「新」を次の「今」にして数回くり返すと値が変わらなくなり、それが答え。　$\rho_i$: 測った距離　$(x_i,y_i,z_i)$: 衛星 $i$ の位置　$b$: 距離のずれ　$G$ の $i$ 行目は $\bigl((x-x_i)/r_i,\ \ (y-y_i)/r_i,\ \ (z-z_i)/r_i,\ \ 1\bigr)$</p>
+<div id="fx" data-tex="\begin{gathered}\begin{pmatrix}x\\y\\z\\b\end{pmatrix}_{\!\text{新}}=\ \begin{pmatrix}x\\y\\z\\b\end{pmatrix}_{\!\text{今}}+G^{-1}\begin{pmatrix}\rho_1-\hat\rho_1\\\rho_2-\hat\rho_2\\\rho_3-\hat\rho_3\\\rho_4-\hat\rho_4\end{pmatrix}\\[6pt] \hat\rho_i=r_i+b_{\text{今}},\quad r_i=\sqrt{(x_i-x_{\text{今}})^2+(y_i-y_{\text{今}})^2+(z_i-z_{\text{今}})^2}\end{gathered}"></div>
+<p id="fl">「今」は手元にある仮の値、「新」はそれを直した値。右辺に出てくる $x,y,z,b$ は、すべて「今」の値。最初の「今」は何でもよい（例: 地球の中心、ずれ 0）。「新」を次の「今」にして数回くり返すと値が変わらなくなり、それが答え。　$\rho_i$: 測った距離　$(x_i,y_i,z_i)$: 衛星 $i$ の位置　$b$: 距離のずれ　$G$ の $i$ 行目は $\bigl((x_{\text{今}}-x_i)/r_i,\ \ (y_{\text{今}}-y_i)/r_i,\ \ (z_{\text{今}}-z_i)/r_i,\ \ 1\bigr)$</p>
 </main>
-<script src="scene.js?v=1796208837"></script>
+<script src="scene.js?v=1796210182"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
   // 受信機を原点に置く。衛星の向き（方位角・仰角）
