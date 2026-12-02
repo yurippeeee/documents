@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・ホバーの説明・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=15,VER="1796119893";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
+  var NS="http://www.w3.org/2000/svg",TOTAL=15,VER="1796204544";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{class:"hit","data-tip":tip},p);
@@ -31,6 +31,13 @@ var SC=(function(){
     // スライダーをマウスや指で動かした後は、フォーカスを外す（左右のキーがページの移動に効くように）
     var sl=document.getElementById("s"),byPtr=false;
     if(sl){sl.addEventListener("pointerdown",function(){byPtr=true;});sl.addEventListener("change",function(){if(byPtr){sl.blur();byPtr=false;}});}
+    // 図の下の数式。KaTeX を読み込み、#fx の式と、#fl の中の $...$ を組む
+    var fx=document.getElementById("fx"),fl=document.getElementById("fl");
+    if(fx){var K="../html/katex/",ln=document.createElement("link");ln.rel="stylesheet";ln.href=K+"katex.min.css";document.head.appendChild(ln);
+      var sc=document.createElement("script");sc.src=K+"katex.min.js";sc.onload=function(){
+        katex.render(fx.getAttribute("data-tex"),fx,{displayMode:true,throwOnError:false});
+        if(fl){var parts=fl.textContent.split("$");fl.textContent="";parts.forEach(function(q,i){if(i%2){var sp=document.createElement("span");katex.render(q,sp,{throwOnError:false});fl.appendChild(sp);}else fl.appendChild(document.createTextNode(q));});}};
+      document.head.appendChild(sc);}
     requestAnimationFrame(frame);}
   return {G:G,el:el,sat:sat,flow:flow,tick:tick,sgn:sgn,init:init,still:still};
 })();

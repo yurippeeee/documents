@@ -16,3 +16,7 @@ text{fill:var(--dim);font-size:15px;paint-order:stroke;stroke:var(--bg);stroke-w
 input[type=range]{width:100%;accent-color:var(--digital);height:32px;margin:0}
 #tip{position:fixed;z-index:5;max-width:min(300px,86vw);padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#141821;color:var(--ink);font-size:13.5px;line-height:1.55;pointer-events:none;opacity:0;transition:opacity .12s}
 #tip.on{opacity:1}
+#fx{overflow-x:auto;overflow-y:hidden;padding:6px 0 2px;font-size:clamp(13px,2.6vw,17px);color:var(--ink);border-top:1px solid var(--line)}
+#fx .katex-display{margin:.4em 0}
+#fl{margin:0;font-size:13.5px;line-height:1.9;color:var(--dim);text-align:center}
+#fl .katex{color:var(--ink);font-size:1.05em}

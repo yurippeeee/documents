@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>時計のずれは距離のずれ</title>
-<link rel="stylesheet" href="scene.css?v=1796119893">
+<link rel="stylesheet" href="scene.css?v=1796204544">
 </head>
 <body>
 <main>
@@ -22,8 +22,10 @@
   <g class="hit" data-tip="電波は 1 ns に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離のずれ</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時間のずれ" data-tip="1 ns から 1 ms まで、10 倍ずつ">
+<div id="fx" data-tex="b=c\,\delta t"></div>
+<p id="fl">$\delta t$: 時計のずれ　$b$: 距離のずれ　例: 1 ns × $c$ = 0.30 m</p>
 </main>
-<script src="scene.js?v=1796119893"></script>
+<script src="scene.js?v=1796204544"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
   el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));

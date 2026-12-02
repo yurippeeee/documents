@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>横から見ると緯度と高さ</title>
-<link rel="stylesheet" href="scene.css?v=1796119893">
+<link rel="stylesheet" href="scene.css?v=1796204544">
 </head>
 <body>
 <main>
@@ -19,8 +19,10 @@
   <g class="hit" data-tip="Z はそのまま、図の縦の位置になる"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
 </svg>
 <input id="s" type="range" min="5" max="85" step="0.1" value="35.7" aria-label="受信機の南北の位置" data-tip="受信機を南北に動かす。垂直な線の向きが変わり、緯度が変わる">
+<div id="fx" data-tex="p=\sqrt{X^2+Y^2},\qquad \tan\varphi=\dfrac{Z}{p}\Bigl(1-e^2\dfrac{N}{N+h}\Bigr)^{-1},\qquad h=\dfrac{p}{\cos\varphi}-N"></div>
+<p id="fl">$p$: 軸からの距離　$\varphi$: 緯度　$h$: 高さ　$N$ が $\varphi$ で決まるので、2 つの式を数回くり返して解く</p>
 </main>
-<script src="scene.js?v=1796119893"></script>
+<script src="scene.js?v=1796204544"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体からの高さ [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）

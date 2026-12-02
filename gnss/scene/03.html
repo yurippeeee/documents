@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>時刻の差が距離になる</title>
-<link rel="stylesheet" href="scene.css?v=1796119893">
+<link rel="stylesheet" href="scene.css?v=1796204544">
 </head>
 <body>
 <main>
@@ -22,8 +22,10 @@
   <g class="hit" data-tip="かかった時間 × 電波の速さ（1 ms に約 300 km）"><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="20200" max="25800" step="200" value="22000" aria-label="衛星までの距離" data-tip="衛星を遠ざけると、届くまでの時間が延びる">
+<div id="fx" data-tex="d=c\,(t_r-t_s),\qquad c=299\,792\,458\ \mathrm{m/s}"></div>
+<p id="fl">$d$: 距離　$c$: 電波の速さ　$t_s$: 送った時刻　$t_r$: 届いた時刻</p>
 </main>
-<script src="scene.js?v=1796119893"></script>
+<script src="scene.js?v=1796204544"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),XR=690,Y=210,K=0.022,C=299.792458,d=22000,t0=null,SPD=7;   // K: 1 km を何 px に描くか。SPD: 1 秒に進める時間 [ms]
   el("line",{x1:60,y1:Y,x2:XR,y2:Y,stroke:"var(--line)"},g);

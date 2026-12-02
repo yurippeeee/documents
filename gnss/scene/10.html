@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空間では4つの球に触れる球を探す</title>
-<link rel="stylesheet" href="scene.css?v=1796119893">
+<link rel="stylesheet" href="scene.css?v=1796204544">
 </head>
 <body>
 <main>
@@ -19,8 +19,10 @@
   <g class="hit" data-tip="本当の時計のずれと、それを距離に直した値。受信機は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="本当のずれを変える。測った球が伸び縮みしても、緑の球の中心は動かない">
+<div id="fx" data-tex="\rho_i=\sqrt{(x_i-x)^2+(y_i-y)^2+(z_i-z)^2}+b\qquad(i=1,\dots,4)"></div>
+<p id="fl">式は 4 本。分からないものは $x,\ y,\ z,\ b$ の 4 つ。緑の球の中心が $(x,y,z)$、半径が $|b|$</p>
 </main>
-<script src="scene.js?v=1796119893"></script>
+<script src="scene.js?v=1796204544"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
   // 受信機を原点に置く。衛星の向き（方位角・仰角）

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>いつでも4つ見えるには</title>
-<link rel="stylesheet" href="scene.css?v=1796119893">
+<link rel="stylesheet" href="scene.css?v=1796204544">
 </head>
 <body>
 <main>
@@ -29,8 +29,10 @@
   <g class="hit" data-tip="1 日のうち、4 つ以上見える時間の割合"><text x="776" y="462" text-anchor="end">4つ以上</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数" data-tip="衛星の数を変える。実際の GPS は 6 つの軌道に 24 機を基本に置き、それより多く運用している">
+<div id="fx" data-tex="T=2\pi\sqrt{\dfrac{a^3}{\mu}}"></div>
+<p id="fl">$T$: 1 周の時間　$a$ = 26 560 km: 軌道の半径　$\mu$ = 3.986 × 10¹⁴ m³/s²　計算すると $T$ ≈ 11 時間 58 分</p>
 </main>
-<script src="scene.js?v=1796119893"></script>
+<script src="scene.js?v=1796204544"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[590,215],RR=150,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
   var OC=[215,215],OK=165/26560,CAM=-50*D,TL=24*D,og=G("orb");
