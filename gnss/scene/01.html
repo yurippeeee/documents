@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>衛星4つから緯度・経度・高さを知る</title>
-<link rel="stylesheet" href="scene.css?v=1796204544">
+<link rel="stylesheet" href="scene.css?v=1796204993">
 </head>
 <body>
 <main>
@@ -17,10 +17,8 @@
   <g id="pic"></g>
 </svg>
 <input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="求める順番" data-tip="求める順番を 1 つずつ進める">
-<div id="fx" data-tex="\rho_i=\sqrt{(x_i-x)^2+(y_i-y)^2+(z_i-z)^2}+b\ \ (i=1,\dots,4)\ \longrightarrow\ (x,y,z,b)\ \longrightarrow\ (\varphi,\lambda,h)"></div>
-<p id="fl">$\rho_i$: 衛星 $i$ まで測った距離　$(x_i,y_i,z_i)$: 衛星 $i$ の位置　$(x,y,z)$: 受信機の位置　$b$: 距離のずれ　$\varphi,\lambda,h$: 緯度・経度・高さ</p>
 </main>
-<script src="scene.js?v=1796204544"></script>
+<script src="scene.js?v=1796204993"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[400,236],S=[[130,96],[310,40],[520,48],[680,110]],n=1;
   el("path",{d:"M40,286Q400,206 760,286",class:"thin hit",stroke:"var(--ink)","data-tip":"地球の表面"},pg);

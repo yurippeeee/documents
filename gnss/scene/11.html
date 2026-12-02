@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>解いた答えはX・Y・Zの3つ</title>
-<link rel="stylesheet" href="scene.css?v=1796204544">
+<link rel="stylesheet" href="scene.css?v=1796204993">
 </head>
 <body>
 <main>
@@ -20,10 +20,8 @@
   <g class="hit" data-tip="そこから Z の向き（北）に進む長さ"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
 </svg>
 <input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かす。X と Y が変わり、Z は変わらない">
-<div id="fx" data-tex="X=(N+h)\cos\varphi\cos\lambda,\quad Y=(N+h)\cos\varphi\sin\lambda,\quad Z=\bigl(N(1-e^2)+h\bigr)\sin\varphi"></div>
-<p id="fl">$\varphi,\lambda,h$: 緯度・経度・高さ　$N=a/\sqrt{1-e^2\sin^2\varphi}$　$a$ = 6 378 137 m　$e^2$ = 0.006 694 38　次の 2 枚は、この式を逆に解く</p>
 </main>
-<script src="scene.js?v=1796204544"></script>
+<script src="scene.js?v=1796204993"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体からの高さ [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）

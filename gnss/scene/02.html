@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>距離が分かれば位置が決まる</title>
-<link rel="stylesheet" href="scene.css?v=1796204544">
+<link rel="stylesheet" href="scene.css?v=1796204993">
 </head>
 <body>
 <main>
@@ -19,10 +19,8 @@
   <g class="hit" data-tip="緑が、受信機がいるかもしれない場所"><text x="776" y="462" text-anchor="end">位置の候補</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数" data-tip="衛星を 1 つずつ増やす">
-<div id="fx" data-tex="(x-x_i)^2+(y-y_i)^2=d_i^{\,2}"></div>
-<p id="fl">$(x_i,y_i)$: 衛星 $i$ の位置　$d_i$: 衛星 $i$ までの距離　$(x,y)$: 受信機の位置</p>
 </main>
-<script src="scene.js?v=1796204544"></script>
+<script src="scene.js?v=1796204993"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
   var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];
