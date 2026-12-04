@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>求めた位置を直交座標X・Y・Zで表す</title>
-<link rel="stylesheet" href="scene.css?v=1796424790">
+<title>求めた位置は直交座標 X・Y・Z で表される</title>
+<link rel="stylesheet" href="scene.css?v=1796430000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：求めた位置の表し方を示す。地球の中心を原点とする直交座標 X・Y・Z である">求めた位置を直交座標X・Y・Zで表す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="求めた位置を直交座標X・Y・Zで表す">
+<header><h1 data-tip="ここまでの計算で求まる位置は、地球の中心を原点とする直交座標 X・Y・Z の値である">求めた位置は直交座標 X・Y・Z で表される</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="求めた位置は直交座標 X・Y・Z で表される">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit" data-tip="X 座標。原点から X 軸の向きの距離"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="Y 座標。Y 軸の向きの距離"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="Z 座標。Z 軸（北）の向きの距離"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="X 座標。地球の中心から X 軸の向きに測った長さ"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="Y 座標。地球の中心から Y 軸の向きに測った長さ"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="Z 座標。地球の中心から Z 軸の向きに測った長さ"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
 </svg>
-<input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かす。X と Y が変わり、Z は変わらない">
+<input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かすと、X と Y が変わる。Z は変わらない">
 </main>
-<script src="scene.js?v=1796424790"></script>
+<script src="scene.js?v=1796430000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
@@ -34,8 +34,8 @@
   function ax(v,name,tip){var a=pr([-v[0]*L,-v[1]*L,-v[2]*L]),b=pr([v[0]*L,v[1]*L,v[2]*L]),l=el("line",{stroke:"var(--line)",class:"hit","data-tip":tip},pg);put(l,a,b);el("text",{x:b[0]+(b[0]<CX?-16:8),y:b[1]+(b[1]<CY-40?-6:16),class:"val"},pg,name);}
   el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)","data-tip":"地球"},pg);
   var eq="",k,q;for(k=0;k<=72;k++){q=pr([6371*Math.cos(k*5*D),6371*Math.sin(k*5*D),0]);eq+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
-  el("path",{d:eq,class:"thin hit",stroke:"var(--dim)","data-tip":"赤道。X 軸と Y 軸はこの面の中にある"},pg);
-  ax([1,0,0],"X","X 軸。中心から、赤道の上の経度 0° の点へ向かう");ax([0,1,0],"Y","Y 軸。中心から、赤道の上の東経 90° の点へ向かう");ax([0,0,1],"Z","Z 軸。地球の回る軸。中心から北極へ向かう");
+  el("path",{d:eq,class:"thin hit",stroke:"var(--dim)","data-tip":"赤道。X 軸と Y 軸は、赤道を含む面の中にある"},pg);
+  ax([1,0,0],"X","X 軸。地球の中心から、赤道上の経度 0° の点へ向かう");ax([0,1,0],"Y","Y 軸。地球の中心から、赤道上の東経 90° の点へ向かう");ax([0,0,1],"Z","Z 軸。地球の自転軸で、地球の中心から北極へ向かう");
   var sx=seg("X の長さ"),sy=seg("Y の長さ"),sz=seg("Z の長さ"),
       dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機の位置"},pg);
   el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit","data-tip":"地球の中心。X・Y・Z の原点"},pg);

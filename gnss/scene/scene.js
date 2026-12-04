@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・ホバーの説明・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796424790";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
+  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796430000";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{class:"hit","data-tip":tip},p);
@@ -40,12 +40,12 @@ var SC=(function(){
       ["pointerdown","keydown"].forEach(function(ev){sl.addEventListener(ev,function(){used=true;sl.classList.remove("hint");});});
       if(!still)setTimeout(function(){if(used)return;var v0=+sl.value,d=Math.max(st,(mx-mn)*0.1);d=Math.round(d/st)*st;if(v0+d>mx)d=-d;var t0=null,DUR=(mx-mn)/st<=8?1800:1500;
         (function go(t){if(used){return;}if(t0==null)t0=t;var u=Math.min(1,(t-t0)/DUR),w=Math.sin(Math.PI*u);setv(Math.round((v0+d*w)/st)*st);if(u<1)requestAnimationFrame(go);else setv(v0);})(performance.now());},900);}
-    // 図の下の数式。KaTeX を読み込み、#fx の式と、#fl の中の $...$ を組む
+    // 図の下の数式。KaTeX を読み込み、#fx の式と、#fl の各行（p・li）の中の $...$ を組む
     var fx=document.getElementById("fx"),fl=document.getElementById("fl");
     if(fx){var K="../html/katex/",ln=document.createElement("link");ln.rel="stylesheet";ln.href=K+"katex.min.css";document.head.appendChild(ln);
       var sc=document.createElement("script");sc.src=K+"katex.min.js";sc.onload=function(){
         katex.render(fx.getAttribute("data-tex"),fx,{displayMode:true,throwOnError:false});
-        if(fl){var parts=fl.textContent.split("$");fl.textContent="";parts.forEach(function(q,i){if(i%2){var sp=document.createElement("span");katex.render(q,sp,{throwOnError:false});fl.appendChild(sp);}else fl.appendChild(document.createTextNode(q));});}};
+        if(fl)[].forEach.call(fl.querySelectorAll("p,li"),function(b){var parts=b.textContent.split("$");b.textContent="";parts.forEach(function(q,i){if(i%2){var sp=document.createElement("span");katex.render(q,sp,{throwOnError:false});b.appendChild(sp);}else b.appendChild(document.createTextNode(q));});});};
       document.head.appendChild(sc);}
     requestAnimationFrame(frame);}
   return {G:G,el:el,sat:sat,flow:flow,tick:tick,sgn:sgn,init:init,still:still};

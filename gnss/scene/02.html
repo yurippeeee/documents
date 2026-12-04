@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>緯度・経度・高さを求める手順</title>
-<link rel="stylesheet" href="scene.css?v=1796424790">
+<link rel="stylesheet" href="scene.css?v=1796430000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：この図解で扱う計算の順番を示す。箱や矢印を押すと、その部分を扱う図へ移る">緯度・経度・高さを求める手順</h1></header>
+<header><h1 data-tip="この図解で扱う計算の順番を示す。箱や矢印を押すと、その部分を扱う図へ移る">緯度・経度・高さを求める手順</h1></header>
 <svg viewBox="0 0 800 500" role="img" aria-label="緯度・経度・高さを求める手順">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -16,22 +16,22 @@
   <g id="pic"></g>
 
 </svg>
-<input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="手順の段" data-tip="手順を 1 段ずつ進める">
+<input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="手順の段" data-tip="手順を 1 つずつ進める">
 </main>
-<script src="scene.js?v=1796424790"></script>
+<script src="scene.js?v=1796430000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),n=1,VER=(document.querySelector("script[src^='scene.js']").getAttribute("src").split("v=")[1]||""),Y=300,W=150,X=[30,236,442,620],XW=[150,150,150,150];
   function go(k){return String(k).padStart(2,"0")+".html?v="+VER;}
   // 求まる量の箱: [名前, 説明, 移動先の図, 上に描く絵]
   var BX=[
-   ["届く時間","電波が衛星を出てから受信機に届くまでの時間である。3 枚目で扱う",3,function(g){el("line",{x1:-44,y1:-12,x2:44,y2:12,stroke:"var(--ink)","stroke-width":1.2},g);el("rect",{x:-52,y:-17,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);el("circle",{cx:0,cy:0,r:4,fill:"var(--analog)"},g);el("circle",{cx:44,cy:12,r:4,fill:"var(--out)"},g);}],
-   ["衛星までの距離","衛星 1 機につき 1 つ求まる。受信機の時計の誤差が混ざる。5〜6 枚目で扱う",5,function(g){el("line",{x1:-44,y1:0,x2:44,y2:0,stroke:"var(--digital)","stroke-width":2},g);el("path",{d:"M-44,-8v16M44,-8v16",class:"thin",stroke:"var(--digital)","stroke-width":2},g);}],
-   ["受信機の位置","地球の中心を原点とする X・Y・Z の 3 つの値で求まる。15 枚目で扱う",15,function(g){[[-19,9,23],[17,12,21],[2,-17,22]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],class:"thin",stroke:"var(--digital)","stroke-opacity":.8},g);});el("circle",{cx:0,cy:2,r:4,fill:"var(--out)"},g);}],
-   ["緯度・経度・高さ","最終的に求める値である",1,function(g){el("ellipse",{cx:0,cy:4,rx:36,ry:26,class:"thin",stroke:"var(--ink)"},g);el("path",{d:"M-36,4H36M0,-22V30",class:"thin",stroke:"var(--line)"},g);el("line",{x1:4,y1:6,x2:30,y2:-24,stroke:"var(--out)","stroke-width":2},g);el("circle",{cx:30,cy:-24,r:4,fill:"var(--out)"},g);}]],
+   ["届く時間","電波が衛星を出てから受信機に届くまでの時間。伝搬時間という。3 枚目で扱う",3,function(g){el("line",{x1:-44,y1:-12,x2:44,y2:12,stroke:"var(--ink)","stroke-width":1.2},g);el("rect",{x:-52,y:-17,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);el("circle",{cx:0,cy:0,r:4,fill:"var(--analog)"},g);el("circle",{cx:44,cy:12,r:4,fill:"var(--out)"},g);}],
+   ["衛星までの距離","衛星 1 機につき 1 つ求まる。受信機の時計の誤差が含まれる。5〜6 枚目で扱う",5,function(g){el("line",{x1:-44,y1:0,x2:44,y2:0,stroke:"var(--digital)","stroke-width":2},g);el("path",{d:"M-44,-8v16M44,-8v16",class:"thin",stroke:"var(--digital)","stroke-width":2},g);}],
+   ["受信機の位置","地球の中心を原点とする直交座標 X・Y・Z の値として求まる。15 枚目で扱う",15,function(g){[[-19,9,23],[17,12,21],[2,-17,22]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],class:"thin",stroke:"var(--digital)","stroke-opacity":.8},g);});el("circle",{cx:0,cy:2,r:4,fill:"var(--out)"},g);}],
+   ["緯度・経度・高さ","最後に求める値。1 枚目で示した",1,function(g){el("ellipse",{cx:0,cy:4,rx:36,ry:26,class:"thin",stroke:"var(--ink)"},g);el("path",{d:"M-36,4H36M0,-22V30",class:"thin",stroke:"var(--line)"},g);el("line",{x1:4,y1:6,x2:30,y2:-24,stroke:"var(--out)","stroke-width":2},g);el("circle",{cx:30,cy:-24,r:4,fill:"var(--out)"},g);}]],
   // 箱と箱の間の処理: [名前, 説明, 移動先の図]
-   AR=[["速さを掛ける","届く時間に電波の速さを掛けると、衛星までの距離になる。3 枚目で扱う",3],
+   AR=[["速さを掛ける","届く時間に電波の速さを掛けて、衛星までの距離を求める。3 枚目で扱う",3],
        ["4機で解く","4 機分の距離から、受信機の位置と時計の誤差を同時に求める。4 枚目と 7〜14 枚目で扱う",4],
-       ["変換する","X・Y・Z を、計算で緯度・経度・高さに変換する。16〜18 枚目で扱う",16]],
+       ["変換する","X・Y・Z の値を、緯度・経度・高さに変換する。16〜18 枚目で扱う",16]],
    bx=[],tx=[],ic=[],at=[],al=[],dg=el("g",{filter:"url(#glow)"},pg);
   X=[24,222,430,618];XW=[112,138,124,158];
   BX.forEach(function(b,i){var a=el("a",{href:go(b[2]),class:"hit","data-tip":b[1]},pg),cx=X[i]+XW[i]/2,g=el("g",{transform:"translate("+cx+","+(Y-80)+")"},a);

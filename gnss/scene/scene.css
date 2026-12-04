@@ -29,7 +29,11 @@ input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;
 #tip.on{opacity:1}
 #fx{overflow-x:auto;overflow-y:hidden;padding:6px 0 2px;font-size:clamp(13px,2.6vw,17px);color:var(--ink);border-top:1px solid var(--line)}
 #fx .katex-display{margin:.4em 0}
-#fl{margin:0;font-size:13.5px;line-height:1.9;color:var(--dim);text-align:center}
+/* 数式の説明: 式の意味 → 記号（式に出てくる順）→ 補足 の順に並べる */
+#fl{max-width:680px;margin:0 auto;font-size:14px;line-height:1.8;color:var(--dim)}
+#fl p{margin:.5em 0}
+#fl ul{margin:.5em 0;padding:0;list-style:none}
+#fl li{padding-left:1em;text-indent:-1em}
 #fl .katex{color:var(--ink);font-size:1.05em}
 nav svg{width:20px;height:20px;flex:none}
 /* 次の図へ進むボタンは、文字を付けて塗りつぶし、ほかのボタンより目立たせる */

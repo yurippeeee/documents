@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>緯度・経度・高さを衛星4機から求める</title>
-<link rel="stylesheet" href="scene.css?v=1796424790">
+<title>衛星4機の電波から緯度・経度・高さを求める</title>
+<link rel="stylesheet" href="scene.css?v=1796430000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：受信機の緯度・経度・高さを求める。手段：4 機の衛星から届く電波">緯度・経度・高さを衛星4機から求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="緯度・経度・高さを衛星4機から求める">
+<header><h1 data-tip="受信機は、4 機の衛星から届く電波を使って、自分の緯度・経度・高さを求める。この図解では、その計算を順に追う">衛星4機の電波から緯度・経度・高さを求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="衛星4機の電波から緯度・経度・高さを求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <g id="pic"></g>
-  <g class="hit" data-tip="求める値の 1 つ目。赤道から南北にどれだけ離れているかを表す角"><text x="24" y="462">緯度</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
-  <g class="hit" data-tip="求める値の 2 つ目。東西の位置を表す角"><text x="400" y="462" text-anchor="middle">経度</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
-  <g class="hit" data-tip="求める値の 3 つ目。地球の基準の面からの高さ"><text x="776" y="462" text-anchor="end">高さ</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="緯度。赤道から南北にどれだけ離れているかを表す角"><text x="24" y="462">緯度</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="経度。東西の位置を表す角"><text x="400" y="462" text-anchor="middle">経度</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="高さ。基準の面から測る。基準の面は 17〜18 枚目で扱う"><text x="776" y="462" text-anchor="end">高さ</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="150" max="650" step="2" value="400" aria-label="受信機の位置" data-tip="受信機を動かす。求まる経度と高さが変わる">
+<input id="s" type="range" min="150" max="650" step="2" value="400" aria-label="受信機の位置" data-tip="受信機を動かすと、経度と高さが変わる">
 </main>
-<script src="scene.js?v=1796424790"></script>
+<script src="scene.js?v=1796430000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),S=[[130,96],[310,40],[520,48],[680,110]],R=[400,236];
   // 地表の線。受信機はこの線の上を動く
@@ -28,7 +28,7 @@
   var d="";for(var x=40;x<=760;x+=6)d+=(x>40?"L":"M")+x+","+gy(x).toFixed(1);
   el("path",{d:d,class:"thin hit",stroke:"var(--ink)","data-tip":"地表"},pg);
   var ln=S.map(function(s){return el("line",{x1:s[0],y1:s[1],stroke:"var(--analog)","stroke-opacity":.3},pg);}),dg=el("g",{filter:"url(#glow)"},pg);
-  S.forEach(function(s){SC.sat(pg,s[0],s[1],"衛星。位置が分かっていて、電波を出し続けている");SC.flow(dg,s,function(){return R;});});
+  S.forEach(function(s){SC.sat(pg,s[0],s[1],"衛星。自分の位置を電波で知らせ続けている");SC.flow(dg,s,function(){return R;});});
   var rc=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。4 機の衛星の電波を受け、自分の緯度・経度・高さを計算する"},pg);
   function upd(){var x=+G("s").value;R=[x,gy(x)-8];rc.setAttribute("cx",R[0]);rc.setAttribute("cy",R[1]);ln.forEach(function(l){l.setAttribute("x2",R[0]);l.setAttribute("y2",R[1]);});
     G("vA").textContent="北緯 35.7°";G("vB").textContent="東経 "+(139.8+(x-400)/400).toFixed(1)+"°";G("vC").textContent=Math.round(76+(gy(400)-gy(x))*2)+" m";}

@@ -3,35 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時計の誤差が距離の誤差になることを示す</title>
-<link rel="stylesheet" href="scene.css?v=1796424790">
+<title>時計の誤差は距離の誤差になる</title>
+<link rel="stylesheet" href="scene.css?v=1796430000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：受信機の時計に誤差があると、距離にどれだけの誤差が出るかを示す。時計誤差の値そのものは、受信機には未知である">時計の誤差が距離の誤差になることを示す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="時計の誤差が距離の誤差になることを示す">
+<header><h1 data-tip="受信機の時計に誤差があると、測った距離にも誤差が出る。その大きさを確かめる。受信機は、自分の時計誤差の値を知らない">時計の誤差は距離の誤差になる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="時計の誤差は距離の誤差になる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="rays"></g><path id="arc" class="thin hit" stroke="var(--digital)" data-tip="受信機が測定した距離。受信時刻の誤差の分だけ誤差を持つ"/><line id="gapl" stroke="var(--out)" stroke-width="2"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
-    <g class="hit" data-tip="受信時刻を受信機の時計で読む"><circle cx="560" cy="330" r="16" fill="transparent"/><circle cx="560" cy="330" r="5" fill="var(--out)" filter="url(#glow)"/><text x="548" y="362" text-anchor="end">受信機</text></g>
+  <g clip-path="url(#cp)"><g id="rays"></g><path id="arc" class="thin hit" stroke="var(--digital)" data-tip="受信機が測定した距離。受信時刻の誤差の分だけずれる"/><line id="gapl" stroke="var(--out)" stroke-width="2"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
+    <g class="hit" data-tip="受信機。電波が届いた時刻を、自分の時計で読む"><circle cx="560" cy="330" r="16" fill="transparent"/><circle cx="560" cy="330" r="5" fill="var(--out)" filter="url(#glow)"/><text x="548" y="362" text-anchor="end">受信機</text></g>
   </g>
   <g id="ruler"></g>
-  <g class="hit" data-tip="受信機の時計の、正しい時刻に対する誤差"><text x="24" y="462">時計誤差（未知）</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="電波は 1 ナノ秒に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit" data-tip="受信機の時計が、正しい時刻からずれている量。受信機はこの値を知らない"><text x="24" y="462">時計誤差（未知）</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="距離誤差 = 時計誤差 × 電波の速さ。電波は 1 ナノ秒に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時計誤差" data-tip="時計誤差を仮に変えて、距離誤差の大きさを見る。1 ナノ秒から 1 ミリ秒まで">
+<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時計誤差" data-tip="時計誤差を 1 ナノ秒から 1 ミリ秒まで変えると、距離誤差が比例して変わる">
 </main>
-<script src="scene.js?v=1796424790"></script>
+<script src="scene.js?v=1796430000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
   el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));
-  SC.sat(G("sats"),S[0],S[1],"電波を送った時刻を、電波に載せて送る","衛星");SC.flow(G("dots"),S,R,null,4);
+  SC.sat(G("sats"),S[0],S[1],"衛星。送信時刻を電波に書き込んで送る","衛星");SC.flow(G("dots"),S,R,null,4);
   // 対数の物差し: 30 cm 〜 300 km
   var X0=250,X1=560,Y=474,names=["30 cm","3 m","30 m","300 m","3 km","30 km","300 km"];
   el("line",{x1:X0,y1:Y,x2:X1,y2:Y,stroke:"var(--line)"},G("ruler"));
-  names.forEach(function(t,k){var x=X0+(X1-X0)*k/6,g=el("g",{class:"hit","data-tip":"この目盛は "+t+"（10 倍ごと）"},G("ruler"));
+  names.forEach(function(t,k){var x=X0+(X1-X0)*k/6,g=el("g",{class:"hit","data-tip":"距離誤差 "+t+" の目盛。隣の目盛は 10 倍である"},G("ruler"));
     el("rect",{x:x-10,y:Y-14,width:20,height:28,fill:"transparent"},g);el("line",{x1:x,y1:Y-6,x2:x,y2:Y+6,stroke:"var(--dim)"},g);});
   var mk=el("circle",{cy:Y,r:5,fill:"var(--out)",filter:"url(#glow)"},G("ruler"));
   function fmtT(ns){return ns<1e3?(+ns.toPrecision(2))+" ナノ秒":ns<1e6?(+(ns/1e3).toPrecision(2))+" マイクロ秒":(+(ns/1e6).toPrecision(2))+" ミリ秒";}
