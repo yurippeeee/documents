@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>横から見た直角三角形で解く</title>
-<link rel="stylesheet" href="scene.css?v=1796379362">
+<title>緯度と高さ：直角三角形で求める</title>
+<link rel="stylesheet" href="scene.css?v=1796380220">
 </head>
 <body>
 <main>
-<header><h1 data-tip="受信機と地球の軸を通る面で切る。垂直な線を軸まで延ばすと、p と Z の式が三角形から読める">横から見た直角三角形で解く</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="横から見た直角三角形で解く">
+<header><h1 data-tip="受信機と地球の自転軸を含む面の断面図。法線を軸まで延長すると、p と Z の関係が直角三角形で表される">緯度と高さ：直角三角形で求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="緯度と高さ：直角三角形で求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit" data-tip="X と Y から出す、地球の軸からの距離。図の横の位置になる"><text x="24" y="462">p</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="Z はそのまま、図の縦の位置になる"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="p = √(X² + Y²)。自転軸からの距離で、図の横座標になる"><text x="24" y="462">p</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="Z 座標。図の縦座標になる"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
 </svg>
-<input id="s" type="range" min="5" max="72" step="0.1" value="35.7" aria-label="受信機の南北の位置" data-tip="受信機を南北に動かす。垂直な線の向きが変わり、緯度が変わる">
+<input id="s" type="range" min="5" max="72" step="0.1" value="35.7" aria-label="受信機の南北の位置" data-tip="受信機を南北に動かす。法線の向きが変わり、緯度が変わる">
 <div id="fx" data-tex="\begin{gathered}p=(N+h)\cos\varphi,\qquad Z+e^2N\sin\varphi=(N+h)\sin\varphi\\[8pt] \tan\varphi=\dfrac{Z+e^2N\sin\varphi}{p},\qquad h=\dfrac{p}{\cos\varphi}-N\end{gathered}"></div>
-<p id="fl">斜辺が $N+h$、底辺が $p$、高さが $Z+e^2N\sin\varphi$ の直角三角形である。　$p=\sqrt{X^2+Y^2}$: 軸からの距離　$\varphi$: 緯度　$h$: 高さ　$N=a/\sqrt{1-e^2\sin^2\varphi}$　$N$ と右辺の $\sin\varphi$ が $\varphi$ で決まるので、仮の $\varphi$ から始めて数回くり返す</p>
+<p id="fl">斜辺が $N+h$、底辺が $p$、高さが $Z+e^2N\sin\varphi$ の直角三角形である。　$p=\sqrt{X^2+Y^2}$: 自転軸からの距離　$\varphi$: 緯度　$h$: 楕円体高　$N=a/\sqrt{1-e^2\sin^2\varphi}$　$N$ と右辺の $\sin\varphi$ は $\varphi$ に依存するので、$\varphi$ の初期値から始めて数回反復する</p>
 </main>
-<script src="scene.js?v=1796379362"></script>
+<script src="scene.js?v=1796380220"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体からの高さ [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
+  // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
   function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
   function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
   function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit","data-tip":tip};for(var k in o)a[k]=o[k];return el("line",a,pg);}
@@ -34,13 +34,13 @@
   function scr(x,z){return [CX+x,CY-z];}
   var d="",k,q;for(k=-10;k<=190;k++){var c0=Math.cos(k*D),s0=Math.sin(k*D),n0=A/Math.sqrt(1-EE*s0*s0);q=scr(n0*c0,n0*(1-EE)*s0);d+=(k>-10?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
   el("line",{x1:CX-50,y1:CY,x2:CX+A+70,y2:CY,stroke:"var(--line)",class:"hit","data-tip":"赤道の面"},pg);
-  el("line",{x1:CX,y1:CY+150,x2:CX,y2:CY-B-40,stroke:"var(--line)",class:"hit","data-tip":"地球の回る軸。Z 軸"},pg);
-  el("path",{d:d,class:"thin hit",stroke:"var(--ink)","stroke-width":1.5,"data-tip":"楕円体。赤道の半径 6 378 km、極の半径 6 357 km。つぶれ方と高さは大きく誇張して描いている"},pg);
-  var sN=el("line",{stroke:"var(--out)","stroke-width":2,"stroke-dasharray":"5 4",class:"hit","data-tip":"N。楕円体の面から、面に垂直に地球の軸まで延ばした長さ"},pg),
-      hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"h。高さ。楕円体の面から受信機まで"},pg),
+  el("line",{x1:CX,y1:CY+150,x2:CX,y2:CY-B-40,stroke:"var(--line)",class:"hit","data-tip":"地球の自転軸。Z 軸"},pg);
+  el("path",{d:d,class:"thin hit",stroke:"var(--ink)","stroke-width":1.5,"data-tip":"楕円体。赤道の半径 6 378 km、極の半径 6 357 km。扁平の度合いと高さは大きく誇張して描いている"},pg);
+  var sN=el("line",{stroke:"var(--out)","stroke-width":2,"stroke-dasharray":"5 4",class:"hit","data-tip":"N。楕円体面の法線を自転軸まで延長した長さ"},pg),
+      hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"h。楕円体高。楕円体面から受信機までの長さ"},pg),
       sp=seg("p。軸からの距離。直角三角形の底辺で、(N + h) cos φ に等しい"),sz=seg("Z。赤道の面からの高さ"),
-      sq=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"垂直な線が軸に当たる点は、中心より e²N sin φ だけ下になる"},pg),
-      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2,"data-tip":"緯度 φ。垂直な線が赤道の面となす角"},pg),
+      sq=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"法線と自転軸の交点は、地球の中心から e²N sin φ だけ離れる"},pg),
+      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2,"data-tip":"緯度 φ。法線が赤道面となす角"},pg),
       tN=el("text",{class:"val",style:"fill:var(--out)"},pg,"N"),tH=el("text",{class:"val",style:"fill:var(--out)"},pg,"h"),tp=el("text",{class:"val",style:"fill:var(--digital)","text-anchor":"middle"},pg,"p"),
       tZ=el("text",{class:"val",style:"fill:var(--digital)"},pg,"Z"),tQ=el("text",{class:"val",style:"fill:var(--analog)","text-anchor":"end"},pg,"e²N sin φ"),tL=el("text",{class:"val",style:"fill:var(--out)"},pg),
       dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機の位置"},pg);

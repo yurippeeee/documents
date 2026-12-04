@@ -3,44 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>直線では衛星2つでずれが出る</title>
-<link rel="stylesheet" href="scene.css?v=1796379362">
+<title>直線：2機で誤差が求まる</title>
+<link rel="stylesheet" href="scene.css?v=1796380220">
 </head>
 <body>
 <main>
-<header><h1 data-tip="2 本の測った距離は、時計のずれの分だけ重なる">直線では衛星2つでずれが出る</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="直線では衛星2つでずれが出る">
+<header><h1 data-tip="2 本の擬似距離の和は、衛星間の距離を距離誤差の 2 倍だけ超える">直線：2機で誤差が求まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="直線：2機で誤差が求まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
 
   <g id="sc"></g>
-  <g class="hit" data-tip="本当の時計のずれと、それを距離に直した値。受信機は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="真の時計誤差と、その距離換算値。受信機には未知である"><text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="ずらすと A と B が同じだけ伸び、重なりが変わる">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差" data-tip="時計誤差を変える。A と B が同じ量だけ伸び、超過分が変わる">
 </main>
-<script src="scene.js?v=1796379362"></script>
+<script src="scene.js?v=1796380220"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),XA=150,L=440,XB=XA+L,DA=170,DB=270,Y=130;
   // 上: 道と 2 つの衛星。衛星の間隔は、衛星が知らせてくる位置から分かる
   el("line",{x1:XA,y1:Y,x2:XB,y2:Y,stroke:"var(--line)"},g);
-  var dm=el("g",{class:"hit","data-tip":"衛星は自分の位置を電波で知らせる。だから間隔が分かる"},g);
+  var dm=el("g",{class:"hit","data-tip":"衛星間の距離。衛星は自分の位置を電波で送るので、既知である"},g);
   el("line",{x1:XA,y1:62,x2:XB,y2:62,stroke:"var(--ink)","stroke-width":1.2},dm);el("path",{d:"M"+XA+",56v12M"+XB+",56v12",stroke:"var(--ink)","stroke-width":1.2},dm);
   el("text",{x:(XA+XB)/2,y:50,"text-anchor":"middle",class:"val"},dm,"衛星間 "+L+" m");
   SC.sat(g,XA,Y,"左の衛星");SC.sat(g,XB,Y,"右の衛星");
   var dg=el("g",{filter:"url(#glow)"},g);SC.flow(dg,[XA,Y],[XA+DA,Y]);SC.flow(dg,[XB,Y],[XA+DA,Y]);
-  el("circle",{cx:XA+DA,cy:Y,r:7,class:"thin hit",stroke:"var(--ink)","data-tip":"受信機が本当にいる場所"},g);
+  el("circle",{cx:XA+DA,cy:Y,r:7,class:"thin hit",stroke:"var(--ink)","data-tip":"受信機の真の位置"},g);
   var ov=el("rect",{y:160,height:74,rx:3,fill:"rgba(75,224,138,.16)",stroke:"var(--out)","stroke-width":1.2},g);
-  var bA=el("rect",{x:XA,y:170,height:22,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit","data-tip":"左の衛星から測った距離。時計のずれの分だけ長い"},g),
-      bB=el("rect",{y:202,height:22,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit","data-tip":"右の衛星から測った距離。同じ分だけ長い"},g);
-  var oA=el("rect",{y:170,height:22,rx:3,fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,class:"hit","data-tip":"A の距離のずれ。時計のずれ 1 つ分の長さ"},g),
-      oB=el("rect",{y:202,height:22,rx:3,fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,class:"hit","data-tip":"B の距離のずれ。A と同じ長さ"},g);
-  el("line",{x1:XA+DA,y1:Y+8,x2:XA+DA,y2:320,stroke:"var(--ink)","stroke-dasharray":"2 4",class:"hit","data-tip":"受信機の本当の位置。重なりを 2 つの橙に分ける"},g);
+  var bA=el("rect",{x:XA,y:170,height:22,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit","data-tip":"左の衛星からの擬似距離。距離誤差を含む"},g),
+      bB=el("rect",{y:202,height:22,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit","data-tip":"右の衛星からの擬似距離。同じ距離誤差を含む"},g);
+  var oA=el("rect",{y:170,height:22,rx:3,fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,class:"hit","data-tip":"A に含まれる距離誤差"},g),
+      oB=el("rect",{y:202,height:22,rx:3,fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,class:"hit","data-tip":"B に含まれる距離誤差。A と等しい"},g);
+  el("line",{x1:XA+DA,y1:Y+8,x2:XA+DA,y2:320,stroke:"var(--ink)","stroke-dasharray":"2 4",class:"hit","data-tip":"受信機の真の位置。超過分を 2 つの距離誤差に分ける"},g);
   var tA=el("text",{x:XA+8,y:187,class:"val"},g),tB=el("text",{x:XB-8,y:219,class:"val","text-anchor":"end"},g);
   var gd=el("path",{stroke:"var(--out)","stroke-dasharray":"3 4",fill:"none"},g);
-  var bR=el("rect",{y:290,height:22,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.4,class:"hit","data-tip":"A + B − 衛星の間隔。時計のずれ 2 つ分"},g),
-      bH=el("rect",{y:340,height:22,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.4,class:"hit","data-tip":"余りの半分。A の橙とぴったり同じ長さになる"},g);
+  var bR=el("rect",{y:290,height:22,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.4,class:"hit","data-tip":"超過分 = A + B − 衛星間の距離。距離誤差の 2 倍に等しい"},g),
+      bH=el("rect",{y:340,height:22,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.4,class:"hit","data-tip":"超過分の 1/2。A に含まれる距離誤差に等しい"},g);
   var tR=el("text",{y:307,class:"val"},g),tH=el("text",{y:357,class:"val"},g);
   function upd(){var ns=+G("s").value,bm=Math.round(ns*0.299792458),A=DA+bm,B=DB+bm,r=A+B-L,x0=Math.min(XA+A,XB-B),w=Math.abs(r);
     bA.setAttribute("width",A);bB.setAttribute("x",XB-B);bB.setAttribute("width",B);
@@ -50,7 +50,7 @@
     gd.setAttribute("d","M"+x0+",234V290M"+(x0+w)+",234V290M"+Math.min(xr,xr+bm)+",312V340M"+Math.max(xr,xr+bm)+",312V340");
     bR.setAttribute("x",x0);bR.setAttribute("width",Math.max(1,w));bH.setAttribute("x",Math.min(xr,xr+bm));bH.setAttribute("width",Math.max(1,hw));
     tR.setAttribute("x",x0+w+12);tH.setAttribute("x",Math.max(xr,xr+bm)+12);
-    tA.textContent=A+" m";tB.textContent=B+" m";tR.textContent="重なり";tH.textContent="半分 "+(r<0?"−":"")+Math.abs(r/2)+" m";G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ns = "+(bm<0?"−":"")+Math.abs(Math.round(bm))+" m";
+    tA.textContent=A+" m";tB.textContent=B+" m";tR.textContent="超過分";tH.textContent="1/2 "+(r<0?"−":"")+Math.abs(r/2)+" m";G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ns = "+(bm<0?"−":"")+Math.abs(Math.round(bm))+" m";
     var a=Math.round(r/2/0.299792458/5)*5;}
   G("s").addEventListener("input",upd);upd();SC.init(7);})();
 </script>

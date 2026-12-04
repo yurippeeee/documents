@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時計のずれは距離のずれ</title>
-<link rel="stylesheet" href="scene.css?v=1796379362">
+<title>時計誤差は距離誤差になる</title>
+<link rel="stylesheet" href="scene.css?v=1796380220">
 </head>
 <body>
 <main>
-<header><h1 data-tip="距離 = 電波の速さ × 電波が届くまでの時間">時計のずれは距離のずれ</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="時計のずれは距離のずれ">
+<header><h1 data-tip="距離 = 電波の速さ × 伝搬時間">時計誤差は距離誤差になる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="時計誤差は距離誤差になる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="rays"></g><path id="arc" class="thin hit" stroke="var(--digital)" data-tip="受信機が測った距離。時間を測り誤った分だけずれる"/><line id="gapl" stroke="var(--out)" stroke-width="2"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
-    <g class="hit" data-tip="電波が届いた時刻を、自分の時計で読む"><circle cx="560" cy="330" r="16" fill="transparent"/><circle cx="560" cy="330" r="5" fill="var(--out)" filter="url(#glow)"/><text x="548" y="362" text-anchor="end">受信機</text></g>
+  <g clip-path="url(#cp)"><g id="rays"></g><path id="arc" class="thin hit" stroke="var(--digital)" data-tip="受信機が測定した距離。受信時刻の誤差の分だけ誤差を持つ"/><line id="gapl" stroke="var(--out)" stroke-width="2"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
+    <g class="hit" data-tip="受信時刻を受信機の時計で読む"><circle cx="560" cy="330" r="16" fill="transparent"/><circle cx="560" cy="330" r="5" fill="var(--out)" filter="url(#glow)"/><text x="548" y="362" text-anchor="end">受信機</text></g>
   </g>
   <g id="ruler"></g>
-  <g class="hit" data-tip="受信機の時計が正しい時刻からずれている量"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="電波は 1 ns に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離のずれ</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit" data-tip="受信機の時計の、正しい時刻に対する誤差"><text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="電波は 1 ns に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時間のずれ" data-tip="1 ns から 1 ms まで、10 倍ずつ">
+<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時刻誤差" data-tip="1 ns から 1 ms まで、10 倍ずつ">
 </main>
-<script src="scene.js?v=1796379362"></script>
+<script src="scene.js?v=1796380220"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
   el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));

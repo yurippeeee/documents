@@ -3,37 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>真上から見た角が経度</title>
-<link rel="stylesheet" href="scene.css?v=1796379362">
+<title>経度：XとYから求める</title>
+<link rel="stylesheet" href="scene.css?v=1796380220">
 </head>
 <body>
 <main>
-<header><h1 data-tip="北極の真上から見る。X 軸から受信機の向きまで回した角が経度">真上から見た角が経度</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="真上から見た角が経度">
+<header><h1 data-tip="北極の上から見た図。X 軸から受信機の方向までの角が経度である">経度：XとYから求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="経度：XとYから求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit" data-tip="中心から X の向きに進む長さ"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="そこから Y の向きに進む長さ"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="X と Y だけで決まる。Z は使わない"><text x="776" y="462" text-anchor="end">経度</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="X 座標。原点から X 軸の向きの距離"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="Y 座標。Y 軸の向きの距離"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="経度は X と Y だけで決まり、Z に依存しない"><text x="776" y="462" text-anchor="end">経度</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
 <input id="s" type="range" min="-179.8" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かす。X と Y が変わり、角が変わる">
 <div id="fx" data-tex="\lambda=\operatorname{atan2}(Y,\,X)"></div>
 <p id="fl">$\lambda$: 経度　例: atan2(3 347, −3 961) = 139.8°</p>
 </main>
-<script src="scene.js?v=1796379362"></script>
+<script src="scene.js?v=1796380220"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体からの高さ [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
+  // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
   function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
   function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
   function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit","data-tip":tip};for(var k in o)a[k]=o[k];return el("line",a,pg);}
   function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
   var CX=400,CY=232,K=180/6371;
   function pr(p){return [CX+p[0]*K,CY-p[1]*K];}
-  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)","data-tip":"真上から見た地球。外の円が赤道"},pg);
+  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)","data-tip":"北極の上から見た地球。外周が赤道"},pg);
   el("line",{x1:CX-225,y1:CY,x2:CX+225,y2:CY,stroke:"var(--line)",class:"hit","data-tip":"X 軸。右が経度 0°。イギリスのグリニッジを通る"},pg);
   el("line",{x1:CX,y1:CY+200,x2:CX,y2:CY-200,stroke:"var(--line)",class:"hit","data-tip":"Y 軸。上が東経 90°"},pg);
   el("text",{x:CX+232,y:CY+5,class:"val"},pg,"X");el("text",{x:CX+8,y:CY-190,class:"val"},pg,"Y");el("text",{x:CX-8,y:CY+20,"text-anchor":"end"},pg,"北極");

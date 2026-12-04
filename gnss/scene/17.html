@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>海面から測り直すと標高</title>
-<link rel="stylesheet" href="scene.css?v=1796379362">
+<title>標高：楕円体高−ジオイド高</title>
+<link rel="stylesheet" href="scene.css?v=1796380220">
 </head>
 <body>
 <main>
-<header><h1 data-tip="楕円体は計算のための面。地図の標高は海面から測るので、差を引く">海面から測り直すと標高</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="海面から測り直すと標高">
+<header><h1 data-tip="楕円体は計算上の基準面である。標高はジオイド（平均海面）が基準なので、ジオイド高を引く">標高：楕円体高−ジオイド高</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="標高：楕円体高−ジオイド高">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit" data-tip="前の図で出した高さ。楕円体の面から測った値"><text x="24" y="462">楕円体から</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
-  <g class="hit" data-tip="その場所で、海面の基準が楕円体より高い量。場所ごとの表を受信機が持っている"><text x="400" y="462" text-anchor="middle">海面の高さ</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="楕円体高。前の図で求めた、楕円体面からの高さ"><text x="24" y="462">楕円体高</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="ジオイド高。その地点でジオイドが楕円体面より高い量。受信機は地点ごとの値を表で持つ"><text x="400" y="462" text-anchor="middle">ジオイド高</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
   <path d="M226,474h14M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-  <g class="hit" data-tip="海面から測った高さ。地図に書いてある値"><text x="776" y="462" text-anchor="end">標高</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="標高。ジオイドからの高さで、地図に記載される値"><text x="776" y="462" text-anchor="end">標高</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="80" max="720" step="2" value="400" aria-label="受信機のいる場所" data-tip="受信機を動かす。海面の高さも地面の高さも場所で変わる">
+<input id="s" type="range" min="80" max="720" step="2" value="400" aria-label="受信機の地点" data-tip="受信機の地点を変える。ジオイド高も地表の高さも地点によって変わる">
 <div id="fx" data-tex="H=h-N_g"></div>
-<p id="fl">$H$: 標高　$h$: 楕円体からの高さ　$N_g$: 海面の高さ（ジオイド高）　例: 76 − 36 = 40 m</p>
+<p id="fl">$H$: 標高　$h$: 楕円体高　$N_g$: ジオイド高　例: 76 − 36 = 40 m</p>
 </main>
-<script src="scene.js?v=1796379362"></script>
+<script src="scene.js?v=1796380220"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体からの高さ [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
+  // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
   function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
   function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
   function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit","data-tip":tip};for(var k in o)a[k]=o[k];return el("line",a,pg);}
@@ -36,14 +36,14 @@
   function sea(x){return 36+8*Math.sin((x-400)/95);}        // 海面の基準（ジオイド）が楕円体より高い量 [m]。例の値
   function gnd(x){return 40+24*Math.sin((x-400)/62)+6*Math.sin((x-400)/23);}   // 標高 [m]。例の値
   var a="",b="",x;for(x=40;x<=760;x+=4){a+=(x>40?"L":"M")+x+","+(Y0-sea(x)*KP).toFixed(1);b+=(x>40?"L":"M")+x+","+(Y0-(sea(x)+gnd(x))*KP).toFixed(1);}
-  el("line",{x1:40,y1:Y0,x2:760,y2:Y0,stroke:"var(--ink)","stroke-width":1.5,class:"hit","data-tip":"楕円体の面。狭い範囲ではまっすぐに見える"},pg);
-  el("path",{d:a,class:"thin hit",stroke:"var(--digital)","stroke-dasharray":"5 4","data-tip":"海面の基準（ジオイド）。陸の下にも続いていると考える"},pg);
-  el("path",{d:b,class:"thin hit",stroke:"var(--dim)","stroke-width":1.5,"data-tip":"地面"},pg);
-  el("text",{x:44,y:Y0+20},pg,"楕円体");el("text",{x:44,y:Y0-sea(40)*KP-8},pg,"海面");el("text",{x:44,y:Y0-(sea(40)+gnd(40))*KP-8},pg,"地面");
-  var hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"楕円体からの高さ"},pg),
-      hN=el("line",{stroke:"var(--digital)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"海面の高さ。楕円体から海面の基準まで"},pg),
-      hH=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"標高。海面の基準から受信機まで"},pg),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。地面の上にいる"},pg);
+  el("line",{x1:40,y1:Y0,x2:760,y2:Y0,stroke:"var(--ink)","stroke-width":1.5,class:"hit","data-tip":"楕円体面。狭い範囲では直線とみなせる"},pg);
+  el("path",{d:a,class:"thin hit",stroke:"var(--digital)","stroke-dasharray":"5 4","data-tip":"ジオイド。平均海面を陸地の下まで延長した面"},pg);
+  el("path",{d:b,class:"thin hit",stroke:"var(--dim)","stroke-width":1.5,"data-tip":"地表"},pg);
+  el("text",{x:44,y:Y0+20},pg,"楕円体");el("text",{x:44,y:Y0-sea(40)*KP-8},pg,"ジオイド");el("text",{x:44,y:Y0-(sea(40)+gnd(40))*KP-8},pg,"地表");
+  var hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"楕円体高"},pg),
+      hN=el("line",{stroke:"var(--digital)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"ジオイド高。楕円体面からジオイドまで"},pg),
+      hH=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"標高。ジオイドから受信機まで"},pg),
+      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。地表にある"},pg);
   function upd(){var x=+G("s").value,n=Math.round(sea(x)),h=Math.round(gnd(x)),yN=Y0-n*KP,yP=Y0-(n+h)*KP;
     put(hE,[x-9,Y0],[x-9,yP]);put(hN,[x+9,Y0],[x+9,yN]);put(hH,[x+9,yN],[x+9,yP]);dot.setAttribute("cx",x);dot.setAttribute("cy",yP);
     G("vA").textContent=(n+h)+" m";G("vB").textContent=n+" m";G("vC").textContent=h+" m";}

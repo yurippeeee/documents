@@ -3,38 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>衛星4つから緯度・経度・高さを知る</title>
-<link rel="stylesheet" href="scene.css?v=1796379362">
+<title>4機の衛星から緯度・経度・高さを求める</title>
+<link rel="stylesheet" href="scene.css?v=1796380220">
 </head>
 <body>
 <main>
-<header><h1 data-tip="この図解の目的。受信機は 4 つの衛星の電波だけから、自分の緯度・経度・高さを出す">衛星4つから緯度・経度・高さを知る</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="衛星4つから緯度・経度・高さを知る">
+<header><h1 data-tip="この図解の目的。受信機は 4 機の衛星の電波だけを使い、自分の緯度・経度・高さを求める">4機の衛星から緯度・経度・高さを求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="4機の衛星から緯度・経度・高さを求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
   <g id="pic"></g>
 </svg>
-<input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="求める順番" data-tip="求める順番を 1 つずつ進める">
+<input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="処理の段階" data-tip="処理の段階を 1 つずつ進める">
 </main>
-<script src="scene.js?v=1796379362"></script>
+<script src="scene.js?v=1796380220"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[400,236],S=[[130,96],[310,40],[520,48],[680,110]],n=1;
   el("path",{d:"M40,286Q400,206 760,286",class:"thin hit",stroke:"var(--ink)","data-tip":"地球の表面"},pg);
   var ln=S.map(function(s){return el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--digital)","stroke-width":1.5,class:"hit","data-tip":"衛星から受信機までの距離"},pg);});
   var dg=el("g",{filter:"url(#glow)"},pg);
-  S.forEach(function(s){SC.sat(pg,s[0],s[1],"位置の分かった衛星。送った時刻を電波に入れて出す");SC.flow(dg,s,R);});
+  S.forEach(function(s){SC.sat(pg,s[0],s[1],"位置が既知の衛星。送った時刻を電波に入れて出す");SC.flow(dg,s,R);});
   // 受信機を通る X・Y・Z の向きの短い線（3 つの数で位置を表す印）
-  var ax=el("path",{d:"M"+R[0]+","+R[1]+"h46M"+R[0]+","+R[1]+"v-46M"+R[0]+","+R[1]+"l-30,24",class:"thin hit",stroke:"var(--digital)","stroke-width":2,"data-tip":"位置を、地球の中心からの 3 つの数 X・Y・Z で表す"},pg);
-  el("circle",{cx:R[0],cy:R[1],r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。自分の位置も正確な時刻も知らない"},pg);
+  var ax=el("path",{d:"M"+R[0]+","+R[1]+"h46M"+R[0]+","+R[1]+"v-46M"+R[0]+","+R[1]+"l-30,24",class:"thin hit",stroke:"var(--digital)","stroke-width":2,"data-tip":"位置を、地球の中心を原点とする直交座標 X・Y・Z で表す"},pg);
+  el("circle",{cx:R[0],cy:R[1],r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。自分の位置と正確な時刻は未知である"},pg);
   // 求める順番の 4 つの箱
-  var ST=[["時刻の差","衛星が送った時刻と、受信機に届いた時刻の差。3 枚目"],["距離","時刻の差 × 電波の速さ。時計のずれと解き方は 4〜13 枚目"],["X・Y・Z","4 つの距離から解いた位置。地球の中心からの 3 つの数。14 枚目"],["緯度・経度・高さ","X・Y・Z を、人が使う表し方に直したもの。15〜17 枚目"]],
+  var ST=[["伝搬時間","送信時刻と受信時刻の差。3 枚目"],["擬似距離","伝搬時間 × 電波の速さ。時計誤差の扱いと解法は 4〜13 枚目"],["X・Y・Z","4 つの擬似距離から求めた位置。地球の中心を原点とする直交座標。14 枚目"],["緯度・経度・高さ","X・Y・Z を変換して得る、緯度・経度・高さ。15〜17 枚目"]],
       X=[40,222,404,586],W=174,Y=340,bx=[],tx=[];
   ST.forEach(function(s,i){var g=el("g",{class:"hit","data-tip":s[1]},pg);bx.push(el("rect",{x:X[i],y:Y,width:W,height:46,rx:8,fill:"var(--bg)","stroke-width":1.5},g));
     tx.push(el("text",{x:X[i]+W/2,y:Y+29,"text-anchor":"middle",class:"val",style:"stroke:none"},g,s[0]));
     if(i<3){el("path",{d:"M"+(X[i]+W+4)+","+(Y+23)+"h8",stroke:"var(--dim)","stroke-width":1.5},pg);SC.flow(dg,[X[i]+W,Y+23],[X[i+1],Y+23],function(){return n===i+2;},2,"var(--out)");}});
-  var ex=el("text",{x:X[3]+W/2,y:Y+76,"text-anchor":"middle",class:"val hit","data-tip":"最後に出てくる答えの例"},pg,"35.7° 139.8° 76 m");
+  var ex=el("text",{x:X[3]+W/2,y:Y+76,"text-anchor":"middle",class:"val hit","data-tip":"最終的に得られる値の例"},pg,"35.7° 139.8° 76 m");
   function upd(){n=+G("s").value;
     bx.forEach(function(b,i){b.setAttribute("stroke",i+1===n?"var(--out)":i+1<n?"var(--digital)":"var(--line)");tx[i].style.fill=i+1===n?"var(--out)":i+1<n?"var(--ink)":"var(--dim)";});
     ln.forEach(function(l){l.setAttribute("opacity",n>=2?1:0);});ax.setAttribute("opacity",n>=3?1:0);ex.style.fill=n===4?"var(--out)":"var(--line)";}
