@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時計の誤差は距離の誤差になる</title>
-<link rel="stylesheet" href="scene.css?v=1796430000">
+<title>時計の誤差による距離のずれを確かめる</title>
+<link rel="stylesheet" href="scene.css?v=1796433000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="受信機の時計に誤差があると、測った距離にも誤差が出る。その大きさを確かめる。受信機は、自分の時計誤差の値を知らない">時計の誤差は距離の誤差になる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="時計の誤差は距離の誤差になる">
+<header><h1>時計の誤差による距離のずれを確かめる</h1></header>
+<p class="lead">実際には、測った距離は正しくない。衛星の時計は非常に正確だが、受信機の時計は安価で、正しい時刻からずれているためである。このずれを時計誤差という。受信時刻がずれると、3 枚目の計算で求めた距離もずれる。距離のずれを距離誤差という。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="時計の誤差による距離のずれを確かめる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
@@ -22,8 +23,9 @@
   <g class="hit" data-tip="距離誤差 = 時計誤差 × 電波の速さ。電波は 1 ナノ秒に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時計誤差" data-tip="時計誤差を 1 ナノ秒から 1 ミリ秒まで変えると、距離誤差が比例して変わる">
+<dl class="note"><dt>動かして確かめること</dt><dd>時計誤差を変えて、距離誤差の大きさを見る。</dd><dt>分かること</dt><dd>電波は非常に速いので、時計誤差が 100 万分の 1 秒（1 マイクロ秒）でも、距離は 300 m ずれる。しかも受信機は、自分の時計誤差がいくらなのかを知らない。</dd></dl>
 </main>
-<script src="scene.js?v=1796430000"></script>
+<script src="scene.js?v=1796433000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
   el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));

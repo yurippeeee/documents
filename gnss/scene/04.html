@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>衛星までの距離から受信機の位置を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796430000">
+<link rel="stylesheet" href="scene.css?v=1796433000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="受信機は、衛星を中心とし、測った距離を半径とする円の上にある。衛星を増やすと、円が重なる所に位置が絞られる">衛星までの距離から受信機の位置を求める</h1></header>
+<header><h1>衛星までの距離から受信機の位置を求める</h1></header>
+<p class="lead">次の段階は、距離から位置を求めることである。衛星は自分の位置も電波で知らせるので、受信機は衛星の位置を知っている。まず、紙の上のような平面で考える。</p>
 <svg viewBox="0 0 800 500" role="img" aria-label="衛星までの距離から受信機の位置を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -19,8 +20,9 @@
   <g class="hit" data-tip="測った距離のすべてに合う位置。図の緑の部分"><text x="776" y="462" text-anchor="end">受信機の位置の候補</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数" data-tip="使う衛星を 1 機ずつ増やす">
+<dl class="note"><dt>動かして確かめること</dt><dd>使う衛星を 1 機ずつ増やして、受信機がいる可能性のある場所（緑）を見る。</dd><dt>分かること</dt><dd>衛星が 1 機なら、受信機は、衛星を中心とする円の上のどこかにいるとしか言えない。2 機で 2 点に、3 機で 1 点に絞られる。ただし、ここまでは測った距離が正しいとしている。</dd></dl>
 </main>
-<script src="scene.js?v=1796430000"></script>
+<script src="scene.js?v=1796433000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
   var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];

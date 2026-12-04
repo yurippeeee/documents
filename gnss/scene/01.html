@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>衛星4機の電波から緯度・経度・高さを求める</title>
-<link rel="stylesheet" href="scene.css?v=1796430000">
+<title>衛星の電波から緯度・経度・高さを求める</title>
+<link rel="stylesheet" href="scene.css?v=1796433000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="受信機は、4 機の衛星から届く電波を使って、自分の緯度・経度・高さを求める。この図解では、その計算を順に追う">衛星4機の電波から緯度・経度・高さを求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="衛星4機の電波から緯度・経度・高さを求める">
+<header><h1>衛星の電波から緯度・経度・高さを求める</h1></header>
+<p class="lead">カーナビやスマートフォンは、衛星の電波を受けて自分の位置を知る。電波を受けて位置を計算する機器を、受信機という。位置は、緯度・経度・高さの 3 つの値で表す。この図解では、受信機がこの 3 つの値を計算する手順を、順に追う。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="衛星の電波から緯度・経度・高さを求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
@@ -19,8 +20,9 @@
   <g class="hit" data-tip="高さ。基準の面から測る。基準の面は 17〜18 枚目で扱う"><text x="776" y="462" text-anchor="end">高さ</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
 <input id="s" type="range" min="150" max="650" step="2" value="400" aria-label="受信機の位置" data-tip="受信機を動かすと、経度と高さが変わる">
+<dl class="note"><dt>動かして確かめること</dt><dd>受信機（緑の点）を左右に動かして、緯度・経度・高さの値を見る。</dd><dt>分かること</dt><dd>受信機は、4 機の衛星の電波を使う。なぜ 4 機要るのかは、14 枚目までに分かる。</dd></dl>
 </main>
-<script src="scene.js?v=1796430000"></script>
+<script src="scene.js?v=1796433000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),S=[[130,96],[310,40],[520,48],[680,110]],R=[400,236];
   // 地表の線。受信機はこの線の上を動く

@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>X と Y から経度を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796430000">
+<link rel="stylesheet" href="scene.css?v=1796433000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="経度は、北極の上から見たときの、X 軸から受信機の方向までの角である">X と Y から経度を求める</h1></header>
+<header><h1>X と Y から経度を求める</h1></header>
+<p class="lead">まず経度を求める。経度は東西の位置を表す角なので、地球を北極の上から見下ろして考える。この向きから見ると、受信機の位置は X と Y だけで決まる。</p>
 <svg viewBox="0 0 800 500" role="img" aria-label="X と Y から経度を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -20,10 +21,11 @@
   <g class="hit" data-tip="経度。X と Y だけで決まり、Z にはよらない"><text x="776" y="462" text-anchor="end">経度</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
 <input id="s" type="range" min="-179.8" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かすと、X と Y が変わり、経度の角が変わる">
+<dl class="note"><dt>動かして確かめること</dt><dd>受信機（緑の点）を東西に動かして、X 軸から受信機の方向までの角（緑の弧）を見る。</dd><dt>分かること</dt><dd>この角が経度である。X と Y の値から計算できる。</dd></dl>
 <div id="fx" data-tex="\lambda=\operatorname{atan2}(Y,\,X)"></div>
 <div id="fl"><p>経度は、X 軸から受信機の方向までの角である。東回りを正とする。</p><ul><li>$\lambda$：経度</li><li>$\operatorname{atan2}(Y,X)$：X 軸から点 $(X,Y)$ の方向までの角を、−180° から 180° の範囲で返す関数</li></ul><p>例：atan2(3 347, −3 961) = 139.8°</p></div>
 </main>
-<script src="scene.js?v=1796430000"></script>
+<script src="scene.js?v=1796433000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）

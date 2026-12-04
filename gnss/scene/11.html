@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>残差から推定位置のずれを読み取る</title>
-<link rel="stylesheet" href="scene.css?v=1796430000">
+<link rel="stylesheet" href="scene.css?v=1796433000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="残差は、測定した擬似距離から計算距離を引いた値である。推定位置が、衛星と結ぶ向き（視線方向）にどれだけずれているかを表す">残差から推定位置のずれを読み取る</h1></header>
+<header><h1>残差から推定位置のずれを読み取る</h1></header>
+<p class="lead">図の上では、3 つの円に接する円は見れば分かる。しかし受信機は図を見られないので、数値の計算で同じ答えを出す。その方法は、位置を仮に決めて、少しずつ直していくものである。仮に決めた位置を推定位置という。まず、衛星①だけを使って、推定位置のずれの測り方を見る。</p>
 <svg viewBox="0 0 800 500" role="img" aria-label="残差から推定位置のずれを読み取る">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -20,10 +21,11 @@
   <g class="hit" data-tip="残差 = 擬似距離 − 計算距離。橙の線の長さ"><text x="776" y="462" text-anchor="end">残差</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
 </svg>
 <input id="s" type="range" min="200" max="600" step="2" value="470" aria-label="推定位置" data-tip="推定位置を動かすと、残差が変わる。擬似距離の円周上では、残差が 0 になる">
+<dl class="note"><dt>動かして確かめること</dt><dd>推定位置（白い丸）を動かして、擬似距離の円からのずれ（橙）を見る。</dd><dt>分かること</dt><dd>推定位置と衛星の位置から計算した距離を、計算距離という。測った擬似距離から計算距離を引いた値を、残差という。残差は、推定位置を衛星の方向にどれだけ動かせば円周に乗るかを表す。それ以外の方向のずれは、衛星 1 機の残差からは分からない。</dd></dl>
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-\bigl(r_i+b^{(k)}\bigr),\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2}"></div>
-<div id="fl"><p>残差は、測定した擬似距離から、推定値で計算した擬似距離を引いた値である。</p><ul><li>$\Delta\rho_i$：衛星 $i$ の残差</li><li>$\rho_i$：測定した擬似距離</li><li>$r_i$：計算距離。推定位置と衛星 $i$ の位置から計算する</li><li>$b^{(k)}$：距離誤差の推定値。この図では 0 とする</li><li>$(x_i,y_i)$：衛星 $i$ の位置</li><li>$(x^{(k)},y^{(k)})$：推定位置</li></ul><p>上付きの $(k)$ は、$k$ 回目の推定値であることを表す。推定をくり返す手順は 13 枚目で扱う。</p></div>
+<div id="fl"><p>位置と同じように、距離誤差にも仮の値を置く。式では、この値を計算距離に足してから、擬似距離との差をとる。</p><ul><li>$\Delta\rho_i$：衛星 $i$ の残差</li><li>$\rho_i$：測った擬似距離</li><li>$r_i$：計算距離。推定位置と衛星 $i$ の位置から計算する</li><li>$b^{(k)}$：距離誤差に仮に置いた値。この図では 0 としている</li><li>$(x_i,y_i)$：衛星 $i$ の位置</li><li>$(x^{(k)},y^{(k)})$：推定位置</li></ul><p>上付きの $(k)$ は、$k$ 回目の推定値であることを表す。推定をくり返す手順は 13 枚目で扱う。</p></div>
 </main>
-<script src="scene.js?v=1796430000"></script>
+<script src="scene.js?v=1796433000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m

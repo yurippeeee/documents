@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>緯度・経度・高さを求める手順</title>
-<link rel="stylesheet" href="scene.css?v=1796430000">
+<link rel="stylesheet" href="scene.css?v=1796433000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="この図解で扱う計算の順番を示す。箱や矢印を押すと、その部分を扱う図へ移る">緯度・経度・高さを求める手順</h1></header>
+<header><h1>緯度・経度・高さを求める手順</h1></header>
+<p class="lead">計算は 4 つの段階に分かれる。細かい話に入る前に、全体の流れを見ておく。</p>
 <svg viewBox="0 0 800 500" role="img" aria-label="緯度・経度・高さを求める手順">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -17,8 +18,9 @@
 
 </svg>
 <input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="手順の段" data-tip="手順を 1 つずつ進める">
+<dl class="note"><dt>動かして確かめること</dt><dd>手順を 1 つずつ進める。箱や矢印を押すと、その部分を扱う図へ移る。</dd><dt>分かること</dt><dd>電波の届く時間から衛星までの距離を求め、距離から受信機の位置を求め、最後に緯度・経度・高さに直す。次の図から、この順に進む。</dd></dl>
 </main>
-<script src="scene.js?v=1796430000"></script>
+<script src="scene.js?v=1796433000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),n=1,VER=(document.querySelector("script[src^='scene.js']").getAttribute("src").split("v=")[1]||""),Y=300,W=150,X=[30,236,442,620],XW=[150,150,150,150];
   function go(k){return String(k).padStart(2,"0")+".html?v="+VER;}

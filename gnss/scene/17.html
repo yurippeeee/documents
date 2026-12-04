@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>p と Z から緯度と楕円体高を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796430000">
+<link rel="stylesheet" href="scene.css?v=1796433000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="楕円体面の法線を自転軸まで延ばすと、直角三角形ができる。この三角形から緯度と楕円体高を求める">p と Z から緯度と楕円体高を求める</h1></header>
+<header><h1>p と Z から緯度と楕円体高を求める</h1></header>
+<p class="lead">次に、緯度と高さを求める。今度は地球を真横から見る。図の横の座標は自転軸からの距離 p、縦の座標は Z である。地球は完全な球ではなく、南北に少しつぶれている。そこで、球をつぶした形である楕円体を、地球の形の基準にする。緯度は、楕円体の面に垂直な線が赤道の面となす角である。この垂直な線を法線という。高さは、楕円体の面から受信機までの長さで、楕円体高という。</p>
 <svg viewBox="0 0 800 500" role="img" aria-label="p と Z から緯度と楕円体高を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -19,10 +20,11 @@
   <g class="hit" data-tip="Z 座標。図の縦の座標になる"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
 </svg>
 <input id="s" type="range" min="5" max="72" step="0.1" value="35.7" aria-label="受信機の南北の位置" data-tip="受信機を南北に動かすと、法線の向きが変わり、緯度が変わる">
+<dl class="note"><dt>動かして確かめること</dt><dd>受信機（緑の点）を南北に動かして、法線（緑の線）の向きを見る。</dd><dt>分かること</dt><dd>地球がつぶれているので、法線は地球の中心を通らない。法線を自転軸まで延ばすと直角三角形ができ、この三角形から緯度と楕円体高を計算する。</dd></dl>
 <div id="fx" data-tex="\begin{gathered}p=(N+h)\cos\varphi,\qquad Z+e^2N\sin\varphi=(N+h)\sin\varphi\\[8pt] \tan\varphi=\dfrac{Z+e^2N\sin\varphi}{p},\qquad h=\dfrac{p}{\cos\varphi}-N\end{gathered}"></div>
 <div id="fl"><p>斜辺が $N+h$、底辺が $p$、高さが $Z+e^2N\sin\varphi$ の直角三角形を使う。上の 2 式は、この三角形の底辺と高さを表す。下の 2 式は、そこから求めた緯度と楕円体高である。</p><ul><li>$p=\sqrt{X^2+Y^2}$：自転軸からの距離</li><li>$\varphi$：緯度。法線が赤道面となす角</li><li>$h$：楕円体高。楕円体面から受信機までの長さ</li><li>$N=a/\sqrt{1-e^2\sin^2\varphi}$：楕円体面から自転軸までの、法線の長さ</li><li>$a$：楕円体の赤道半径</li><li>$e$：楕円体の離心率。つぶれ方を表す</li></ul><p>$N$ と右辺の $\sin\varphi$ は、求めたい $\varphi$ で決まる。そこで、$\varphi$ に初期値を置き、計算を数回くり返して求める。</p></div>
 </main>
-<script src="scene.js?v=1796430000"></script>
+<script src="scene.js?v=1796433000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
