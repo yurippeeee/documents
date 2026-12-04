@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>楕円体高とジオイド高から標高を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796433000">
+<link rel="stylesheet" href="scene.css?v=1796436000">
 </head>
 <body>
 <main>
-<header><h1>楕円体高とジオイド高から標高を求める</h1></header>
-<p class="lead">楕円体高は、地図に書かれている標高とは違う。標高は、海面の高さを基準にしているためである。平均の海面を陸地の下まで延ばした面を、ジオイドという。ジオイドは、楕円体の面とは一致しない。</p>
+<header><h1 data-tip="標高は、楕円体高からジオイド高を引いた値である">楕円体高とジオイド高から標高を求める</h1></header>
 <svg viewBox="0 0 800 500" role="img" aria-label="楕円体高とジオイド高から標高を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -22,11 +21,10 @@
   <g class="hit" data-tip="標高。ジオイドからの高さで、地図に書かれている値である"><text x="776" y="462" text-anchor="end">標高</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
 <input id="s" type="range" min="80" max="720" step="2" value="400" aria-label="受信機の地点" data-tip="受信機のある地点を変えると、ジオイド高も地表の高さも変わる">
-<dl class="note"><dt>動かして確かめること</dt><dd>受信機のある地点を変えて、楕円体・ジオイド・地表の 3 つの面の高さを比べる。</dd><dt>分かること</dt><dd>楕円体の面からジオイドまでの高さを、ジオイド高という。楕円体高からジオイド高を引くと、標高になる。ジオイド高は地点ごとに違うので、受信機は値の表を持っている。これで、緯度・経度・高さがそろった。</dd></dl>
 <div id="fx" data-tex="H=h-N_g"></div>
 <div id="fl"><p>標高は、楕円体高からジオイド高を引いた値である。</p><ul><li>$H$：標高。ジオイドからの高さ</li><li>$h$：楕円体高。楕円体面からの高さ</li><li>$N_g$：ジオイド高。楕円体面からジオイドまでの高さ</li></ul><p>例：76 − 36 = 40 m</p></div>
 </main>
-<script src="scene.js?v=1796433000"></script>
+<script src="scene.js?v=1796436000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）

@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>直線上の衛星1機で位置を求めてみる</title>
-<link rel="stylesheet" href="scene.css?v=1796433000">
+<title>直線上の衛星1機では時計誤差が求まらない</title>
+<link rel="stylesheet" href="scene.css?v=1796436000">
 </head>
 <body>
 <main>
-<header><h1>直線上の衛星1機で位置を求めてみる</h1></header>
-<p class="lead">分からない値が 1 つ増えただけなら、位置と一緒に計算で求められそうである。それを確かめるために、いちばん簡単な場合から始める。受信機と衛星が 1 本の直線の上にあり、衛星が 1 機だけの場合である。</p>
-<svg viewBox="0 0 800 500" role="img" aria-label="直線上の衛星1機で位置を求めてみる">
+<header><h1 data-tip="直線上で衛星が 1 機だけのときは、距離誤差の分だけ、計算した位置がずれる。ずれた位置しか分からないので、時計誤差は求まらない">直線上の衛星1機では時計誤差が求まらない</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="直線上の衛星1機では時計誤差が求まらない">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
@@ -21,9 +20,8 @@
   <g class="hit" data-tip="計算した位置と真の位置の差。距離誤差に等しい"><text x="776" y="462" text-anchor="end">位置誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差" data-tip="時計誤差を変えると、計算した位置が距離誤差の分だけ動く">
-<dl class="note"><dt>動かして確かめること</dt><dd>時計誤差を変えて、受信機が計算した位置（緑の点）と真の位置（白い丸）を比べる。</dd><dt>分かること</dt><dd>計算した位置は、距離誤差の分だけ真の位置からずれる。分からない値は、位置と時計誤差の 2 つである。測った値は擬似距離 1 つしかないので、衛星 1 機では決まらない。</dd></dl>
 </main>
-<script src="scene.js?v=1796433000"></script>
+<script src="scene.js?v=1796436000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,TWO=false,A=[90,250],B=[710,250],R=[330,250],PX=0.42,dA=R[0]-A[0],dB=B[0]-R[0],g=G("sc");
   el("line",{x1:A[0],y1:250,x2:B[0],y2:250,stroke:"var(--line)",class:"hit","data-tip":"受信機と衛星が 1 本の直線上にある場合を考える。位置の未知数は 1 つである"},g);

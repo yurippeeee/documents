@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・ホバーの説明・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796433000";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
+  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796436000";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{class:"hit","data-tip":tip},p);
@@ -21,9 +21,6 @@ var SC=(function(){
     var h=document.querySelector("header"),nav=document.createElement("nav"),f=function(k){return String(k).padStart(2,"0")+".html?v="+VER;};
     nav.innerHTML='<a href="../../gnss.html" aria-label="目次へ" data-tip="GNSS シリーズの目次へ戻る"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h12M4 10h12M4 14h12"/></svg></a><a href="'+f(n-1)+'" aria-label="前の図へ" data-tip="前の図へ戻る" class="nx pv'+(n<=1?' off':'')+'"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg>前へ</a><span class="pg" role="img" aria-label="'+n+' / '+TOTAL+'" data-tip="全 '+TOTAL+' 枚のうち '+n+' 枚目"><i style="width:'+(100*n/TOTAL)+'%"></i></span><a href="'+f(n+1)+'" aria-label="次の図へ" data-tip="次の図へ進む" class="nx'+(n>=TOTAL?' off':'')+'">次へ<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"/></svg></a>';
     h.appendChild(nav);
-    // いま全体のどの部分にいるかを、見出しの上に出す
-    var PARTS=[[2,"目的と手順"],[4,"時計が正しい場合"],[6,"受信機の時計の誤差"],[10,"時計誤差も一緒に求める"],[13,"計算で解く"],[14,"空間に広げる"],[18,"緯度・経度・高さに直す"],[19,"衛星の数"]];
-    for(var pi=0;pi<PARTS.length;pi++)if(n<=PARTS[pi][0]){var pe=document.createElement("p");pe.className="part";pe.textContent=(pi+1)+" / "+PARTS.length+"　"+PARTS[pi][1];h.parentNode.insertBefore(pe,h);break;}
     var tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
     function show(e){var q=e.target.closest&&e.target.closest("[data-tip]");if(!q){tip.classList.remove("on");return;}
       tip.textContent=q.getAttribute("data-tip");tip.classList.add("on");

@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>平面の衛星3機で位置と時計誤差を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796433000">
+<title>平面では衛星3機で位置と時計誤差が求まる</title>
+<link rel="stylesheet" href="scene.css?v=1796436000">
 </head>
 <body>
 <main>
-<header><h1>平面の衛星3機で位置と時計誤差を求める</h1></header>
-<p class="lead">平面では、分からない値が 3 つある。位置を表す 2 つの値と、時計誤差である。そこで衛星を 3 機使う。4 枚目と同じように、各衛星を中心として、擬似距離を半径とする円を描く。</p>
-<svg viewBox="0 0 800 500" role="img" aria-label="平面の衛星3機で位置と時計誤差を求める">
+<header><h1 data-tip="3 つの擬似距離の円すべてに接する円は、1 つだけである。その中心が受信機の位置で、半径が距離誤差である">平面では衛星3機で位置と時計誤差が求まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="平面では衛星3機で位置と時計誤差が求まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
@@ -19,9 +18,8 @@
   <g class="hit" data-tip="時計誤差と、それを距離に直した値。受信機はこの値を知らない"><text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text></g>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差" data-tip="時計誤差を変えると、擬似距離の円が伸び縮みする。それでも緑の円の中心は動かない">
-<dl class="note"><dt>動かして確かめること</dt><dd>時計誤差を変えて、3 つの擬似距離の円（紫）と、緑の円を見る。</dd><dt>分かること</dt><dd>擬似距離は距離誤差の分だけ長いので、3 つの円は 1 点で交わらない。その代わり、受信機の位置からどの円までも、すき間は距離誤差に等しい。したがって、3 つの円すべてに接する円を見つければ、その中心が受信機の位置で、半径が距離誤差である。</dd></dl>
 </main>
-<script src="scene.js?v=1796433000"></script>
+<script src="scene.js?v=1796436000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],pg=G("pic"),
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});

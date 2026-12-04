@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>平面で距離誤差を比べる</title>
-<link rel="stylesheet" href="scene.css?v=1796433000">
+<title>平面でも距離誤差はどの衛星でも等しい</title>
+<link rel="stylesheet" href="scene.css?v=1796436000">
 </head>
 <body>
 <main>
-<header><h1>平面で距離誤差を比べる</h1></header>
-<p class="lead">同じ考え方を、直線から平面に広げる。その前に、衛星の方向がばらばらな平面でも、距離誤差がどの衛星でも同じかを確かめる。</p>
-<svg viewBox="0 0 800 500" role="img" aria-label="平面で距離誤差を比べる">
+<header><h1 data-tip="衛星が平面に散らばっていても、距離誤差はどの衛星でも等しい">平面でも距離誤差はどの衛星でも等しい</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="平面でも距離誤差はどの衛星でも等しい">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
@@ -21,9 +20,8 @@
   <g class="hit" data-tip="距離誤差 = 擬似距離 − 真の距離。3 本とも等しい"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差" data-tip="時計誤差を変えると、3 本の線が同じ長さだけ伸び縮みする">
-<dl class="note"><dt>動かして確かめること</dt><dd>時計誤差を変えて、3 本の擬似距離（紫の線）が受信機を通り過ぎた長さ（橙）を比べる。</dd><dt>分かること</dt><dd>衛星の方向が違っても、3 本とも同じ長さだけ伸び縮みする。</dd></dl>
 </main>
-<script src="scene.js?v=1796433000"></script>
+<script src="scene.js?v=1796436000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});var pg=G("pic"),ln=[],tl=[],tv=[];
   S.forEach(function(s,i){ln.push(el("line",{x1:s[0],y1:s[1],stroke:"var(--digital)","stroke-width":1.6,class:"hit","data-tip":"衛星"+N[i]+"までの擬似距離"},pg));

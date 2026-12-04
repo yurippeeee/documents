@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>伝搬時間から衛星までの距離を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796433000">
+<link rel="stylesheet" href="scene.css?v=1796436000">
 </head>
 <body>
 <main>
-<header><h1>伝搬時間から衛星までの距離を求める</h1></header>
-<p class="lead">最初の段階は、衛星までの距離を求めることである。衛星は、電波を送った時刻を電波に書き込んで送る。この時刻を送信時刻という。受信機は、電波が届いた時刻を自分の時計で読む。この時刻を受信時刻という。</p>
+<header><h1 data-tip="伝搬時間は、電波が衛星を出てから受信機に届くまでの時間である。これに電波の速さを掛けると、衛星までの距離になる">伝搬時間から衛星までの距離を求める</h1></header>
 <svg viewBox="0 0 800 500" role="img" aria-label="伝搬時間から衛星までの距離を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -23,21 +22,20 @@
   <g class="hit" data-tip="衛星までの距離 = 伝搬時間 × 電波の速さ。電波は 1 ミリ秒に約 300 km 進む"><text x="776" y="462" text-anchor="end">衛星までの距離</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="20200" max="25800" step="200" value="22000" aria-label="衛星までの距離" data-tip="衛星までの距離を変えると、伝搬時間が距離に比例して変わる">
-<dl class="note"><dt>動かして確かめること</dt><dd>衛星までの距離を変えて、送信時刻（上の枠）と受信時刻（下の枠）の差を見る。</dd><dt>分かること</dt><dd>受信時刻から送信時刻を引くと、電波が届くまでにかかった時間が分かる。この時間を伝搬時間という。電波の速さは一定なので、伝搬時間に電波の速さを掛けると、衛星までの距離になる。</dd></dl>
 <div id="fx" data-tex="\rho_i=c\,(t_r-t_{s,i}),\qquad c=299\,792\,458\ \mathrm{m/s}"></div>
-<div id="fl"><ul><li>$\rho_i$：受信機が測った、衛星 $i$ までの距離。$i$ は衛星の番号である</li><li>$c$：電波の速さ</li><li>$t_r$：受信時刻。受信機の時計で読む</li><li>$t_{s,i}$：衛星 $i$ の送信時刻。電波に書き込まれている</li></ul><p>この図では、受信機の時計が正しいとしている。時計が正しくない場合は、5 枚目から扱う。</p></div>
+<div id="fl"><p>衛星までの距離は、伝搬時間に電波の速さを掛けた値である。伝搬時間は、受信時刻から送信時刻を引いて求める。</p><ul><li>$\rho_i$：受信機が測定した、衛星 $i$ までの距離</li><li>$c$：電波の速さ</li><li>$t_r$：受信時刻。受信機の時計で読む</li><li>$t_{s,i}$：衛星 $i$ の送信時刻。衛星が電波に載せて送ってくる</li></ul><p>受信機の時計に誤差があると、$\rho_i$ にも誤差が含まれる。誤差を含んだままのこの距離を、擬似距離という。</p></div>
 </main>
-<script src="scene.js?v=1796433000"></script>
+<script src="scene.js?v=1796436000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),XR=690,Y=210,K=0.022,C=299.792458,d=22000,t0=null,SPD=7;   // K: 1 km を何 px に描くか。SPD: 1 秒に進める時間 [ms]
   el("line",{x1:60,y1:Y,x2:XR,y2:Y,stroke:"var(--line)"},g);
   var bar=el("line",{y1:Y+62,y2:Y+62,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"電波がここまでに進んだ距離"},g);
-  var sat=SC.sat(g,0,0,"衛星。送信時刻を電波に書き込んで送る");
+  var sat=SC.sat(g,0,0,"衛星。送信時刻を電波に載せて送る");
   var rx=el("g",{class:"hit","data-tip":"受信機。電波が届いた時刻を、自分の時計で読む"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);
   function clock(x,tip){var c=el("g",{class:"hit","data-tip":tip},g);el("rect",{x:x-92,y:Y+18,width:184,height:24,rx:5,fill:"var(--bg)",stroke:"var(--digital)"},c);
     return [c,el("text",{x:x,y:Y+35,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none"},c)];}
   var cr=clock(XR,"受信機の時計が示す時刻。電波が届いた瞬間の値が、受信時刻である");
-  var stamp=el("g",{class:"hit","data-tip":"電波に書き込まれた送信時刻。衛星の時計で読んだ値である"},g);el("rect",{width:184,height:22,rx:4,y:-44,x:-92,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
+  var stamp=el("g",{class:"hit","data-tip":"電波に載っている送信時刻。衛星の時計で読んだ値である"},g);el("rect",{width:184,height:22,rx:4,y:-44,x:-92,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
   var st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none;fill:var(--digital)"},stamp);function hms(ms){return "12時0分0秒 "+ms+" ミリ秒";}
   var dot=el("circle",{r:5,fill:"var(--analog)",filter:"url(#glow)"},g);
   // 10 ms（約 3000 km）ごとの目盛。点が同じ調子で通り過ぎるので、速さが一定だと分かる
