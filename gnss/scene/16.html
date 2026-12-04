@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>X と Y から経度を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796436000">
+<title>まず、X と Y から経度を求める</title>
+<link rel="stylesheet" href="scene.css?v=1796439000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="経度は、北極の上から見たときの、X 軸から受信機の方向までの角である">X と Y から経度を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="X と Y から経度を求める">
+<header><h1 data-tip="経度は、北極の上から見たときの、X 軸から受信機の方向までの角である">まず、X と Y から経度を求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="まず、X と Y から経度を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
@@ -23,7 +23,7 @@
 <div id="fx" data-tex="\lambda=\operatorname{atan2}(Y,\,X)"></div>
 <div id="fl"><p>経度は、X 軸から受信機の方向までの角である。東回りを正とする。</p><ul><li>$\lambda$：経度</li><li>$\operatorname{atan2}(Y,X)$：X 軸から点 $(X,Y)$ の方向までの角を、−180° から 180° の範囲で返す関数</li></ul><p>例：atan2(3 347, −3 961) = 139.8°</p></div>
 </main>
-<script src="scene.js?v=1796436000"></script>
+<script src="scene.js?v=1796439000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
