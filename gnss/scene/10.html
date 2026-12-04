@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>残差は視線方向の位置誤差を表す</title>
-<link rel="stylesheet" href="scene.css?v=1796383307">
+<title>推定位置の誤差を残差から読み取る</title>
+<link rel="stylesheet" href="scene.css?v=1796388314">
 </head>
 <body>
 <main>
-<header><h1 data-tip="残差 = 擬似距離 − 計算距離。推定位置の誤差のうち、視線方向の成分だけを表す">残差は視線方向の位置誤差を表す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="残差は視線方向の位置誤差を表す">
+<header><h1 data-tip="目的：推定位置の誤差を知る。手段：残差 = 擬似距離 − 計算距離。視線方向の成分が分かる">推定位置の誤差を残差から読み取る</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="推定位置の誤差を残差から読み取る">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
@@ -23,7 +23,7 @@
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-\bigl(r_i+b^{(k)}\bigr),\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2}"></div>
 <p id="fl">$\Delta\rho_i$: 残差　$\rho_i$: 擬似距離　$r_i$: 推定位置 $(x^{(k)},y^{(k)})$ と衛星 $i$ の位置から計算した距離　$b^{(k)}$: 距離誤差の推定値。この図では 0</p>
 </main>
-<script src="scene.js?v=1796383307"></script>
+<script src="scene.js?v=1796388314"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時計誤差は距離誤差になる</title>
-<link rel="stylesheet" href="scene.css?v=1796383307">
+<title>時計誤差による距離誤差を求める</title>
+<link rel="stylesheet" href="scene.css?v=1796388314">
 </head>
 <body>
 <main>
-<header><h1 data-tip="距離 = 電波の速さ × 伝搬時間">時計誤差は距離誤差になる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="時計誤差は距離誤差になる">
+<header><h1 data-tip="目的：時計誤差が距離に与える誤差を求める。手段：時計誤差に電波の速さを掛ける">時計誤差による距離誤差を求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="時計誤差による距離誤差を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
@@ -23,7 +23,7 @@
 </svg>
 <input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時刻誤差" data-tip="1 ns から 1 ms まで、10 倍ずつ">
 </main>
-<script src="scene.js?v=1796383307"></script>
+<script src="scene.js?v=1796388314"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
   el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));

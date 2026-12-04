@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>3つの残差から補正量が決まる</title>
-<link rel="stylesheet" href="scene.css?v=1796383307">
+<title>位置の補正量を3つの残差から求める</title>
+<link rel="stylesheet" href="scene.css?v=1796388314">
 </head>
 <body>
 <main>
-<header><h1 data-tip="3 機の残差を連立すると、推定位置の補正の向きと量が 1 つに定まる">3つの残差から補正量が決まる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="3つの残差から補正量が決まる">
+<header><h1 data-tip="目的：位置の補正量を求める。手段：3 機の残差を連立して解く">位置の補正量を3つの残差から求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="位置の補正量を3つの残差から求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
@@ -22,7 +22,7 @@
 <div id="fx" data-tex="\begin{pmatrix}u_{1x}&amp;u_{1y}&amp;1\\u_{2x}&amp;u_{2y}&amp;1\\u_{3x}&amp;u_{3y}&amp;1\end{pmatrix}\begin{pmatrix}\Delta x\\\Delta y\\\Delta b\end{pmatrix}=\begin{pmatrix}\Delta\rho_1\\\Delta\rho_2\\\Delta\rho_3\end{pmatrix}"></div>
 <p id="fl">$(u_{ix},u_{iy})$: 衛星 $i$ から推定位置へ向かう単位ベクトル　$(\Delta x,\Delta y)$: 位置の補正量　$\Delta b$: 距離誤差の補正量　各行の意味: 位置を補正すると、衛星 $i$ までの計算距離は視線方向 $u_i$ の成分だけ変わる。距離誤差の補正量は、どの行にも同じ値が加わる。左辺の行列を $G$ とする</p>
 </main>
-<script src="scene.js?v=1796383307"></script>
+<script src="scene.js?v=1796388314"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m

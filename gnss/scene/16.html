@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>緯度と高さ：直角三角形で求める</title>
-<link rel="stylesheet" href="scene.css?v=1796383307">
+<title>緯度と楕円体高をpとZから求める</title>
+<link rel="stylesheet" href="scene.css?v=1796388314">
 </head>
 <body>
 <main>
-<header><h1 data-tip="受信機と地球の自転軸を含む面の断面図。法線を軸まで延長すると、p と Z の関係が直角三角形で表される">緯度と高さ：直角三角形で求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="緯度と高さ：直角三角形で求める">
+<header><h1 data-tip="目的：緯度と楕円体高を求める。手段：法線を自転軸まで延長した直角三角形を使う">緯度と楕円体高をpとZから求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="緯度と楕円体高をpとZから求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
@@ -22,7 +22,7 @@
 <div id="fx" data-tex="\begin{gathered}p=(N+h)\cos\varphi,\qquad Z+e^2N\sin\varphi=(N+h)\sin\varphi\\[8pt] \tan\varphi=\dfrac{Z+e^2N\sin\varphi}{p},\qquad h=\dfrac{p}{\cos\varphi}-N\end{gathered}"></div>
 <p id="fl">斜辺が $N+h$、底辺が $p$、高さが $Z+e^2N\sin\varphi$ の直角三角形である。　$p=\sqrt{X^2+Y^2}$: 自転軸からの距離　$\varphi$: 緯度　$h$: 楕円体高　$N=a/\sqrt{1-e^2\sin^2\varphi}$　$N$ と右辺の $\sin\varphi$ は $\varphi$ に依存するので、$\varphi$ の初期値から始めて数回反復する</p>
 </main>
-<script src="scene.js?v=1796383307"></script>
+<script src="scene.js?v=1796388314"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）

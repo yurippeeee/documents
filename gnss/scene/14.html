@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>解は地球中心の直交座標X・Y・Z</title>
-<link rel="stylesheet" href="scene.css?v=1796383307">
+<title>求めた位置を直交座標X・Y・Zで表す</title>
+<link rel="stylesheet" href="scene.css?v=1796388314">
 </head>
 <body>
 <main>
-<header><h1 data-tip="4 つの球から得られる位置は、地球の中心を原点とする直交座標 X・Y・Z で表される">解は地球中心の直交座標X・Y・Z</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="解は地球中心の直交座標X・Y・Z">
+<header><h1 data-tip="目的：求めた位置の表し方を示す。地球の中心を原点とする直交座標 X・Y・Z である">求めた位置を直交座標X・Y・Zで表す</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="求めた位置を直交座標X・Y・Zで表す">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
@@ -21,7 +21,7 @@
 </svg>
 <input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かす。X と Y が変わり、Z は変わらない">
 </main>
-<script src="scene.js?v=1796383307"></script>
+<script src="scene.js?v=1796388314"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）

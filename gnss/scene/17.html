@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>標高：楕円体高−ジオイド高</title>
-<link rel="stylesheet" href="scene.css?v=1796383307">
+<title>標高を楕円体高とジオイド高から求める</title>
+<link rel="stylesheet" href="scene.css?v=1796388314">
 </head>
 <body>
 <main>
-<header><h1 data-tip="楕円体は計算上の基準面である。標高はジオイド（平均海面）が基準なので、ジオイド高を引く">標高：楕円体高−ジオイド高</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="標高：楕円体高−ジオイド高">
+<header><h1 data-tip="目的：標高を求める。手段：楕円体高からジオイド高を引く">標高を楕円体高とジオイド高から求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="標高を楕円体高とジオイド高から求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
@@ -24,7 +24,7 @@
 <div id="fx" data-tex="H=h-N_g"></div>
 <p id="fl">$H$: 標高　$h$: 楕円体高　$N_g$: ジオイド高　例: 76 − 36 = 40 m</p>
 </main>
-<script src="scene.js?v=1796383307"></script>
+<script src="scene.js?v=1796388314"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>平面：距離誤差は全衛星で等しい</title>
-<link rel="stylesheet" href="scene.css?v=1796383307">
+<title>距離誤差が等しいことを示す：平面</title>
+<link rel="stylesheet" href="scene.css?v=1796388314">
 </head>
 <body>
 <main>
-<header><h1 data-tip="前の図を平面に拡張した。3 本の擬似距離に同じ距離誤差が加わる">平面：距離誤差は全衛星で等しい</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="平面：距離誤差は全衛星で等しい">
+<header><h1 data-tip="目的：平面でも距離誤差が全衛星で等しいことを示す">距離誤差が等しいことを示す：平面</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="距離誤差が等しいことを示す：平面">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
@@ -21,7 +21,7 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差" data-tip="時計誤差を変える。3 本の線が同じ量だけ伸縮する">
 </main>
-<script src="scene.js?v=1796383307"></script>
+<script src="scene.js?v=1796388314"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});var pg=G("pic"),ln=[],tl=[],tv=[];
   S.forEach(function(s,i){ln.push(el("line",{x1:s[0],y1:s[1],stroke:"var(--digital)","stroke-width":1.6,class:"hit","data-tip":"衛星"+N[i]+"から擬似距離（届く時間 × 電波の速さ）"},pg));
