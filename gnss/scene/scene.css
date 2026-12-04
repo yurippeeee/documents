@@ -20,3 +20,4 @@ input[type=range]{width:100%;accent-color:var(--digital);height:32px;margin:0}
 #fx .katex-display{margin:.4em 0}
 #fl{margin:0;font-size:13.5px;line-height:1.9;color:var(--dim);text-align:center}
 #fl .katex{color:var(--ink);font-size:1.05em}
+nav svg{width:20px;height:20px;flex:none}

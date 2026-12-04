@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・ホバーの説明・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=15,VER="1796254285";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
+  var NS="http://www.w3.org/2000/svg",TOTAL=15,VER="1796378698";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{class:"hit","data-tip":tip},p);
@@ -19,7 +19,7 @@ var SC=(function(){
   function sgn(v){return v>0?"+":v<0?"−":"";}
   function init(n){
     var h=document.querySelector("header"),nav=document.createElement("nav"),f=function(k){return String(k).padStart(2,"0")+".html?v="+VER;};
-    nav.innerHTML='<a href="'+f(n-1)+'" aria-label="前へ"'+(n<=1?' class="off"':'')+'>‹</a><span>'+n+'/'+TOTAL+'</span><a href="'+f(n+1)+'" aria-label="次へ"'+(n>=TOTAL?' class="off"':'')+'>›</a>';
+    nav.innerHTML='<a href="../../gnss.html" aria-label="目次へ" data-tip="GNSS シリーズの目次へ戻る"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h12M4 10h12M4 14h12"/></svg></a><a href="'+f(n-1)+'" aria-label="前へ"'+(n<=1?' class="off"':'')+'>‹</a><span>'+n+'/'+TOTAL+'</span><a href="'+f(n+1)+'" aria-label="次へ"'+(n>=TOTAL?' class="off"':'')+'>›</a>';
     h.appendChild(nav);
     var tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
     function show(e){var q=e.target.closest&&e.target.closest("[data-tip]");if(!q){tip.classList.remove("on");return;}
