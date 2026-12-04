@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>推定位置の誤差を残差から読み取る</title>
-<link rel="stylesheet" href="scene.css?v=1796389628">
+<link rel="stylesheet" href="scene.css?v=1796389692">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-\bigl(r_i+b^{(k)}\bigr),\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2}"></div>
 <p id="fl">$\Delta\rho_i$: 残差　$\rho_i$: 擬似距離　$r_i$: 推定位置 $(x^{(k)},y^{(k)})$ と衛星 $i$ の位置から計算した距離　$b^{(k)}$: 距離誤差の推定値。この図では 0</p>
 </main>
-<script src="scene.js?v=1796389628"></script>
+<script src="scene.js?v=1796389692"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m
