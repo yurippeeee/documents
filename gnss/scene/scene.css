@@ -36,3 +36,8 @@ nav svg{width:20px;height:20px;flex:none}
 nav a.nx{background:var(--digital);border-color:var(--digital);color:#0b0d12;font-size:15px;font-weight:700;padding:0 10px 0 14px;gap:2px;letter-spacing:.04em}
 nav a.nx:hover{background:#c9adff;color:#0b0d12}
 nav a.nx svg{width:18px;height:18px}
+nav a.pv{padding:0 14px 0 10px}
+/* いま何枚目かは、文字ではなく短い棒で示す */
+nav .pg{display:block;width:44px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;cursor:help}
+nav .pg i{display:block;height:100%;background:var(--ink);border-radius:3px}
+@media (max-width:560px){header{flex-wrap:wrap;gap:8px}nav{order:1;width:100%;justify-content:flex-end}h1{order:2;flex-basis:100%}}
