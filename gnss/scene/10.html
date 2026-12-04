@@ -3,59 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>空間では4つの球に触れる球を探す</title>
-<link rel="stylesheet" href="scene.css?v=1796378698">
+<title>食い違いは衛星の向きのずれ</title>
+<link rel="stylesheet" href="scene.css?v=1796379362">
 </head>
 <body>
 <main>
-<header><h1 data-tip="空間では円が球になる。球に触れる球を 1 つに決めるには衛星が 4 つ要る">空間では4つの球に触れる球を探す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="空間では4つの球に触れる球を探す">
+<header><h1 data-tip="仮の位置から計算した距離と測った距離の差は、衛星の向きに沿ったずれだけを表す">食い違いは衛星の向きのずれ</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="食い違いは衛星の向きのずれ">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
-
-  <g id="sc" clip-path="url(#cp)"></g>
-  <g class="hit" data-tip="本当の時計のずれと、それを距離に直した値。受信機は知らない"><text x="24" y="462">時計のずれ</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(60,16) scale(0.85)"></g></g>
+  <g class="hit" data-tip="受信機が測った、衛星①までの距離"><text x="24" y="462">測った</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="仮の位置と衛星①の位置から計算した距離"><text x="400" y="462" text-anchor="middle">計算した</text><text id="vB" class="val" x="400" y="486" text-anchor="middle"></text></g>
+  <g class="hit" data-tip="測った距離 − 計算した距離。橙の線の長さ"><text x="776" y="462" text-anchor="end">食い違い</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計のずれ" data-tip="本当のずれを変える。測った球が伸び縮みしても、緑の球の中心は動かない">
-<div id="fx" data-tex="\begin{gathered}\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]z^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]z^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\rho_1-\hat\rho_1\\[2pt]\rho_2-\hat\rho_2\\[2pt]\rho_3-\hat\rho_3\\[2pt]\rho_4-\hat\rho_4\end{pmatrix}\\[8pt]\hat\rho_i=r_i+b^{(k)},\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2+\bigl(z_i-z^{(k)}\bigr)^2}\end{gathered}"></div>
-<p id="fl">肩の $(k)$ は、くり返しの $k$ 回目の値という意味である。右辺はすべて $k$ 回目の値で計算でき、左辺に $k+1$ 回目の値が出る。0 回目の値は何でもよく、たとえば地球の中心、ずれ 0 でよい。数回くり返すと値が変わらなくなり、それが受信機の位置 $(x,y,z)$ と距離のずれ $b$ になる。　$\rho_i$: 測った距離　$(x_i,y_i,z_i)$: 衛星 $i$ の位置　$G$ の $i$ 行目は $\bigl((x^{(k)}-x_i)/r_i,\ \ (y^{(k)}-y_i)/r_i,\ \ (z^{(k)}-z_i)/r_i,\ \ 1\bigr)$</p>
+<input id="s" type="range" min="200" max="600" step="2" value="470" aria-label="仮の位置" data-tip="仮の位置を動かす。測った円の上に来ると、食い違いは 0 になる">
+<div id="fx" data-tex="\Delta\rho_i=\rho_i-\bigl(r_i+b^{(k)}\bigr),\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2}"></div>
+<p id="fl">$\Delta\rho_i$: 食い違い　$\rho_i$: 測った距離　$r_i$: 仮の位置 $(x^{(k)},y^{(k)})$ から衛星 $i$ まで計算した距離　$b^{(k)}$: 仮の距離のずれ。この図では 0</p>
 </main>
-<script src="scene.js?v=1796378698"></script>
+<script src="scene.js?v=1796379362"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
-  // 受信機を原点に置く。衛星の向き（方位角・仰角）
-  var U=[[30,25],[150,25],[270,25],[0,90]].map(function(q){var a=q[0]*D,e=q[1]*D;return [Math.cos(e)*Math.sin(a),Math.cos(e)*Math.cos(a),Math.sin(e)];});
-  function pr(p){var c=Math.cos(th),s=Math.sin(th),x=p[0]*c-p[1]*s,y=p[0]*s+p[1]*c;return [CX+x,CY-(p[2]*Math.cos(TILT)+y*Math.sin(TILT))];}
-  function mul(u,m){return [u[0]*m,u[1]*m,u[2]*m];}
-  function cross(a,c){return [a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]];}
-  function norm(a){var n=Math.hypot(a[0],a[1],a[2]);return mul(a,1/n);}
-  var ground=el("path",{class:"thin",stroke:"var(--line)"},g),caps=[],rays=[],gaps=[],sats=[],sil=[];
-  U.forEach(function(){sil.push(el("circle",{class:"thin hit",stroke:"var(--digital)","stroke-opacity":.5,"data-tip":"衛星を中心にした、測った距離の球の輪郭"},g));});
-  U.forEach(function(u,i){rays.push(el("line",{stroke:"var(--digital)","stroke-opacity":.45},g));
-    caps.push(el("path",{fill:"rgba(180,140,255,.1)",stroke:"var(--digital)","stroke-width":1.4,class:"hit","data-tip":"測った球の面のうち、緑の球に触れるあたり"},g));});
-  var gs=el("circle",{cx:CX,cy:CY,fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2,class:"hit","data-tip":"4 つの測った球すべてに触れる球。大きさと場所は 1 つに決まる"},g),
-      ge=el("ellipse",{cx:CX,cy:CY,class:"thin",stroke:"var(--out)","stroke-opacity":.45},g);
-  U.forEach(function(){gaps.push(el("line",{x1:CX,y1:CY,stroke:"var(--analog)","stroke-width":2.5,"stroke-linecap":"round",class:"hit","data-tip":"時計のずれの分の長さ。4 本とも同じ"},g));});
-  el("circle",{cx:CX,cy:CY,r:5,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"緑の球の中心。これが受信機の位置"},g);
-  U.forEach(function(u,i){var s=el("g",{class:"hit","data-tip":"位置の分かった衛星。空間では 4 つ要る"},g);
-    el("circle",{r:18,fill:"transparent"},s);el("rect",{x:-7,y:-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},s);
-    el("line",{x1:-19,y1:0,x2:-7,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);el("line",{x1:7,y1:0,x2:19,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);sats.push(s);});
-  var tr=el("text",{y:CY+5,class:"val hit","text-anchor":"end",style:"fill:var(--analog)","data-tip":"橙の線の長さ。時計のずれ × 電波の速さ"},g);
-  function draw(){var d="",j;
-    for(j=0;j<=48;j++){var a=j/48*2*Math.PI,p=pr([150*Math.cos(a),150*Math.sin(a),0]);d+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}ground.setAttribute("d",d+"Z");
-    U.forEach(function(u,i){var S=mul(u,DIST),r=DIST+k,al=48/r,e1=norm(cross(u,[0.3,0.2,1])),e2=cross(u,e1),dd="";
-      for(j=0;j<=36;j++){var f=j/36*2*Math.PI,q=[0,1,2].map(function(m){return S[m]+r*(-u[m]*Math.cos(al)+(e1[m]*Math.cos(f)+e2[m]*Math.sin(f))*Math.sin(al));}),p=pr(q);dd+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
-      caps[i].setAttribute("d",dd+"Z");var ps=pr(S);sil[i].setAttribute("cx",ps[0]);sil[i].setAttribute("cy",ps[1]);sil[i].setAttribute("r",r);var ps=pr(S),pt=pr(mul(u,-k));   // 測った球は、受信機から衛星と反対の向きに k だけ距離のずれる
-      rays[i].setAttribute("x1",ps[0]);rays[i].setAttribute("y1",ps[1]);rays[i].setAttribute("x2",CX);rays[i].setAttribute("y2",CY);
-      gaps[i].setAttribute("x2",pt[0]);gaps[i].setAttribute("y2",pt[1]);
-      sats[i].setAttribute("transform","translate("+ps[0].toFixed(1)+","+ps[1].toFixed(1)+")");});}
-  SC.tick(function(t){if(last!=null)th+=(t-last)/1000*0.2;last=t;draw();});
-  function upd(){var ns=+G("s").value,r=Math.round(ns*0.299792458),a=Math.round(r/0.299792458/5)*5;k=ns*PX;var rr=Math.abs(k);
-    gs.setAttribute("r",rr);gs.setAttribute("stroke-dasharray",k>=0?"":"5 4");ge.setAttribute("rx",rr);ge.setAttribute("ry",rr*Math.sin(TILT));
-    tr.setAttribute("x",CX-rr-12);tr.textContent="距離のずれ "+(r<0?"−":"")+Math.abs(r)+" m";
-    G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ns = "+(r<0?"−":"")+Math.abs(Math.round(r))+" m";draw();}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
+      d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 測った距離 [px]。本当の距離 + 距離のずれ 36 m
+  function sm(v){var r=Math.round(v*M);return (r>0?"+":r<0?"−":"")+Math.abs(r)+" m";}
+  function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
+  // 仮の値 e=[x,y,b] から、食い違い d[i] = 測った距離 − (計算した距離 + b) と、直す量 dx を出す
+  function step(e){var A=[],d=[],u=[];S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]);u.push([(e[0]-s[0])/r,(e[1]-s[1])/r]);A.push([u[i][0],u[i][1],1,rho[i]-(r+e[2])]);d.push(rho[i]-(r+e[2]));});
+    for(var c=0;c<3;c++){var p=c;for(var r2=c+1;r2<3;r2++)if(Math.abs(A[r2][c])>Math.abs(A[p][c]))p=r2;var t=A[c];A[c]=A[p];A[p]=t;for(r2=0;r2<3;r2++)if(r2!==c){var f=A[r2][c]/A[c][c];for(var k=c;k<4;k++)A[r2][k]-=f*A[c][k];}}
+    return {d:d,u:u,dx:[A[0][3]/A[0][0],A[1][3]/A[1][1],A[2][3]/A[2][2]]};}
+  function sats(only){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]),o=(only!=null&&i!==only)?.25:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
+  function ring(i,op){return el("circle",{cx:S[i][0],cy:S[i][1],r:rho[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":op,"data-tip":"衛星"+N[i]+"から測った距離の円"},pg);}
+  ring(0,.8);var ln=el("line",{stroke:"var(--ink)","stroke-width":1.4,class:"hit","data-tip":"仮の位置から衛星①まで計算した距離"},pg),
+      og=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"食い違い。衛星①の向きに、これだけ動かせば測った円に乗る"},pg);
+  sats(0);var gd=el("circle",{cy:330,r:7,class:"hit",fill:"var(--bg)",stroke:"var(--ink)","stroke-width":2,"data-tip":"仮の位置。受信機がとりあえず置いた値"},pg);
+  function upd(){var g=[+G("s").value,330],r=Math.hypot(g[0]-S[0][0],g[1]-S[0][1]),u=[(g[0]-S[0][0])/r,(g[1]-S[0][1])/r],d=rho[0]-r;
+    gd.setAttribute("cx",g[0]);put(ln,S[0],g);put(og,g,[g[0]+u[0]*d,g[1]+u[1]*d]);
+    G("vA").textContent=Math.round(rho[0]*M)+" m";G("vB").textContent=Math.round(r*M)+" m";G("vC").textContent=sm(d)||"0 m";if(!Math.round(d*M))G("vC").textContent="0 m";}
   G("s").addEventListener("input",upd);upd();SC.init(10);})();
 </script>
 </body>

@@ -3,47 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>真上から見た角が経度</title>
-<link rel="stylesheet" href="scene.css?v=1796378698">
+<title>くり返すと答えに止まる</title>
+<link rel="stylesheet" href="scene.css?v=1796379362">
 </head>
 <body>
 <main>
-<header><h1 data-tip="北極の真上から見る。X 軸から受信機の向きまで回した角が経度">真上から見た角が経度</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="真上から見た角が経度">
+<header><h1 data-tip="直した値をまた仮の値にして同じ計算をする。数回で動かなくなり、それが答え">くり返すと答えに止まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="くり返すと答えに止まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit" data-tip="中心から X の向きに進む長さ"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="そこから Y の向きに進む長さ"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="X と Y だけで決まる。Z は使わない"><text x="776" y="462" text-anchor="end">経度</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(60,16) scale(0.85)"></g></g>
+  <g class="hit" data-tip="計算をくり返した回数"><text x="24" y="462">回数</text><text id="vA" class="val" x="24" y="486"></text></g>
+  <g class="hit" data-tip="その回に位置を動かした長さ。0 になれば答え"><text x="400" y="462" text-anchor="middle">直した量</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="その回までに求まった距離のずれ。本当の値は 36 m"><text x="776" y="462" text-anchor="end">距離のずれ</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
 </svg>
-<input id="s" type="range" min="-179.8" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かす。X と Y が変わり、角が変わる">
-<div id="fx" data-tex="\lambda=\operatorname{atan2}(Y,\,X)"></div>
-<p id="fl">$\lambda$: 経度　例: atan2(3 347, −3 961) = 139.8°</p>
+<input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返した回数" data-tip="回数を 1 つずつ進める。最初の位置は、わざと遠くに置いてある">
+<div id="fx" data-tex="\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\Delta\rho_1\\[2pt]\Delta\rho_2\\[2pt]\Delta\rho_3\end{pmatrix}"></div>
+<p id="fl">肩の $(k)$ は、くり返しの $k$ 回目の値という意味である。$G^{-1}$ を掛けるのは、前の図の 3 つの式を $\Delta x,\Delta y,\Delta b$ について解くことである。1 回で終わらないのは、位置を動かすと衛星の向き $u_i$ が少し変わるからである</p>
 </main>
-<script src="scene.js?v=1796378698"></script>
+<script src="scene.js?v=1796379362"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体からの高さ [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
-  function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
-  function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
-  function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit","data-tip":tip};for(var k in o)a[k]=o[k];return el("line",a,pg);}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
+      d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 測った距離 [px]。本当の距離 + 距離のずれ 36 m
+  function sm(v){var r=Math.round(v*M);return (r>0?"+":r<0?"−":"")+Math.abs(r)+" m";}
   function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  var CX=400,CY=232,K=180/6371;
-  function pr(p){return [CX+p[0]*K,CY-p[1]*K];}
-  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)","data-tip":"真上から見た地球。外の円が赤道"},pg);
-  el("line",{x1:CX-225,y1:CY,x2:CX+225,y2:CY,stroke:"var(--line)",class:"hit","data-tip":"X 軸。右が経度 0°。イギリスのグリニッジを通る"},pg);
-  el("line",{x1:CX,y1:CY+200,x2:CX,y2:CY-200,stroke:"var(--line)",class:"hit","data-tip":"Y 軸。上が東経 90°"},pg);
-  el("text",{x:CX+232,y:CY+5,class:"val"},pg,"X");el("text",{x:CX+8,y:CY-190,class:"val"},pg,"Y");el("text",{x:CX-8,y:CY+20,"text-anchor":"end"},pg,"北極");
-  var rad=el("line",{stroke:"var(--out)","stroke-opacity":.6,"stroke-dasharray":"4 4"},pg),sx=seg("X の長さ"),sy=seg("Y の長さ"),
-      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2,"data-tip":"経度。X 軸から、東回りを正として測る"},pg),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機の位置"},pg);
-  function upd(){var lo=+G("s").value,p=ecef(LAT,lo,HT),o=pr([0,0]),a=pr([p[0],0]),c=pr(p),r=46;
-    put(sx,o,a);put(sy,a,c);put(rad,o,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
-    arc.setAttribute("d","M"+(CX+r)+","+CY+"A"+r+","+r+" 0 "+(Math.abs(lo)>180?1:0)+" "+(lo>=0?0:1)+" "+(CX+r*Math.cos(lo*D)).toFixed(1)+","+(CY-r*Math.sin(lo*D)).toFixed(1));
-    G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=(lo>=0?"東経 ":"西経 ")+Math.abs(lo).toFixed(1)+"°";}
+  // 仮の値 e=[x,y,b] から、食い違い d[i] = 測った距離 − (計算した距離 + b) と、直す量 dx を出す
+  function step(e){var A=[],d=[],u=[];S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]);u.push([(e[0]-s[0])/r,(e[1]-s[1])/r]);A.push([u[i][0],u[i][1],1,rho[i]-(r+e[2])]);d.push(rho[i]-(r+e[2]));});
+    for(var c=0;c<3;c++){var p=c;for(var r2=c+1;r2<3;r2++)if(Math.abs(A[r2][c])>Math.abs(A[p][c]))p=r2;var t=A[c];A[c]=A[p];A[p]=t;for(r2=0;r2<3;r2++)if(r2!==c){var f=A[r2][c]/A[c][c];for(var k=c;k<4;k++)A[r2][k]-=f*A[c][k];}}
+    return {d:d,u:u,dx:[A[0][3]/A[0][0],A[1][3]/A[1][1],A[2][3]/A[2][2]]};}
+  function sats(only){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]),o=(only!=null&&i!==only)?.25:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
+  function ring(i,op){return el("circle",{cx:S[i][0],cy:S[i][1],r:rho[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":op,"data-tip":"衛星"+N[i]+"から測った距離の円"},pg);}
+  [0,1,2].forEach(function(i){ring(i,.4);});
+  var E=[[520,380,0]],DL=[0];for(var k=0;k<5;k++){var q=step(E[k]);E.push([E[k][0]+q.dx[0],E[k][1]+q.dx[1],E[k][2]+q.dx[2]]);DL.push(Math.hypot(q.dx[0],q.dx[1]));}
+  var tr=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8,"data-tip":"ここまでに位置を動かした道筋"},pg),
+      gc=el("circle",{class:"hit",fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":1.6,"data-tip":"いまの位置を中心に、いまの距離のずれを半径にした円。答えでは 3 つの円に触れる"},pg),
+      og=S.map(function(s,i){return el("line",{stroke:"var(--analog)","stroke-width":3.5,"stroke-linecap":"round",class:"hit","data-tip":"衛星"+N[i]+"の食い違いの残り"},pg);});
+  sats();var ds=E.map(function(e,i){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)",class:"hit","data-tip":i+" 回目の位置"},pg);}),
+      cur=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)"},pg);
+  function upd(){var n=+G("s").value,e=E[n],q=step(e),d="";for(var i=0;i<=n;i++)d+=(i?"L":"M")+E[i][0].toFixed(1)+","+E[i][1].toFixed(1);tr.setAttribute("d",d);
+    ds.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});cur.setAttribute("cx",e[0]);cur.setAttribute("cy",e[1]);
+    gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));
+    og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];put(l,a,[a[0]+q.u[i][0]*q.d[i],a[1]+q.u[i][1]*q.d[i]]);});
+    G("vA").textContent=n+" 回";G("vB").textContent=n?(DL[n]*M<10?(DL[n]*M).toFixed(1):Math.round(DL[n]*M))+" m":"—";G("vC").textContent=(e[2]*M<0?"−":"")+Math.abs(e[2]*M).toFixed(Math.abs(e[2]*M)<100?1:0)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(12);})();
 </script>
 </body>

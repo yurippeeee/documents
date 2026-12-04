@@ -3,45 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>解いた答えはX・Y・Zの3つ</title>
-<link rel="stylesheet" href="scene.css?v=1796378698">
+<title>3つの食い違いで直す向きが決まる</title>
+<link rel="stylesheet" href="scene.css?v=1796379362">
 </head>
 <body>
 <main>
-<header><h1 data-tip="4 つの球で出る位置は、地球の中心から 3 つの向きに何 km かで表される">解いた答えはX・Y・Zの3つ</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="解いた答えはX・Y・Zの3つ">
+<header><h1 data-tip="衛星ごとの食い違いを 3 つ合わせると、仮の位置を直す向きと量が 1 つに決まる">3つの食い違いで直す向きが決まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="3つの食い違いで直す向きが決まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit" data-tip="中心から X の向きに進む長さ"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="そこから Y の向きに進む長さ"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="そこから Z の向き（北）に進む長さ"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(60,16) scale(0.85)"></g></g>
+  <g class="hit" data-tip="衛星①②③の食い違い。橙の 3 本の長さ"><text x="24" y="462">食い違い</text><text id="vA" class="val" x="24" y="486" style="fill:var(--analog)"></text></g>
+  <g class="hit" data-tip="3 つの式を解いて出た、位置を直す量。緑の矢印の長さ"><text x="776" y="462" text-anchor="end">直す量</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かす。X と Y が変わり、Z は変わらない">
+<input id="s" type="range" min="160" max="540" step="2" value="470" aria-label="仮の位置" data-tip="仮の位置を動かす。緑の矢印は、いつも本当の位置の近くを指す">
+<div id="fx" data-tex="\begin{pmatrix}u_{1x}&amp;u_{1y}&amp;1\\u_{2x}&amp;u_{2y}&amp;1\\u_{3x}&amp;u_{3y}&amp;1\end{pmatrix}\begin{pmatrix}\Delta x\\\Delta y\\\Delta b\end{pmatrix}=\begin{pmatrix}\Delta\rho_1\\\Delta\rho_2\\\Delta\rho_3\end{pmatrix}"></div>
+<p id="fl">$(u_{ix},u_{iy})$: 衛星 $i$ から仮の位置へ向かう、長さ 1 の矢印　$(\Delta x,\Delta y)$: 位置を直す量　$\Delta b$: 距離のずれを直す量　1 行の意味: 位置を動かすと、衛星 $i$ までの距離は $u_i$ の向きの分だけ変わる。距離のずれは、どの行にもそのまま足される。左の行列が $G$</p>
 </main>
-<script src="scene.js?v=1796378698"></script>
+<script src="scene.js?v=1796379362"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体からの高さ [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
-  function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
-  function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
-  function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit","data-tip":tip};for(var k in o)a[k]=o[k];return el("line",a,pg);}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
+      d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 測った距離 [px]。本当の距離 + 距離のずれ 36 m
+  function sm(v){var r=Math.round(v*M);return (r>0?"+":r<0?"−":"")+Math.abs(r)+" m";}
   function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  var CX=400,CY=262,K=165/6371,C=110*D,T=22*D,L=8200;
-  function pr(p){var r=-p[0]*Math.sin(C)+p[1]*Math.cos(C),d=p[0]*Math.cos(C)+p[1]*Math.sin(C);return [CX+r*K,CY-(p[2]*Math.cos(T)-d*Math.sin(T))*K];}
-  function ax(v,name,tip){var a=pr([-v[0]*L,-v[1]*L,-v[2]*L]),b=pr([v[0]*L,v[1]*L,v[2]*L]),l=el("line",{stroke:"var(--line)",class:"hit","data-tip":tip},pg);put(l,a,b);el("text",{x:b[0]+(b[0]<CX?-16:8),y:b[1]+(b[1]<CY-40?-6:16),class:"val"},pg,name);}
-  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)","data-tip":"地球"},pg);
-  var eq="",k,q;for(k=0;k<=72;k++){q=pr([6371*Math.cos(k*5*D),6371*Math.sin(k*5*D),0]);eq+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
-  el("path",{d:eq,class:"thin hit",stroke:"var(--dim)","data-tip":"赤道。X 軸と Y 軸はこの面の中にある"},pg);
-  ax([1,0,0],"X","X 軸。中心から、赤道の上の経度 0° の点へ向かう");ax([0,1,0],"Y","Y 軸。中心から、赤道の上の東経 90° の点へ向かう");ax([0,0,1],"Z","Z 軸。地球の回る軸。中心から北極へ向かう");
-  var sx=seg("X の長さ"),sy=seg("Y の長さ"),sz=seg("Z の長さ"),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機の位置"},pg);
-  el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit","data-tip":"地球の中心。X・Y・Z の原点"},pg);
-  function upd(){var p=ecef(LAT,+G("s").value,HT),o=pr([0,0,0]),a=pr([p[0],0,0]),b=pr([p[0],p[1],0]),c=pr(p);
-    put(sx,o,a);put(sy,a,b);put(sz,b,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
-    G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=km(p[2]);}
+  // 仮の値 e=[x,y,b] から、食い違い d[i] = 測った距離 − (計算した距離 + b) と、直す量 dx を出す
+  function step(e){var A=[],d=[],u=[];S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]);u.push([(e[0]-s[0])/r,(e[1]-s[1])/r]);A.push([u[i][0],u[i][1],1,rho[i]-(r+e[2])]);d.push(rho[i]-(r+e[2]));});
+    for(var c=0;c<3;c++){var p=c;for(var r2=c+1;r2<3;r2++)if(Math.abs(A[r2][c])>Math.abs(A[p][c]))p=r2;var t=A[c];A[c]=A[p];A[p]=t;for(r2=0;r2<3;r2++)if(r2!==c){var f=A[r2][c]/A[c][c];for(var k=c;k<4;k++)A[r2][k]-=f*A[c][k];}}
+    return {d:d,u:u,dx:[A[0][3]/A[0][0],A[1][3]/A[1][1],A[2][3]/A[2][2]]};}
+  function sats(only){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置の分かった衛星"+N[i]),o=(only!=null&&i!==only)?.25:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
+  function ring(i,op){return el("circle",{cx:S[i][0],cy:S[i][1],r:rho[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":op,"data-tip":"衛星"+N[i]+"から測った距離の円"},pg);}
+  [0,1,2].forEach(function(i){ring(i,.4);});
+  var og=S.map(function(s,i){return el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"衛星"+N[i]+"の食い違い。その衛星の向きのずれ"},pg);}),
+      ar=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round","data-tip":"直す量。3 つの食い違いから計算した、位置の動かし方"},pg);
+  sats();el("circle",{cx:R[0],cy:R[1],r:10,class:"thin hit",stroke:"var(--out)","stroke-dasharray":"2 3","data-tip":"本当の位置。受信機は知らない"},pg);
+  var gd=el("circle",{cy:255,r:7,class:"hit",fill:"var(--bg)",stroke:"var(--ink)","stroke-width":2,"data-tip":"仮の位置"},pg);
+  function upd(){var g=[+G("s").value,255,0],q=step(g),t=[g[0]+q.dx[0],g[1]+q.dx[1]],L=Math.hypot(q.dx[0],q.dx[1]),ux=q.dx[0]/(L||1),uy=q.dx[1]/(L||1);
+    gd.setAttribute("cx",g[0]);og.forEach(function(l,i){put(l,g,[g[0]+q.u[i][0]*q.d[i],g[1]+q.u[i][1]*q.d[i]]);});
+    ar.setAttribute("d","M"+g[0]+","+g[1]+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"M"+(t[0]-12*ux+6*uy).toFixed(1)+","+(t[1]-12*uy-6*ux).toFixed(1)+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"L"+(t[0]-12*ux-6*uy).toFixed(1)+","+(t[1]-12*uy+6*ux).toFixed(1));
+    G("vA").textContent=q.d.map(function(v,i){return N[i]+sm(v).replace(" m","");}).join(" ")+" m";G("vC").textContent=Math.round(L*M)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(11);})();
 </script>
 </body>
