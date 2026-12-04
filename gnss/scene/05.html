@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>時計誤差による距離誤差を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796389273">
+<link rel="stylesheet" href="scene.css?v=1796389628">
 </head>
 <body>
 <main>
@@ -19,11 +19,11 @@
   </g>
   <g id="ruler"></g>
   <g class="hit" data-tip="受信機の時計の、正しい時刻に対する誤差"><text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="電波は 1 ns に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit" data-tip="電波は 1 ナノ秒に 30 cm 進む"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時刻誤差" data-tip="1 ns から 1 ms まで、10 倍ずつ">
+<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時刻誤差" data-tip="1 ナノ秒から 1 ミリ秒まで、10 倍ずつ">
 </main>
-<script src="scene.js?v=1796389273"></script>
+<script src="scene.js?v=1796389628"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
   el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));
@@ -34,7 +34,7 @@
   names.forEach(function(t,k){var x=X0+(X1-X0)*k/6,g=el("g",{class:"hit","data-tip":"この目盛は "+t+"（10 倍ごと）"},G("ruler"));
     el("rect",{x:x-10,y:Y-14,width:20,height:28,fill:"transparent"},g);el("line",{x1:x,y1:Y-6,x2:x,y2:Y+6,stroke:"var(--dim)"},g);});
   var mk=el("circle",{cy:Y,r:5,fill:"var(--out)",filter:"url(#glow)"},G("ruler"));
-  function fmtT(ns){return ns<1e3?(+ns.toPrecision(2))+" ns":ns<1e6?(+(ns/1e3).toPrecision(2))+" μs":(+(ns/1e6).toPrecision(2))+" ms";}
+  function fmtT(ns){return ns<1e3?(+ns.toPrecision(2))+" ナノ秒":ns<1e6?(+(ns/1e3).toPrecision(2))+" マイクロ秒":(+(ns/1e6).toPrecision(2))+" ミリ秒";}
   function fmtD(m){return m<1?Math.round(m*100)+" cm":m<1e3?(+m.toPrecision(2))+" m":(+(m/1e3).toPrecision(2))+" km";}
   function upd(){var k=+G("s").value,ns=Math.pow(10,k),px=8+k*14,r=d+px,a0=Math.atan2(uy,ux)-0.5,a1=Math.atan2(uy,ux)+0.5;
     G("arc").setAttribute("d","M"+(S[0]+r*Math.cos(a0))+","+(S[1]+r*Math.sin(a0))+" A"+r+","+r+" 0 0 1 "+(S[0]+r*Math.cos(a1))+","+(S[1]+r*Math.sin(a1)));
