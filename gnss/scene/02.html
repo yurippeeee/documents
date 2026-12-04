@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>緯度・経度・高さを求める手順</title>
-<link rel="stylesheet" href="scene.css?v=1796388935">
+<link rel="stylesheet" href="scene.css?v=1796389197">
 </head>
 <body>
 <main>
@@ -18,13 +18,13 @@
 </svg>
 <input id="s" type="range" min="1" max="6" step="1" value="1" aria-label="手順の段" data-tip="手順の段を 1 つずつ進める">
 </main>
-<script src="scene.js?v=1796388935"></script>
+<script src="scene.js?v=1796389197"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),n=1,VER=(document.querySelector("script[src^='scene.js']").getAttribute("src").split("v=")[1]||"");
   // 手順の 6 段: [名前, 説明, 最初の図の番号, 絵を描く関数]
   var ST=[
-   ["距離から位置","衛星までの距離が分かれば、円の交点として位置が決まる。3 枚目",3,function(g){[[-16,6],[16,6],[0,-14]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:24,class:"thin",stroke:"var(--digital)"},g);});el("circle",{cx:0,cy:1,r:4,fill:"var(--out)"},g);}],
-   ["時間から距離","送信時刻と受信時刻の差に、電波の速さを掛ける。4 枚目",4,function(g){el("line",{x1:-34,y1:-10,x2:34,y2:14,stroke:"var(--ink)","stroke-width":1.2},g);el("rect",{x:-41,y:-15,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);el("circle",{cx:0,cy:2,r:4,fill:"var(--analog)"},g);el("circle",{cx:34,cy:14,r:4,fill:"var(--out)"},g);}],
+   ["時間から距離","送信時刻と受信時刻の差に、電波の速さを掛ける。3 枚目",3,function(g){el("line",{x1:-34,y1:-10,x2:34,y2:14,stroke:"var(--ink)","stroke-width":1.2},g);el("rect",{x:-41,y:-15,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);el("circle",{cx:0,cy:2,r:4,fill:"var(--analog)"},g);el("circle",{cx:34,cy:14,r:4,fill:"var(--out)"},g);}],
+   ["距離から位置","衛星までの距離が分かれば、円の交点として位置が決まる。4 枚目",4,function(g){[[-16,6],[16,6],[0,-14]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:24,class:"thin",stroke:"var(--digital)"},g);});el("circle",{cx:0,cy:1,r:4,fill:"var(--out)"},g);}],
    ["時計誤差の影響","受信機の時計誤差は、すべての衛星の距離に同じ誤差を与える。5〜6 枚目",5,function(g){el("circle",{cx:0,cy:0,r:22,class:"thin",stroke:"var(--ink)"},g);el("path",{d:"M0,0V-15M0,0L11,6",class:"thin",stroke:"var(--ink)","stroke-width":1.6},g);el("path",{d:"M0,-22A22,22 0 0 1 19,-11",class:"thin",stroke:"var(--analog)","stroke-width":4},g);}],
    ["時計誤差も解く","位置と時計誤差を同時に求める。直線、平面の順に考える。7〜10 枚目",7,function(g){[[-19,9,23],[17,12,21],[2,-17,22]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],class:"thin",stroke:"var(--digital)","stroke-opacity":.8},g);});el("circle",{cx:0,cy:2,r:5,fill:"rgba(75,224,138,.15)",stroke:"var(--out)","stroke-width":1.6},g);}],
    ["反復で解く","残差から補正量を求め、反復して解に収束させる。空間・4 機まで。11〜14 枚目",11,function(g){el("path",{d:"M-36,-18L8,12L-6,-2L2,5",class:"thin",stroke:"var(--out)","stroke-width":1.6},g);[[-36,-18,3],[8,12,3],[-6,-2,3],[2,5,5]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],fill:"var(--out)"},g);});}],
