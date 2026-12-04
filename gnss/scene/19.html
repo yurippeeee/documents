@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>補足：衛星の総数と、4機以上見える時間</title>
-<link rel="stylesheet" href="scene.css?v=1796439000">
+<title>なお、衛星の総数で4機以上見える時間が変わる</title>
+<link rel="stylesheet" href="scene.css?v=1796442000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="衛星の総数を変えて、1 日のうち 4 機以上の衛星が見える時間の割合を確かめる">補足：衛星の総数と、4機以上見える時間</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="補足：衛星の総数と、4機以上見える時間">
+<header><h1 data-tip="衛星の総数を変えて、1 日のうち 4 機以上の衛星が見える時間の割合を確かめる">なお、衛星の総数で4機以上見える時間が変わる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="なお、衛星の総数で4機以上見える時間が変わる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
@@ -30,7 +30,7 @@
 </svg>
 <input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数" data-tip="衛星の数を変える。実際の GPS は、6 つの軌道面に 24 機を置く配置を基本とし、それより多い数で運用している">
 </main>
-<script src="scene.js?v=1796439000"></script>
+<script src="scene.js?v=1796442000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[590,215],RR=150,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
   var OC=[215,215],OK=165/26560,CAM=-50*D,TL=24*D,og=G("orb");
