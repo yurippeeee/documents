@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>位置の補正量を3つの残差から求める</title>
-<link rel="stylesheet" href="scene.css?v=1796388314">
+<title>推定位置の誤差を残差から読み取る</title>
+<link rel="stylesheet" href="scene.css?v=1796388935">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：位置の補正量を求める。手段：3 機の残差を連立して解く">位置の補正量を3つの残差から求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="位置の補正量を3つの残差から求める">
+<header><h1 data-tip="目的：推定位置の誤差を知る。手段：残差 = 擬似距離 − 計算距離。視線方向の成分が分かる">推定位置の誤差を残差から読み取る</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="推定位置の誤差を残差から読み取る">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(60,16) scale(0.85)"></g></g>
-  <g class="hit" data-tip="衛星①②③の残差。橙の 3 本の長さ"><text x="24" y="462">残差</text><text id="vA" class="val" x="24" y="486" style="fill:var(--analog)"></text></g>
-  <g class="hit" data-tip="3 つの式を解いて得た位置の補正量。緑の矢印の長さ"><text x="776" y="462" text-anchor="end">補正量</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="受信機が測定した、衛星①までの擬似距離"><text x="24" y="462">擬似距離</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="推定位置と衛星①の位置から計算した距離"><text x="400" y="462" text-anchor="middle">計算距離</text><text id="vB" class="val" x="400" y="486" text-anchor="middle"></text></g>
+  <g class="hit" data-tip="残差 = 擬似距離 − 計算距離。橙の線の長さ"><text x="776" y="462" text-anchor="end">残差</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
 </svg>
-<input id="s" type="range" min="160" max="540" step="2" value="470" aria-label="推定位置" data-tip="推定位置を動かす。緑の矢印の先は、常に真の位置の近くになる">
-<div id="fx" data-tex="\begin{pmatrix}u_{1x}&amp;u_{1y}&amp;1\\u_{2x}&amp;u_{2y}&amp;1\\u_{3x}&amp;u_{3y}&amp;1\end{pmatrix}\begin{pmatrix}\Delta x\\\Delta y\\\Delta b\end{pmatrix}=\begin{pmatrix}\Delta\rho_1\\\Delta\rho_2\\\Delta\rho_3\end{pmatrix}"></div>
-<p id="fl">$(u_{ix},u_{iy})$: 衛星 $i$ から推定位置へ向かう単位ベクトル　$(\Delta x,\Delta y)$: 位置の補正量　$\Delta b$: 距離誤差の補正量　各行の意味: 位置を補正すると、衛星 $i$ までの計算距離は視線方向 $u_i$ の成分だけ変わる。距離誤差の補正量は、どの行にも同じ値が加わる。左辺の行列を $G$ とする</p>
+<input id="s" type="range" min="200" max="600" step="2" value="470" aria-label="推定位置" data-tip="推定位置を動かす。擬似距離の円周上では残差が 0 になる">
+<div id="fx" data-tex="\Delta\rho_i=\rho_i-\bigl(r_i+b^{(k)}\bigr),\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2}"></div>
+<p id="fl">$\Delta\rho_i$: 残差　$\rho_i$: 擬似距離　$r_i$: 推定位置 $(x^{(k)},y^{(k)})$ と衛星 $i$ の位置から計算した距離　$b^{(k)}$: 距離誤差の推定値。この図では 0</p>
 </main>
-<script src="scene.js?v=1796388314"></script>
+<script src="scene.js?v=1796388935"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m
@@ -34,15 +35,12 @@
     return {d:d,u:u,dx:[A[0][3]/A[0][0],A[1][3]/A[1][1],A[2][3]/A[2][2]]};}
   function sats(only){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置が既知の衛星"+N[i]),o=(only!=null&&i!==only)?.25:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
   function ring(i,op){return el("circle",{cx:S[i][0],cy:S[i][1],r:rho[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":op,"data-tip":"衛星"+N[i]+"から擬似距離の円"},pg);}
-  [0,1,2].forEach(function(i){ring(i,.4);});
-  var og=S.map(function(s,i){return el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"衛星"+N[i]+"の残差。位置誤差の視線方向の成分"},pg);}),
-      ar=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round","data-tip":"位置の補正量。3 つの残差から計算した向きと大きさ"},pg);
-  sats();el("circle",{cx:R[0],cy:R[1],r:10,class:"thin hit",stroke:"var(--out)","stroke-dasharray":"2 3","data-tip":"真の位置。受信機には未知である"},pg);
-  var gd=el("circle",{cy:255,r:7,class:"hit",fill:"var(--bg)",stroke:"var(--ink)","stroke-width":2,"data-tip":"推定位置"},pg);
-  function upd(){var g=[+G("s").value,255,0],q=step(g),t=[g[0]+q.dx[0],g[1]+q.dx[1]],L=Math.hypot(q.dx[0],q.dx[1]),ux=q.dx[0]/(L||1),uy=q.dx[1]/(L||1);
-    gd.setAttribute("cx",g[0]);og.forEach(function(l,i){put(l,g,[g[0]+q.u[i][0]*q.d[i],g[1]+q.u[i][1]*q.d[i]]);});
-    ar.setAttribute("d","M"+g[0]+","+g[1]+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"M"+(t[0]-12*ux+6*uy).toFixed(1)+","+(t[1]-12*uy-6*ux).toFixed(1)+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"L"+(t[0]-12*ux-6*uy).toFixed(1)+","+(t[1]-12*uy+6*ux).toFixed(1));
-    G("vA").textContent=q.d.map(function(v,i){return N[i]+sm(v).replace(" m","");}).join(" ")+" m";G("vC").textContent=Math.round(L*M)+" m";}
+  ring(0,.8);var ln=el("line",{stroke:"var(--ink)","stroke-width":1.4,class:"hit","data-tip":"計算距離。推定位置と衛星①の位置から計算した距離"},pg),
+      og=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"残差。推定位置を視線方向にこの量だけ動かすと、擬似距離の円周上に来る"},pg);
+  sats(0);var gd=el("circle",{cy:330,r:7,class:"hit",fill:"var(--bg)",stroke:"var(--ink)","stroke-width":2,"data-tip":"推定位置。計算の出発点として置いた値"},pg);
+  function upd(){var g=[+G("s").value,330],r=Math.hypot(g[0]-S[0][0],g[1]-S[0][1]),u=[(g[0]-S[0][0])/r,(g[1]-S[0][1])/r],d=rho[0]-r;
+    gd.setAttribute("cx",g[0]);put(ln,S[0],g);put(og,g,[g[0]+u[0]*d,g[1]+u[1]*d]);
+    G("vA").textContent=Math.round(rho[0]*M)+" m";G("vB").textContent=Math.round(r*M)+" m";G("vC").textContent=sm(d)||"0 m";if(!Math.round(d*M))G("vC").textContent="0 m";}
   G("s").addEventListener("input",upd);upd();SC.init(11);})();
 </script>
 </body>

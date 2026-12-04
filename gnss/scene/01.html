@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>緯度・経度・高さを衛星4機から求める</title>
-<link rel="stylesheet" href="scene.css?v=1796388314">
+<link rel="stylesheet" href="scene.css?v=1796388935">
 </head>
 <body>
 <main>
@@ -18,7 +18,7 @@
 </svg>
 <input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="処理の段階" data-tip="処理の段階を 1 つずつ進める">
 </main>
-<script src="scene.js?v=1796388314"></script>
+<script src="scene.js?v=1796388935"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[400,236],S=[[130,96],[310,40],[520,48],[680,110]],n=1;
   el("path",{d:"M40,286Q400,206 760,286",class:"thin hit",stroke:"var(--ink)","data-tip":"地球の表面"},pg);
@@ -29,7 +29,7 @@
   var ax=el("path",{d:"M"+R[0]+","+R[1]+"h46M"+R[0]+","+R[1]+"v-46M"+R[0]+","+R[1]+"l-30,24",class:"thin hit",stroke:"var(--digital)","stroke-width":2,"data-tip":"位置を、地球の中心を原点とする直交座標 X・Y・Z で表す"},pg);
   el("circle",{cx:R[0],cy:R[1],r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。自分の位置と正確な時刻は未知である"},pg);
   // 求める順番の 4 つの箱
-  var ST=[["伝搬時間","送信時刻と受信時刻の差。3 枚目"],["擬似距離","伝搬時間 × 電波の速さ。時計誤差の扱いと解法は 4〜13 枚目"],["X・Y・Z","4 つの擬似距離から求めた位置。地球の中心を原点とする直交座標。14 枚目"],["緯度・経度・高さ","X・Y・Z を変換して得る、緯度・経度・高さ。15〜17 枚目"]],
+  var ST=[["伝搬時間","送信時刻と受信時刻の差。4 枚目"],["擬似距離","伝搬時間 × 電波の速さ。時計誤差の扱いと解法は 5〜14 枚目"],["X・Y・Z","4 つの擬似距離から求めた位置。地球の中心を原点とする直交座標。15 枚目"],["緯度・経度・高さ","X・Y・Z を変換して得る、緯度・経度・高さ。16〜18 枚目"]],
       X=[40,222,404,586],W=174,Y=340,bx=[],tx=[];
   ST.forEach(function(s,i){var g=el("g",{class:"hit","data-tip":s[1]},pg);bx.push(el("rect",{x:X[i],y:Y,width:W,height:46,rx:8,fill:"var(--bg)","stroke-width":1.5},g));
     tx.push(el("text",{x:X[i]+W/2,y:Y+29,"text-anchor":"middle",class:"val",style:"stroke:none"},g,s[0]));

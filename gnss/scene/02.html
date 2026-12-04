@@ -3,39 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>位置を衛星までの距離から求める</title>
-<link rel="stylesheet" href="scene.css?v=1796388314">
+<title>緯度・経度・高さを求める手順</title>
+<link rel="stylesheet" href="scene.css?v=1796388935">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：受信機の位置を求める。手段：位置が既知の衛星からの距離の円を重ねる">位置を衛星までの距離から求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="位置を衛星までの距離から求める">
+<header><h1 data-tip="目的：この先の図解の順番を示す。各段を押すと、その段の最初の図へ移る">緯度・経度・高さを求める手順</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="緯度・経度・高さを求める手順">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><g id="cand" filter="url(#glow)"></g><g id="dots" filter="url(#glow)"></g><g id="sats"></g></g>
-  <g class="hit" data-tip="距離を測る衛星の数。平面では 3 機で位置が 1 点に決まる"><text x="24" y="462">使用衛星数</text><text id="vN" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="緑は、条件を満たす受信機の位置"><text x="776" y="462" text-anchor="end">位置の解</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g id="pic"></g>
 </svg>
-<input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使用衛星数" data-tip="使用する衛星を 1 機ずつ増やす">
+<input id="s" type="range" min="1" max="6" step="1" value="1" aria-label="手順の段" data-tip="手順の段を 1 つずつ進める">
 </main>
-<script src="scene.js?v=1796388314"></script>
+<script src="scene.js?v=1796388935"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
-  var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];
-  S.forEach(function(s,i){
-    rays.push(el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.28},G("rays")));
-    rings.push(el("circle",{cx:s[0],cy:s[1],r:d[i],class:"thin hit",stroke:"var(--digital)","data-tip":"この衛星からの距離が等しい点の集合"},G("rings")));
-    SC.sat(G("sats"),s[0],s[1],"位置が既知の衛星",i<1?"衛星":null);
-    SC.flow(G("dots"),s,R,function(){return i<n;});});
-  // 円 1 と円 2 のもう 1 つの交点（S1-S2 の線について R を折り返した点）
-  var ax=S[1][0]-S[0][0],ay=S[1][1]-S[0][1],t=((R[0]-S[0][0])*ax+(R[1]-S[0][1])*ay)/(ax*ax+ay*ay),M=[2*(S[0][0]+t*ax)-R[0],2*(S[0][1]+t*ay)-R[1]];
-  var cRing=el("circle",{cx:S[0][0],cy:S[0][1],r:d[0],fill:"none",stroke:"var(--out)","stroke-width":2.2,"stroke-dasharray":"2 7"},G("cand"));
-  var cM=el("circle",{cx:M[0],cy:M[1],r:6,fill:"var(--out)"},G("cand")),cR=el("circle",{cx:R[0],cy:R[1],r:6,fill:"var(--out)"},G("cand"));
-  function upd(){n=+G("s").value;rings.forEach(function(c,i){c.setAttribute("opacity",i<n?1:0.12);rays[i].setAttribute("opacity",i<n?1:0);});
-    cRing.setAttribute("opacity",n===1?1:0);cM.setAttribute("opacity",n===2?1:0);cR.setAttribute("opacity",n>=2?1:0);cR.setAttribute("r",n===3?8:6);
-    G("vN").textContent=n+" つ";G("vC").textContent=["円周上の全点","2 点","1 点"][n-1];}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),n=1,VER=(document.querySelector("script[src^='scene.js']").getAttribute("src").split("v=")[1]||"");
+  // 手順の 6 段: [名前, 説明, 最初の図の番号, 絵を描く関数]
+  var ST=[
+   ["距離から位置","衛星までの距離が分かれば、円の交点として位置が決まる。3 枚目",3,function(g){[[-16,6],[16,6],[0,-14]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:24,class:"thin",stroke:"var(--digital)"},g);});el("circle",{cx:0,cy:1,r:4,fill:"var(--out)"},g);}],
+   ["時間から距離","送信時刻と受信時刻の差に、電波の速さを掛ける。4 枚目",4,function(g){el("line",{x1:-34,y1:-10,x2:34,y2:14,stroke:"var(--ink)","stroke-width":1.2},g);el("rect",{x:-41,y:-15,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);el("circle",{cx:0,cy:2,r:4,fill:"var(--analog)"},g);el("circle",{cx:34,cy:14,r:4,fill:"var(--out)"},g);}],
+   ["時計誤差の影響","受信機の時計誤差は、すべての衛星の距離に同じ誤差を与える。5〜6 枚目",5,function(g){el("circle",{cx:0,cy:0,r:22,class:"thin",stroke:"var(--ink)"},g);el("path",{d:"M0,0V-15M0,0L11,6",class:"thin",stroke:"var(--ink)","stroke-width":1.6},g);el("path",{d:"M0,-22A22,22 0 0 1 19,-11",class:"thin",stroke:"var(--analog)","stroke-width":4},g);}],
+   ["時計誤差も解く","位置と時計誤差を同時に求める。直線、平面の順に考える。7〜10 枚目",7,function(g){[[-19,9,23],[17,12,21],[2,-17,22]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],class:"thin",stroke:"var(--digital)","stroke-opacity":.8},g);});el("circle",{cx:0,cy:2,r:5,fill:"rgba(75,224,138,.15)",stroke:"var(--out)","stroke-width":1.6},g);}],
+   ["反復で解く","残差から補正量を求め、反復して解に収束させる。空間・4 機まで。11〜14 枚目",11,function(g){el("path",{d:"M-36,-18L8,12L-6,-2L2,5",class:"thin",stroke:"var(--out)","stroke-width":1.6},g);[[-36,-18,3],[8,12,3],[-6,-2,3],[2,5,5]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],fill:"var(--out)"},g);});}],
+   ["座標の変換","X・Y・Z を、経度・緯度・楕円体高・標高に変換する。15〜18 枚目",15,function(g){el("ellipse",{cx:0,cy:4,rx:34,ry:24,class:"thin",stroke:"var(--ink)"},g);el("path",{d:"M-34,4H34M0,-20V28",class:"thin",stroke:"var(--line)"},g);el("line",{x1:4,y1:6,x2:28,y2:-22,stroke:"var(--out)","stroke-width":2},g);el("circle",{cx:28,cy:-22,r:4,fill:"var(--out)"},g);}]],
+   X=function(i){return 90+124*i;},Y=255,nd=[],tx=[],ic=[];
+  el("line",{x1:X(0),y1:Y,x2:X(5),y2:Y,stroke:"var(--line)","stroke-width":2},pg);
+  var done=el("line",{x1:X(0),y1:Y,y2:Y,stroke:"var(--digital)","stroke-width":2},pg),dg=el("g",{filter:"url(#glow)"},pg);
+  ST.forEach(function(s,i){var a=el("a",{href:String(s[2]).padStart(2,"0")+".html?v="+VER,class:"hit","data-tip":s[1]},pg),g=el("g",{transform:"translate("+X(i)+","+(Y-78)+")"},a);
+    el("rect",{x:X(i)-58,y:Y-140,width:116,height:230,fill:"transparent"},a);s[3](g);ic.push(g);
+    nd.push(el("circle",{cx:X(i),cy:Y,r:9,fill:"var(--bg)","stroke-width":2},a));
+    tx.push(el("text",{x:X(i),y:Y+(i%2?66:40),"text-anchor":"middle",class:"val",style:"font-size:15px"},a,s[0]));
+    if(i%2)el("line",{x1:X(i),y1:Y+14,x2:X(i),y2:Y+48,stroke:"var(--line)"},a);});
+  SC.flow(dg,function(){return [X(Math.max(0,n-2)),Y];},function(){return [X(n-1),Y];},function(){return n>1;},2,"var(--out)");
+  function upd(){n=+G("s").value;done.setAttribute("x2",X(n-1));
+    nd.forEach(function(c,i){c.setAttribute("stroke",i+1===n?"var(--out)":i+1<n?"var(--digital)":"var(--line)");tx[i].style.fill=i+1===n?"var(--out)":i+1<n?"var(--ink)":"var(--dim)";ic[i].setAttribute("opacity",i+1===n?1:i+1<n?.6:.3);});}
   G("s").addEventListener("input",upd);upd();SC.init(2);})();
 </script>
 </body>

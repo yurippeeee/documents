@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>緯度と楕円体高をpとZから求める</title>
-<link rel="stylesheet" href="scene.css?v=1796388314">
+<title>経度をXとYから求める</title>
+<link rel="stylesheet" href="scene.css?v=1796388935">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：緯度と楕円体高を求める。手段：法線を自転軸まで延長した直角三角形を使う">緯度と楕円体高をpとZから求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="緯度と楕円体高をpとZから求める">
+<header><h1 data-tip="目的：経度を求める。手段：北極の上から見て、X 軸から受信機の方向までの角を測る">経度をXとYから求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="経度をXとYから求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit" data-tip="p = √(X² + Y²)。自転軸からの距離で、図の横座標になる"><text x="24" y="462">p</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="Z 座標。図の縦座標になる"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="X 座標。原点から X 軸の向きの距離"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="Y 座標。Y 軸の向きの距離"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <g class="hit" data-tip="経度は X と Y だけで決まり、Z に依存しない"><text x="776" y="462" text-anchor="end">経度</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="5" max="72" step="0.1" value="35.7" aria-label="受信機の南北の位置" data-tip="受信機を南北に動かす。法線の向きが変わり、緯度が変わる">
-<div id="fx" data-tex="\begin{gathered}p=(N+h)\cos\varphi,\qquad Z+e^2N\sin\varphi=(N+h)\sin\varphi\\[8pt] \tan\varphi=\dfrac{Z+e^2N\sin\varphi}{p},\qquad h=\dfrac{p}{\cos\varphi}-N\end{gathered}"></div>
-<p id="fl">斜辺が $N+h$、底辺が $p$、高さが $Z+e^2N\sin\varphi$ の直角三角形である。　$p=\sqrt{X^2+Y^2}$: 自転軸からの距離　$\varphi$: 緯度　$h$: 楕円体高　$N=a/\sqrt{1-e^2\sin^2\varphi}$　$N$ と右辺の $\sin\varphi$ は $\varphi$ に依存するので、$\varphi$ の初期値から始めて数回反復する</p>
+<input id="s" type="range" min="-179.8" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置" data-tip="受信機を東西に動かす。X と Y が変わり、角が変わる">
+<div id="fx" data-tex="\lambda=\operatorname{atan2}(Y,\,X)"></div>
+<p id="fl">$\lambda$: 経度　例: atan2(3 347, −3 961) = 139.8°</p>
 </main>
-<script src="scene.js?v=1796388314"></script>
+<script src="scene.js?v=1796388935"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
@@ -30,28 +31,19 @@
   function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
   function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit","data-tip":tip};for(var k in o)a[k]=o[k];return el("line",a,pg);}
   function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  var CX=230,CY=280,A=270,B=222,HP=52,EE=1-B*B/(A*A);   // A,B: 楕円の半径（つぶれ方は誇張）。HP: 高さ 76 m を何 px に描くか（誇張）。EE: 図の楕円の e²
-  function scr(x,z){return [CX+x,CY-z];}
-  var d="",k,q;for(k=-10;k<=190;k++){var c0=Math.cos(k*D),s0=Math.sin(k*D),n0=A/Math.sqrt(1-EE*s0*s0);q=scr(n0*c0,n0*(1-EE)*s0);d+=(k>-10?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
-  el("line",{x1:CX-50,y1:CY,x2:CX+A+70,y2:CY,stroke:"var(--line)",class:"hit","data-tip":"赤道の面"},pg);
-  el("line",{x1:CX,y1:CY+150,x2:CX,y2:CY-B-40,stroke:"var(--line)",class:"hit","data-tip":"地球の自転軸。Z 軸"},pg);
-  el("path",{d:d,class:"thin hit",stroke:"var(--ink)","stroke-width":1.5,"data-tip":"楕円体。赤道の半径 6 378 km、極の半径 6 357 km。扁平の度合いと高さは大きく誇張して描いている"},pg);
-  var sN=el("line",{stroke:"var(--out)","stroke-width":2,"stroke-dasharray":"5 4",class:"hit","data-tip":"N。楕円体面の法線を自転軸まで延長した長さ"},pg),
-      hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"h。楕円体高。楕円体面から受信機までの長さ"},pg),
-      sp=seg("p。軸からの距離。直角三角形の底辺で、(N + h) cos φ に等しい"),sz=seg("Z。赤道の面からの高さ"),
-      sq=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"法線と自転軸の交点は、地球の中心から e²N sin φ だけ離れる"},pg),
-      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2,"data-tip":"緯度 φ。法線が赤道面となす角"},pg),
-      tN=el("text",{class:"val",style:"fill:var(--out)"},pg,"N"),tH=el("text",{class:"val",style:"fill:var(--out)"},pg,"h"),tp=el("text",{class:"val",style:"fill:var(--digital)","text-anchor":"middle"},pg,"p"),
-      tZ=el("text",{class:"val",style:"fill:var(--digital)"},pg,"Z"),tQ=el("text",{class:"val",style:"fill:var(--analog)","text-anchor":"end"},pg,"e²N sin φ"),tL=el("text",{class:"val",style:"fill:var(--out)"},pg),
+  var CX=400,CY=232,K=180/6371;
+  function pr(p){return [CX+p[0]*K,CY-p[1]*K];}
+  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)","data-tip":"北極の上から見た地球。外周が赤道"},pg);
+  el("line",{x1:CX-225,y1:CY,x2:CX+225,y2:CY,stroke:"var(--line)",class:"hit","data-tip":"X 軸。右が経度 0°。イギリスのグリニッジを通る"},pg);
+  el("line",{x1:CX,y1:CY+200,x2:CX,y2:CY-200,stroke:"var(--line)",class:"hit","data-tip":"Y 軸。上が東経 90°"},pg);
+  el("text",{x:CX+232,y:CY+5,class:"val"},pg,"X");el("text",{x:CX+8,y:CY-190,class:"val"},pg,"Y");el("text",{x:CX-8,y:CY+20,"text-anchor":"end"},pg,"北極");
+  var rad=el("line",{stroke:"var(--out)","stroke-opacity":.6,"stroke-dasharray":"4 4"},pg),sx=seg("X の長さ"),sy=seg("Y の長さ"),
+      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2,"data-tip":"経度。X 軸から、東回りを正として測る"},pg),
       dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機の位置"},pg);
-  el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit","data-tip":"地球の中心"},pg);
-  function upd(){var la=+G("s").value,f=la*D,c=Math.cos(f),s=Math.sin(f),n=A/Math.sqrt(1-EE*s*s),s0=scr(n*c,n*(1-EE)*s),P=scr((n+HP)*c,(n*(1-EE)+HP)*s),Q=scr(0,-EE*n*s),r=44,e=ecef(la,LON,HT);
-    put(sN,Q,s0);put(hE,s0,P);put(sp,[CX,P[1]],P);put(sz,[P[0],CY],P);put(sq,[CX,CY],Q);dot.setAttribute("cx",P[0]);dot.setAttribute("cy",P[1]);
-    arc.setAttribute("d","M"+(Q[0]+r)+","+Q[1]+"A"+r+","+r+" 0 0 0 "+(Q[0]+r*c).toFixed(1)+","+(Q[1]-r*s).toFixed(1));
-    tN.setAttribute("x",(Q[0]+s0[0])/2-18*s);tN.setAttribute("y",(Q[1]+s0[1])/2-12*c);tH.setAttribute("x",(s0[0]+P[0])/2-16*s);tH.setAttribute("y",(s0[1]+P[1])/2-10*c);
-    tp.setAttribute("x",(CX+P[0])/2);tp.setAttribute("y",P[1]-10);tZ.setAttribute("x",P[0]+10);tZ.setAttribute("y",(CY+P[1])/2);tQ.setAttribute("x",CX-10);tQ.setAttribute("y",(CY+Q[1])/2+6);
-    tL.setAttribute("x",Q[0]+r+8);tL.setAttribute("y",Q[1]-6);tL.textContent="φ "+la.toFixed(1)+"°";
-    G("vA").textContent=km(Math.hypot(e[0],e[1]));G("vC").textContent=km(e[2]);}
+  function upd(){var lo=+G("s").value,p=ecef(LAT,lo,HT),o=pr([0,0]),a=pr([p[0],0]),c=pr(p),r=46;
+    put(sx,o,a);put(sy,a,c);put(rad,o,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
+    arc.setAttribute("d","M"+(CX+r)+","+CY+"A"+r+","+r+" 0 "+(Math.abs(lo)>180?1:0)+" "+(lo>=0?0:1)+" "+(CX+r*Math.cos(lo*D)).toFixed(1)+","+(CY-r*Math.sin(lo*D)).toFixed(1));
+    G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=(lo>=0?"東経 ":"西経 ")+Math.abs(lo).toFixed(1)+"°";}
   G("s").addEventListener("input",upd);upd();SC.init(16);})();
 </script>
 </body>

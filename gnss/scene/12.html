@@ -3,27 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>補正を反復して解を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796388314">
+<title>位置の補正量を3つの残差から求める</title>
+<link rel="stylesheet" href="scene.css?v=1796388935">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：解を求める。手段：補正後の値を次の推定値として、補正量が 0 になるまで反復する">補正を反復して解を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="補正を反復して解を求める">
+<header><h1 data-tip="目的：位置の補正量を求める。手段：3 機の残差を連立して解く">位置の補正量を3つの残差から求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="位置の補正量を3つの残差から求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(60,16) scale(0.85)"></g></g>
-  <g class="hit" data-tip="計算の反復回数"><text x="24" y="462">反復回数</text><text id="vA" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="その回の位置の補正量。0 になれば収束である"><text x="400" y="462" text-anchor="middle">補正量</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
-  <g class="hit" data-tip="その回の距離誤差の推定値。真の値は 36 m"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
+  <g class="hit" data-tip="衛星①②③の残差。橙の 3 本の長さ"><text x="24" y="462">残差</text><text id="vA" class="val" x="24" y="486" style="fill:var(--analog)"></text></g>
+  <g class="hit" data-tip="3 つの式を解いて得た位置の補正量。緑の矢印の長さ"><text x="776" y="462" text-anchor="end">補正量</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="反復回数" data-tip="反復回数を 1 回ずつ進める。初期値は、真の位置から離して置いてある">
-<div id="fx" data-tex="\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\Delta\rho_1\\[2pt]\Delta\rho_2\\[2pt]\Delta\rho_3\end{pmatrix}"></div>
-<p id="fl">上付きの $(k)$ は、反復 $k$ 回目の値を表す。$G^{-1}$ を掛けるのは、前の図の 3 つの式を $\Delta x,\Delta y,\Delta b$ について解くことである。1 回で収束しないのは、位置を補正すると視線方向 $u_i$ が変わるためである</p>
+<input id="s" type="range" min="160" max="540" step="2" value="470" aria-label="推定位置" data-tip="推定位置を動かす。緑の矢印の先は、常に真の位置の近くになる">
+<div id="fx" data-tex="\begin{pmatrix}u_{1x}&amp;u_{1y}&amp;1\\u_{2x}&amp;u_{2y}&amp;1\\u_{3x}&amp;u_{3y}&amp;1\end{pmatrix}\begin{pmatrix}\Delta x\\\Delta y\\\Delta b\end{pmatrix}=\begin{pmatrix}\Delta\rho_1\\\Delta\rho_2\\\Delta\rho_3\end{pmatrix}"></div>
+<p id="fl">$(u_{ix},u_{iy})$: 衛星 $i$ から推定位置へ向かう単位ベクトル　$(\Delta x,\Delta y)$: 位置の補正量　$\Delta b$: 距離誤差の補正量　各行の意味: 位置を補正すると、衛星 $i$ までの計算距離は視線方向 $u_i$ の成分だけ変わる。距離誤差の補正量は、どの行にも同じ値が加わる。左辺の行列を $G$ とする</p>
 </main>
-<script src="scene.js?v=1796388314"></script>
+<script src="scene.js?v=1796388935"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m
@@ -36,17 +35,14 @@
   function sats(only){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"位置が既知の衛星"+N[i]),o=(only!=null&&i!==only)?.25:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
   function ring(i,op){return el("circle",{cx:S[i][0],cy:S[i][1],r:rho[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":op,"data-tip":"衛星"+N[i]+"から擬似距離の円"},pg);}
   [0,1,2].forEach(function(i){ring(i,.4);});
-  var E=[[520,380,0]],DL=[0];for(var k=0;k<5;k++){var q=step(E[k]);E.push([E[k][0]+q.dx[0],E[k][1]+q.dx[1],E[k][2]+q.dx[2]]);DL.push(Math.hypot(q.dx[0],q.dx[1]));}
-  var tr=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8,"data-tip":"推定位置の移動の履歴"},pg),
-      gc=el("circle",{class:"hit",fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":1.6,"data-tip":"現在の推定位置を中心とし、距離誤差の推定値を半径とする円。収束すると 3 つの円に接する"},pg),
-      og=S.map(function(s,i){return el("line",{stroke:"var(--analog)","stroke-width":3.5,"stroke-linecap":"round",class:"hit","data-tip":"衛星"+N[i]+"の残差の残り"},pg);});
-  sats();var ds=E.map(function(e,i){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)",class:"hit","data-tip":i+" 回目の位置"},pg);}),
-      cur=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)"},pg);
-  function upd(){var n=+G("s").value,e=E[n],q=step(e),d="";for(var i=0;i<=n;i++)d+=(i?"L":"M")+E[i][0].toFixed(1)+","+E[i][1].toFixed(1);tr.setAttribute("d",d);
-    ds.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});cur.setAttribute("cx",e[0]);cur.setAttribute("cy",e[1]);
-    gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));
-    og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];put(l,a,[a[0]+q.u[i][0]*q.d[i],a[1]+q.u[i][1]*q.d[i]]);});
-    G("vA").textContent=n+" 回";G("vB").textContent=n?(DL[n]*M<10?(DL[n]*M).toFixed(1):Math.round(DL[n]*M))+" m":"—";G("vC").textContent=(e[2]*M<0?"−":"")+Math.abs(e[2]*M).toFixed(Math.abs(e[2]*M)<100?1:0)+" m";}
+  var og=S.map(function(s,i){return el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"衛星"+N[i]+"の残差。位置誤差の視線方向の成分"},pg);}),
+      ar=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round","data-tip":"位置の補正量。3 つの残差から計算した向きと大きさ"},pg);
+  sats();el("circle",{cx:R[0],cy:R[1],r:10,class:"thin hit",stroke:"var(--out)","stroke-dasharray":"2 3","data-tip":"真の位置。受信機には未知である"},pg);
+  var gd=el("circle",{cy:255,r:7,class:"hit",fill:"var(--bg)",stroke:"var(--ink)","stroke-width":2,"data-tip":"推定位置"},pg);
+  function upd(){var g=[+G("s").value,255,0],q=step(g),t=[g[0]+q.dx[0],g[1]+q.dx[1]],L=Math.hypot(q.dx[0],q.dx[1]),ux=q.dx[0]/(L||1),uy=q.dx[1]/(L||1);
+    gd.setAttribute("cx",g[0]);og.forEach(function(l,i){put(l,g,[g[0]+q.u[i][0]*q.d[i],g[1]+q.u[i][1]*q.d[i]]);});
+    ar.setAttribute("d","M"+g[0]+","+g[1]+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"M"+(t[0]-12*ux+6*uy).toFixed(1)+","+(t[1]-12*uy-6*ux).toFixed(1)+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"L"+(t[0]-12*ux-6*uy).toFixed(1)+","+(t[1]-12*uy+6*ux).toFixed(1));
+    G("vA").textContent=q.d.map(function(v,i){return N[i]+sm(v).replace(" m","");}).join(" ")+" m";G("vC").textContent=Math.round(L*M)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(12);})();
 </script>
 </body>
