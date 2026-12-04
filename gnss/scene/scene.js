@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・ホバーの説明・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796380220";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
+  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796383307";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{class:"hit","data-tip":tip},p);
@@ -31,6 +31,15 @@ var SC=(function(){
     // スライダーをマウスや指で動かした後は、フォーカスを外す（左右のキーがページの移動に効くように）
     var sl=document.getElementById("s"),byPtr=false;
     if(sl){sl.addEventListener("pointerdown",function(){byPtr=true;});sl.addEventListener("change",function(){if(byPtr){sl.blur();byPtr=false;}});}
+    // スライダーが動かせることを示す: 塗りの長さを値に合わせ、触るまでつまみを光らせ、開いた直後に 1 回だけ自動で少し動かして戻す
+    if(sl){var mn=+sl.min,mx=+sl.max,st=+sl.step||1,demo=false,used=false,
+        fill=function(){sl.style.setProperty("--p",(100*(+sl.value-mn)/(mx-mn))+"%");},
+        setv=function(v){demo=true;sl.value=v;sl.dispatchEvent(new Event("input"));demo=false;};
+      sl.classList.add("hint");fill();
+      sl.addEventListener("input",function(){fill();if(!demo&&!used){used=true;}});
+      ["pointerdown","keydown"].forEach(function(ev){sl.addEventListener(ev,function(){used=true;sl.classList.remove("hint");});});
+      if(!still)setTimeout(function(){if(used)return;var v0=+sl.value,d=Math.max(st,(mx-mn)*0.1);d=Math.round(d/st)*st;if(v0+d>mx)d=-d;var t0=null,DUR=(mx-mn)/st<=8?1800:1500;
+        (function go(t){if(used){return;}if(t0==null)t0=t;var u=Math.min(1,(t-t0)/DUR),w=Math.sin(Math.PI*u);setv(Math.round((v0+d*w)/st)*st);if(u<1)requestAnimationFrame(go);else setv(v0);})(performance.now());},900);}
     // 図の下の数式。KaTeX を読み込み、#fx の式と、#fl の中の $...$ を組む
     var fx=document.getElementById("fx"),fl=document.getElementById("fl");
     if(fx){var K="../html/katex/",ln=document.createElement("link");ln.rel="stylesheet";ln.href=K+"katex.min.css";document.head.appendChild(ln);
