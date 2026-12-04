@@ -32,3 +32,7 @@ input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;
 #fl{margin:0;font-size:13.5px;line-height:1.9;color:var(--dim);text-align:center}
 #fl .katex{color:var(--ink);font-size:1.05em}
 nav svg{width:20px;height:20px;flex:none}
+/* 次の図へ進むボタンは、文字を付けて塗りつぶし、ほかのボタンより目立たせる */
+nav a.nx{background:var(--digital);border-color:var(--digital);color:#0b0d12;font-size:15px;font-weight:700;padding:0 10px 0 14px;gap:2px;letter-spacing:.04em}
+nav a.nx:hover{background:#c9adff;color:#0b0d12}
+nav a.nx svg{width:18px;height:18px}
