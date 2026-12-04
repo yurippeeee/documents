@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>時計誤差による距離誤差を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796424153">
+<link rel="stylesheet" href="scene.css?v=1796424273">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
 </svg>
 <input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時刻誤差" data-tip="1 ナノ秒から 1 ミリ秒まで、10 倍ずつ">
 </main>
-<script src="scene.js?v=1796424153"></script>
+<script src="scene.js?v=1796424273"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,S=[150,90],R=[560,330],d=Math.hypot(R[0]-S[0],R[1]-S[1]),ux=(R[0]-S[0])/d,uy=(R[1]-S[1])/d;
   el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));

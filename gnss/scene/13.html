@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>補正を反復して解を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796424153">
+<link rel="stylesheet" href="scene.css?v=1796424273">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
 <div id="fx" data-tex="\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\Delta\rho_1\\[2pt]\Delta\rho_2\\[2pt]\Delta\rho_3\end{pmatrix}"></div>
 <p id="fl">上付きの $(k)$ は、反復 $k$ 回目の値を表す。$G^{-1}$ を掛けるのは、前の図の 3 つの式を $\Delta x,\Delta y,\Delta b$ について解くことである。1 回で収束しないのは、位置を補正すると視線方向 $u_i$ が変わるためである</p>
 </main>
-<script src="scene.js?v=1796424153"></script>
+<script src="scene.js?v=1796424273"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m
