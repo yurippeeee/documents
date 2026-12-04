@@ -4,40 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>緯度・経度・高さを衛星4機から求める</title>
-<link rel="stylesheet" href="scene.css?v=1796389692">
+<link rel="stylesheet" href="scene.css?v=1796390139">
 </head>
 <body>
 <main>
-<header><h1 data-tip="目的：受信機の緯度・経度・高さを求める。手段：4 機の衛星の電波">緯度・経度・高さを衛星4機から求める</h1></header>
+<header><h1 data-tip="目的：受信機の緯度・経度・高さを求める。手段：4 機の衛星から届く電波">緯度・経度・高さを衛星4機から求める</h1></header>
 <svg viewBox="0 0 800 500" role="img" aria-label="緯度・経度・高さを衛星4機から求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
   <g id="pic"></g>
+  <g class="hit" data-tip="求める値の 1 つ目。赤道から南北にどれだけ離れているかを表す角"><text x="24" y="462">緯度</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="求める値の 2 つ目。東西の位置を表す角"><text x="400" y="462" text-anchor="middle">経度</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
+  <g class="hit" data-tip="求める値の 3 つ目。地球の基準の面からの高さ"><text x="776" y="462" text-anchor="end">高さ</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="処理の段階" data-tip="処理の段階を 1 つずつ進める">
+<input id="s" type="range" min="150" max="650" step="2" value="400" aria-label="受信機の位置" data-tip="受信機を動かす。求まる経度と高さが変わる">
 </main>
-<script src="scene.js?v=1796389692"></script>
+<script src="scene.js?v=1796390139"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[400,236],S=[[130,96],[310,40],[520,48],[680,110]],n=1;
-  el("path",{d:"M40,286Q400,206 760,286",class:"thin hit",stroke:"var(--ink)","data-tip":"地球の表面"},pg);
-  var ln=S.map(function(s){return el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--digital)","stroke-width":1.5,class:"hit","data-tip":"衛星から受信機までの距離"},pg);});
-  var dg=el("g",{filter:"url(#glow)"},pg);
-  S.forEach(function(s){SC.sat(pg,s[0],s[1],"位置が既知の衛星。送った時刻を電波に入れて出す");SC.flow(dg,s,R);});
-  // 受信機を通る X・Y・Z の向きの短い線（3 つの数で位置を表す印）
-  var ax=el("path",{d:"M"+R[0]+","+R[1]+"h46M"+R[0]+","+R[1]+"v-46M"+R[0]+","+R[1]+"l-30,24",class:"thin hit",stroke:"var(--digital)","stroke-width":2,"data-tip":"位置を、地球の中心を原点とする直交座標 X・Y・Z で表す"},pg);
-  el("circle",{cx:R[0],cy:R[1],r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。自分の位置と正確な時刻は未知である"},pg);
-  // 求める順番の 4 つの箱
-  var ST=[["伝搬時間","送信時刻と受信時刻の差。3 枚目"],["擬似距離","伝搬時間 × 電波の速さ。時計誤差の扱いと解法は 5〜14 枚目"],["X・Y・Z","4 つの擬似距離から求めた位置。地球の中心を原点とする直交座標。15 枚目"],["緯度・経度・高さ","X・Y・Z を変換して得る、緯度・経度・高さ。16〜18 枚目"]],
-      X=[40,222,404,586],W=174,Y=340,bx=[],tx=[];
-  ST.forEach(function(s,i){var g=el("g",{class:"hit","data-tip":s[1]},pg);bx.push(el("rect",{x:X[i],y:Y,width:W,height:46,rx:8,fill:"var(--bg)","stroke-width":1.5},g));
-    tx.push(el("text",{x:X[i]+W/2,y:Y+29,"text-anchor":"middle",class:"val",style:"stroke:none"},g,s[0]));
-    if(i<3){el("path",{d:"M"+(X[i]+W+4)+","+(Y+23)+"h8",stroke:"var(--dim)","stroke-width":1.5},pg);SC.flow(dg,[X[i]+W,Y+23],[X[i+1],Y+23],function(){return n===i+2;},2,"var(--out)");}});
-  var ex=el("text",{x:X[3]+W/2,y:Y+76,"text-anchor":"middle",class:"val hit","data-tip":"最終的に得られる値の例"},pg,"35.7° 139.8° 76 m");
-  function upd(){n=+G("s").value;
-    bx.forEach(function(b,i){b.setAttribute("stroke",i+1===n?"var(--out)":i+1<n?"var(--digital)":"var(--line)");tx[i].style.fill=i+1===n?"var(--out)":i+1<n?"var(--ink)":"var(--dim)";});
-    ln.forEach(function(l){l.setAttribute("opacity",n>=2?1:0);});ax.setAttribute("opacity",n>=3?1:0);ex.style.fill=n===4?"var(--out)":"var(--line)";}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),S=[[130,96],[310,40],[520,48],[680,110]],R=[400,236];
+  // 地表の線。受信機はこの線の上を動く
+  function gy(x){return 246-20*Math.cos((x-400)/360*Math.PI/2*1.2)-14*Math.sin((x-400)/70);}
+  var d="";for(var x=40;x<=760;x+=6)d+=(x>40?"L":"M")+x+","+gy(x).toFixed(1);
+  el("path",{d:d,class:"thin hit",stroke:"var(--ink)","data-tip":"地表"},pg);
+  var ln=S.map(function(s){return el("line",{x1:s[0],y1:s[1],stroke:"var(--analog)","stroke-opacity":.3},pg);}),dg=el("g",{filter:"url(#glow)"},pg);
+  S.forEach(function(s){SC.sat(pg,s[0],s[1],"衛星。位置が分かっていて、電波を出し続けている");SC.flow(dg,s,function(){return R;});});
+  var rc=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit","data-tip":"受信機。4 機の衛星の電波を受け、自分の緯度・経度・高さを計算する"},pg);
+  function upd(){var x=+G("s").value;R=[x,gy(x)-8];rc.setAttribute("cx",R[0]);rc.setAttribute("cy",R[1]);ln.forEach(function(l){l.setAttribute("x2",R[0]);l.setAttribute("y2",R[1]);});
+    G("vA").textContent="北緯 35.7°";G("vB").textContent="東経 "+(139.8+(x-400)/400).toFixed(1)+"°";G("vC").textContent=Math.round(76+(gy(400)-gy(x))*2)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(1);})();
 </script>
 </body>
