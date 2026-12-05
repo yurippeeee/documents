@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>次に、3機の残差を連立させて、推定位置の補正量を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796457000">
+<link rel="stylesheet" href="scene.css?v=1796460000">
 </head>
 <body>
 <main>
@@ -22,7 +22,7 @@
 <div id="fx" data-tex="\begin{pmatrix}u_{1x}&amp;u_{1y}&amp;1\\u_{2x}&amp;u_{2y}&amp;1\\u_{3x}&amp;u_{3y}&amp;1\end{pmatrix}\begin{pmatrix}\Delta x\\\Delta y\\\Delta b\end{pmatrix}=\begin{pmatrix}\Delta\rho_1\\\Delta\rho_2\\\Delta\rho_3\end{pmatrix}"></div>
 <div id="fl"><p>衛星 1 機につき 1 行の連立方程式である。各行は「位置の補正量の視線方向の成分 ＋ 距離誤差の補正量 ＝ 残差」を表す。</p><ul><li>$(u_{ix},u_{iy})$：衛星 $i$ から推定位置へ向かう単位ベクトル。視線方向を表す</li><li>$(\Delta x,\Delta y)$：位置の補正量</li><li>$\Delta b$：距離誤差の補正量</li><li>$\Delta\rho_i$：衛星 $i$ の残差</li></ul><p>位置を補正すると、計算距離は補正量の視線方向の成分だけ変わる。距離誤差の補正量は、どの衛星の行にも同じ値で加わる。左辺の行列を $G$ と書く。</p></div>
 </main>
-<script src="scene.js?v=1796457000"></script>
+<script src="scene.js?v=1796460000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m
