@@ -3,55 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>だから衛星が2機あれば、距離の和の超過分の半分が誤差と分かる</title>
-<link rel="stylesheet" href="scene.css?v=1796454000">
+<title>平面では、誤差がなければ、衛星3機の距離の円が1点で交わる</title>
+<link rel="stylesheet" href="scene.css?v=1796457000">
 </head>
 <body>
 <main>
-<header><h1>だから衛星が2機あれば、距離の和の超過分の半分が誤差と分かる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="だから衛星が2機あれば、距離の和の超過分の半分が誤差と分かる">
+<header><h1>平面では、誤差がなければ、衛星3機の距離の円が1点で交わる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="平面では、誤差がなければ、衛星3機の距離の円が1点で交わる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-
-  <g id="sc"></g>
-  <g class="hit"><text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><g id="cand" filter="url(#glow)"></g><g id="dots" filter="url(#glow)"></g><g id="sats"></g></g>
+  <g class="hit"><text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">受信機の位置の候補</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
+<input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数">
 </main>
-<script src="scene.js?v=1796454000"></script>
+<script src="scene.js?v=1796457000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,g=G("sc"),XA=150,L=440,XB=XA+L,DA=170,DB=270,Y=130;
-  // 上: 道と 2 つの衛星。衛星の間隔は、衛星が知らせてくる位置から分かる
-  el("line",{x1:XA,y1:Y,x2:XB,y2:Y,stroke:"var(--line)"},g);
-  var dm=el("g",{class:"hit"},g);
-  el("line",{x1:XA,y1:62,x2:XB,y2:62,stroke:"var(--ink)","stroke-width":1.2},dm);el("path",{d:"M"+XA+",56v12M"+XB+",56v12",stroke:"var(--ink)","stroke-width":1.2},dm);
-  el("text",{x:(XA+XB)/2,y:50,"text-anchor":"middle",class:"val"},dm,"衛星間 "+L+" m");
-  SC.sat(g,XA,Y);SC.sat(g,XB,Y);
-  var dg=el("g",{filter:"url(#glow)"},g);SC.flow(dg,[XA,Y],[XA+DA,Y]);SC.flow(dg,[XB,Y],[XA+DA,Y]);
-  el("circle",{cx:XA+DA,cy:Y,r:7,class:"thin hit",stroke:"var(--ink)"},g);
-  var ov=el("rect",{y:160,height:74,rx:3,fill:"rgba(75,224,138,.16)",stroke:"var(--out)","stroke-width":1.2},g);
-  var bA=el("rect",{x:XA,y:170,height:22,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit"},g),
-      bB=el("rect",{y:202,height:22,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit"},g);
-  var oA=el("rect",{y:170,height:22,rx:3,fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,class:"hit"},g),
-      oB=el("rect",{y:202,height:22,rx:3,fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,class:"hit"},g);
-  el("line",{x1:XA+DA,y1:Y+8,x2:XA+DA,y2:320,stroke:"var(--ink)","stroke-dasharray":"2 4",class:"hit"},g);
-  var tA=el("text",{x:XA+8,y:187,class:"val"},g),tB=el("text",{x:XB-8,y:219,class:"val","text-anchor":"end"},g);
-  var gd=el("path",{stroke:"var(--out)","stroke-dasharray":"3 4",fill:"none"},g);
-  var bR=el("rect",{y:290,height:22,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.4,class:"hit"},g),
-      bH=el("rect",{y:340,height:22,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.4,class:"hit"},g);
-  var tR=el("text",{y:307,class:"val"},g),tH=el("text",{y:357,class:"val"},g);
-  function upd(){var ns=+G("s").value,bm=Math.round(ns*0.299792458),A=DA+bm,B=DB+bm,r=A+B-L,x0=Math.min(XA+A,XB-B),w=Math.abs(r);
-    bA.setAttribute("width",A);bB.setAttribute("x",XB-B);bB.setAttribute("width",B);
-    ov.setAttribute("x",x0);ov.setAttribute("width",w);ov.setAttribute("fill-opacity",r>0?1:0);ov.setAttribute("stroke-dasharray",r>0?"":"4 4");ov.setAttribute("opacity",r===0?0:1);
-    var xr=XA+DA,hw=Math.abs(bm);oA.setAttribute("x",Math.min(xr,xr+bm));oA.setAttribute("width",hw);oB.setAttribute("x",Math.min(xr,xr-bm));oB.setAttribute("width",hw);
-    oA.setAttribute("stroke-dasharray",bm>=0?"":"4 4");oB.setAttribute("stroke-dasharray",bm>=0?"":"4 4");
-    gd.setAttribute("d","M"+x0+",234V290M"+(x0+w)+",234V290M"+Math.min(xr,xr+bm)+",312V340M"+Math.max(xr,xr+bm)+",312V340");
-    bR.setAttribute("x",x0);bR.setAttribute("width",Math.max(1,w));bH.setAttribute("x",Math.min(xr,xr+bm));bH.setAttribute("width",Math.max(1,hw));
-    tR.setAttribute("x",x0+w+12);tH.setAttribute("x",Math.max(xr,xr+bm)+12);
-    tA.textContent=A+" m";tB.textContent=B+" m";tR.textContent="超過分";tH.textContent="超過分の半分 "+(r<0?"−":"")+Math.abs(r/2)+" m";G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ナノ秒 = "+(bm<0?"−":"")+Math.abs(Math.round(bm))+" m";
-    var a=Math.round(r/2/0.299792458/5)*5;}
+(function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
+  var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];
+  S.forEach(function(s,i){
+    rays.push(el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.28},G("rays")));
+    rings.push(el("circle",{cx:s[0],cy:s[1],r:d[i],class:"thin hit",stroke:"var(--digital)"},G("rings")));
+    SC.sat(G("sats"),s[0],s[1],null,i<1?"衛星":null);
+    SC.flow(G("dots"),s,R,function(){return i<n;});});
+  // 円 1 と円 2 のもう 1 つの交点（S1-S2 の線について R を折り返した点）
+  var ax=S[1][0]-S[0][0],ay=S[1][1]-S[0][1],t=((R[0]-S[0][0])*ax+(R[1]-S[0][1])*ay)/(ax*ax+ay*ay),M=[2*(S[0][0]+t*ax)-R[0],2*(S[0][1]+t*ay)-R[1]];
+  var cRing=el("circle",{cx:S[0][0],cy:S[0][1],r:d[0],fill:"none",stroke:"var(--out)","stroke-width":2.2,"stroke-dasharray":"2 7"},G("cand"));
+  var cM=el("circle",{cx:M[0],cy:M[1],r:6,fill:"var(--out)"},G("cand")),cR=el("circle",{cx:R[0],cy:R[1],r:6,fill:"var(--out)"},G("cand"));
+  function upd(){n=+G("s").value;rings.forEach(function(c,i){c.setAttribute("opacity",i<n?1:0.12);rays[i].setAttribute("opacity",i<n?1:0);});
+    cRing.setAttribute("opacity",n===1?1:0);cM.setAttribute("opacity",n===2?1:0);cR.setAttribute("opacity",n>=2?1:0);cR.setAttribute("r",n===3?8:6);
+    G("vN").textContent=n+" 機";G("vC").textContent=["円周上のすべての点","2 点","1 点"][n-1];}
   G("s").addEventListener("input",upd);upd();SC.init(8);})();
 </script>
 </body>

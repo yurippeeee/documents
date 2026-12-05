@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>計算で解くには、推定位置を仮に置き、擬似距離との差（残差）を測る</title>
-<link rel="stylesheet" href="scene.css?v=1796454000">
+<link rel="stylesheet" href="scene.css?v=1796457000">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-\bigl(r_i+b^{(k)}\bigr),\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2}"></div>
 <div id="fl"><p>残差は、測定した擬似距離から、推定値で計算した擬似距離を引いた値である。</p><ul><li>$\Delta\rho_i$：衛星 $i$ の残差</li><li>$\rho_i$：測定した擬似距離</li><li>$r_i$：計算距離。推定位置と衛星 $i$ の位置から計算する</li><li>$b^{(k)}$：距離誤差の推定値。この図では 0 とする</li><li>$(x_i,y_i)$：衛星 $i$ の位置</li><li>$(x^{(k)},y^{(k)})$：推定位置</li></ul><p>上付きの $(k)$ は、$k$ 回目の推定値であることを表す。推定をくり返す手順は 13 枚目で扱う。</p></div>
 </main>
-<script src="scene.js?v=1796454000"></script>
+<script src="scene.js?v=1796457000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空間では未知数が1つ増えるので、衛星が4機要る</title>
-<link rel="stylesheet" href="scene.css?v=1796454000">
+<link rel="stylesheet" href="scene.css?v=1796457000">
 </head>
 <body>
 <main>
@@ -22,7 +22,7 @@
 <div id="fx" data-tex="\begin{gathered}\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]z^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]z^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\rho_1-\hat\rho_1\\[2pt]\rho_2-\hat\rho_2\\[2pt]\rho_3-\hat\rho_3\\[2pt]\rho_4-\hat\rho_4\end{pmatrix}\\[8pt]\hat\rho_i=r_i+b^{(k)},\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2+\bigl(z_i-z^{(k)}\bigr)^2}\end{gathered}"></div>
 <div id="fl"><p>平面の式に $z$ を加えた形である。未知数が $x,y,z,b$ の 4 つになるので、衛星が 4 機要る。右辺はすべて $k$ 回目の推定値から計算でき、左辺に $k+1$ 回目の推定値が求まる。</p><ul><li>$\rho_i$：測定した擬似距離</li><li>$\hat\rho_i$：推定値から計算した擬似距離</li><li>$r_i$：計算距離。推定位置と衛星 $i$ の位置から計算する</li><li>$(x_i,y_i,z_i)$：衛星 $i$ の位置</li><li>$G$：$i$ 行目が $\bigl((x^{(k)}-x_i)/r_i,\ \ (y^{(k)}-y_i)/r_i,\ \ (z^{(k)}-z_i)/r_i,\ \ 1\bigr)$ の行列</li></ul><p>初期値は何でもよい。たとえば、位置を地球の中心、距離誤差を 0 とする。数回の反復で収束し、受信機の位置 $(x,y,z)$ と距離誤差 $b$ が求まる。</p></div>
 </main>
-<script src="scene.js?v=1796454000"></script>
+<script src="scene.js?v=1796457000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
   // 受信機を原点に置く。視線方向（方位角・仰角）
