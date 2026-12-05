@@ -52,8 +52,8 @@ var SC=(function(){
     el("line",{x1:XR,y1:Y+8,x2:XR,y2:two?234:YA+Math.max(oy,0)+8,stroke:"var(--ink)","stroke-dasharray":"2 4"},g);
     var bA=dim(),oA=err(YA),tA=el("text",{x:XA-12,y:YA+5,class:"val","text-anchor":"end",style:"font-size:15px;fill:var(--digital)"},g),bB=two?dim():null,oB=two?err(YB):null,tB=two?el("text",{x:XB+12,y:YB+5,class:"val",style:"font-size:15px;fill:var(--digital)"},g):null;
     return {XA:XA,XB:XB,XR:XR,Y:Y,L:L,DA:DA,DB:DB,tA:tA,set:function(bm){var da=bm>=0?"":"4 3";
-      bA.setAttribute("d",dd(XA,XR+bm,YA));oA.setAttribute("x2",XR+bm);oA.setAttribute("stroke-dasharray",da);tA.textContent="測った距離 "+(DA+bm)+" m";
-      if(two){bB.setAttribute("d",dd(XR-bm,XB,YB));oB.setAttribute("x2",XR-bm);oB.setAttribute("stroke-dasharray",da);tB.textContent="レンジ "+(DB+bm)+" m";}}};}
+      bA.setAttribute("d",dd(XA,XR+bm,YA));oA.setAttribute("x2",XR+bm);oA.setAttribute("stroke-dasharray",da);tA.textContent="擬似距離 "+(DA+bm)+" m";
+      if(two){bB.setAttribute("d",dd(XR-bm,XB,YB));oB.setAttribute("x2",XR-bm);oB.setAttribute("stroke-dasharray",da);tB.textContent="擬似距離 "+(DB+bm)+" m";}}};}
   /* 時計誤差 [ナノ秒] と、右下の値 [m] の表示（4〜6 枚目で共通） */
   function err1d(ns,bm){G("vT").textContent=sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=sgn(bm)+Math.abs(bm)+" m";}
   /* 平面の図（10〜13 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、

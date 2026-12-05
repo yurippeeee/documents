@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2機なら半分にすれば分かります</title>
+<title>衛星が2機あれば、距離誤差が擬似距離の和の超過分の半分でないとは言えないことが分かる</title>
 <link rel="stylesheet" href="scene.css?v=1796491000">
 </head>
 <body>
 <main>
-<header><h1>2機なら半分にすれば分かります</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="2機なら半分にすれば分かります">
+<header><h1>衛星が2機あれば、距離誤差が擬似距離の和の超過分の半分でないとは言えないことが分かる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="衛星が2機あれば、距離誤差が擬似距離の和の超過分の半分でないとは言えないことが分かる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
   <g id="sc"></g>
   <text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text>
-  <text x="776" y="462" text-anchor="end">オフセット</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text>
+  <text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 </main>
@@ -37,7 +37,7 @@
     ov.setAttribute("x",x0);ov.setAttribute("width",w);ov.setAttribute("fill-opacity",r>0?1:0);ov.setAttribute("stroke-dasharray",r>0?"":"4 4");ov.setAttribute("opacity",r===0?0:1);
     gd.setAttribute("d","M"+x0+",234V290M"+(x0+w)+",234V290M"+xh+",312V340M"+(xh+hw)+",312V340");
     bR.setAttribute("x",x0);bR.setAttribute("width",Math.max(1,w));bH.setAttribute("x",xh);bH.setAttribute("width",Math.max(1,hw));
-    tR.setAttribute("x",x0+w+12);tR.textContent="オーバー分 "+SC.sgn(r)+Math.abs(r)+" m";tH.setAttribute("x",xh+hw+12);tH.textContent="はみ出しの半分 "+SC.sgn(r)+Math.abs(r/2)+" m";}
+    tR.setAttribute("x",x0+w+12);tR.textContent="超過分 "+SC.sgn(r)+Math.abs(r)+" m";tH.setAttribute("x",xh+hw+12);tH.textContent="超過分の半分 "+SC.sgn(r)+Math.abs(r/2)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(6);})();
 </script>
 </body>

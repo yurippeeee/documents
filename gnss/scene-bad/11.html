@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>半径を大きくするとズレは減る</title>
+<title>半径の変更を実施すると、3つの残差の同一量の変化が確認される</title>
 <link rel="stylesheet" href="scene.css?v=1796491000">
 </head>
 <body>
 <main>
-<header><h1>半径を大きくするとズレは減る</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="半径を大きくするとズレは減る">
+<header><h1>半径の変更を実施すると、3つの残差の同一量の変化が確認される</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="半径の変更を実施すると、3つの残差の同一量の変化が確認される">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
   <text x="24" y="462">半径 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="24" y="486" style="fill:var(--analog)"></text>
-  <text x="400" y="462" text-anchor="middle">変化</text><text id="vM" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--gap)"></text>
-  <text x="776" y="462" text-anchor="end">ズレ <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+  <text x="400" y="462" text-anchor="middle">残差の変化</text><text id="vM" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--gap)"></text>
+  <text x="776" y="462" text-anchor="end">残差 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
 </svg>
 <input id="s" type="range" min="0" max="80" step="2" value="18" aria-label="半径">
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b"></div>
-<div id="fl"><ul><li>$\Delta\rho_i$：ズレ</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li></ul></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：残差</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li></ul></div>
 </main>
 <script src="scene.js?v=1796491000"></script>
 <script>
-(function(){var G=SC.G,P=SC.plane(G("pic"),"","b"),E0=P.E0,N=["①","②","③"],q0=P.step(E0);   // q0: 動かす前のズレ
+(function(){var G=SC.G,P=SC.plane(G("pic"),"","b"),E0=P.E0,N=["①","②","③"],q0=P.step(E0);   // q0: 動かす前の残差
   function upd(){var b=+G("s").value,q=P.show([E0[0],E0[1],b/P.M]);G("vB").textContent=b+" m";G("vM").textContent=q.d.map(function(v,i){return N[i]+(P.m(v-q0.d[i])||"0");}).join(" ")+" m";G("vA").textContent=P.gaps(q);}
   G("s").addEventListener("input",upd);upd();SC.init(11);})();
 </script>
