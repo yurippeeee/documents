@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796472000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796477000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -16,6 +16,8 @@ var SC=(function(){
       d.e.setAttribute("cx",a[0]+(b[0]-a[0])*u);d.e.setAttribute("cy",a[1]+(b[1]-a[1])*u);d.e.setAttribute("opacity",d.on()?Math.min(1,u*8,(1-u)*8):0);});
     ticks.forEach(function(f){f(t);});if(!still)requestAnimationFrame(frame);}
   function tick(f){ticks.push(f);}
+  /* 数式の記号を図の中に書く。sub は下付きの文字 */
+  function sym(p,a,base,sub){var o={class:"sym"};for(var k in a)o[k]=a[k];var t=el("text",o,p,base);if(sub)el("tspan",{dy:5,"font-size":"11"},t,sub);return t;}
   function sgn(v){return v>0?"+":v<0?"−":"";}
   function init(n){
     var h=document.querySelector("header"),nav=document.createElement("nav"),f=function(k){return String(k).padStart(2,"0")+".html?t="+Date.now();};
@@ -55,7 +57,7 @@ var SC=(function(){
   function err1d(ns,bm){G("vT").textContent=sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=sgn(bm)+Math.abs(bm)+" m";}
   /* 平面の図（9〜11 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、
      仮の円（緑。中心 x,y と半径 b）と、3 つの円とのすき間（橙）を描く。距離誤差は 36 m に固定する */
-  function plane(pg){var R=[330,340],S=[[120,250],[385,50],[660,170]],M=0.299792458/0.42,N=["①","②","③"],BP=36/M,
+  function plane(pg,cl,bl){var R=[330,340],S=[[120,250],[385,50],[660,170]],M=0.299792458/0.42,N=["①","②","③"],BP=36/M,
         rho=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1])+BP;});
     // 仮の円 e=[x,y,b] から、すき間 d[i] = 擬似距離 − (中心までの距離 + b) と、直す量 dx を出す
     function step(e){var A=[],d=[],u=[];S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]);u.push([(e[0]-s[0])/r,(e[1]-s[1])/r]);A.push([u[i][0],u[i][1],1,rho[i]-(r+e[2])]);d.push(rho[i]-(r+e[2]));});
@@ -66,10 +68,16 @@ var SC=(function(){
         og=S.map(function(){return el("line",{stroke:"var(--analog)","stroke-width":3.5,"stroke-linecap":"round"},pg);});
     S.forEach(function(s,i){sat(pg,s[0],s[1]);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg,N[i]);});
     var dot=el("circle",{r:5,fill:"var(--out)",filter:"url(#glow)"},pg);
+    // 数式の記号: すき間 Δρ、仮の円の中心（cl）と半径（bl）
+    var rb=el("line",{stroke:"var(--out)","stroke-width":1.4},pg);
+    var gl=S.map(function(s,i){return sym(pg,{"text-anchor":"middle",style:"fill:var(--analog)"},"Δρ",String(i+1));}),
+        tc=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},cl),tb=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},bl);
     function m(v){var r=Math.round(v*M);return sgn(r)+Math.abs(r);}
-    return {M:M,E0:[520,360,25],step:step,under:under,m:m,
+    return {M:M,S:S,rho:rho,E0:[520,360,25],step:step,under:under,m:m,
       gaps:function(q){return q.d.map(function(v,i){return N[i]+(m(v)||"0");}).join(" ")+" m";},
       show:function(e){var q=step(e);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
-        og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);});return q;}};}
-  return {G:G,el:el,sat:sat,flow:flow,tick:tick,sgn:sgn,init:init,still:still,line1d:line1d,err1d:err1d,plane:plane};
+        og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);
+          var h=q.d[i]/2,sd=i==1?-1:1;gl[i].setAttribute("x",Math.max(30,Math.min(770,a[0]+q.u[i][0]*h-sd*q.u[i][1]*20)));gl[i].setAttribute("y",Math.max(20,Math.min(440,a[1]+q.u[i][1]*h+sd*q.u[i][0]*20+5)));});
+        var b=Math.abs(e[2]);tc.setAttribute("x",e[0]);tc.setAttribute("y",e[1]-b-10);tb.setAttribute("text-anchor","start");tb.setAttribute("x",e[0]+b+8);tb.setAttribute("y",e[1]-4);rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+b);rb.setAttribute("y2",e[1]);return q;}};}
+  return {G:G,el:el,sat:sat,flow:flow,tick:tick,sgn:sgn,init:init,still:still,line1d:line1d,err1d:err1d,plane:plane,sym:sym};
 })();

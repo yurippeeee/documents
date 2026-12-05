@@ -42,3 +42,6 @@ nav a.pv{padding:0 14px 0 10px}
 nav .pg{display:block;width:44px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 nav .pg i{display:block;height:100%;background:var(--ink);border-radius:3px}
 @media (max-width:560px){header{flex-wrap:wrap;gap:8px}nav{order:1;width:100%;justify-content:flex-end}h1{order:2;flex-basis:100%}}
+/* 図の中に書く数式の記号 */
+.sym{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:20px;fill:var(--ink)}
+tspan.sym{font-size:1.1em}

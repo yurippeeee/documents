@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>最後に、楕円体高からジオイド高を引いて、地図の標高に直す</title>
-<link rel="stylesheet" href="scene.css?v=1796472000">
+<link rel="stylesheet" href="scene.css?v=1796477000">
 </head>
 <body>
 <main>
@@ -15,16 +15,16 @@
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit"><text x="24" y="462">楕円体高</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
-  <g class="hit"><text x="400" y="462" text-anchor="middle">ジオイド高</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <g class="hit"><text x="24" y="462">楕円体高 <tspan class="sym">h</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
+  <g class="hit"><text x="400" y="462" text-anchor="middle">ジオイド高 <tspan class="sym">N</tspan><tspan class="sym" dy="4" font-size="11">g</tspan></text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
   <path d="M226,474h14M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-  <g class="hit"><text x="776" y="462" text-anchor="end">標高</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">標高 <tspan class="sym">H</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
 <input id="s" type="range" min="80" max="720" step="2" value="400" aria-label="受信機の地点">
 <div id="fx" data-tex="H=h-N_g"></div>
 <div id="fl"><ul><li>$H$：標高</li><li>$h$：楕円体高</li><li>$N_g$：ジオイド高</li><li>76 − 36 = 40 m</li></ul></div>
 </main>
-<script src="scene.js?v=1796472000"></script>
+<script src="scene.js?v=1796477000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
@@ -43,9 +43,11 @@
   var hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
       hN=el("line",{stroke:"var(--digital)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
       hH=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
+      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg),
+      th=SC.sym(pg,{"text-anchor":"end",style:"fill:var(--out)"},"h"),tn=SC.sym(pg,{style:"fill:var(--digital)"},"N","g"),tH=SC.sym(pg,{style:"fill:var(--out)"},"H");
   function upd(){var x=+G("s").value,n=Math.round(sea(x)),h=Math.round(gnd(x)),yN=Y0-n*KP,yP=Y0-(n+h)*KP;
     put(hE,[x-9,Y0],[x-9,yP]);put(hN,[x+9,Y0],[x+9,yN]);put(hH,[x+9,yN],[x+9,yP]);dot.setAttribute("cx",x);dot.setAttribute("cy",yP);
+    th.setAttribute("x",x-20);th.setAttribute("y",(Y0+yP)/2+5);tn.setAttribute("x",x+20);tn.setAttribute("y",(Y0+yN)/2+5);tH.setAttribute("x",x+20);tH.setAttribute("y",(yN+yP)/2+5);
     G("vA").textContent=(n+h)+" m";G("vB").textContent=n+" m";G("vC").textContent=h+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(17);})();
 </script>

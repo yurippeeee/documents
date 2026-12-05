@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まず、北極の上から見て、X と Y から経度を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796472000">
+<link rel="stylesheet" href="scene.css?v=1796477000">
 </head>
 <body>
 <main>
@@ -15,15 +15,15 @@
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="776" y="462" text-anchor="end">経度</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <g class="hit"><text x="24" y="462" class="sym">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit"><text x="400" y="462" text-anchor="middle" class="sym">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">経度 <tspan class="sym">λ</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
 <input id="s" type="range" min="-179.8" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置">
 <div id="fx" data-tex="\lambda=\operatorname{atan2}(Y,\,X)"></div>
 <div id="fl"><ul><li>$\lambda$：経度</li><li>atan2(3 347, −3 961) = 139.8°</li></ul></div>
 </main>
-<script src="scene.js?v=1796472000"></script>
+<script src="scene.js?v=1796477000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
@@ -36,13 +36,14 @@
   el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)"},pg);
   el("line",{x1:CX-225,y1:CY,x2:CX+225,y2:CY,stroke:"var(--line)",class:"hit"},pg);
   el("line",{x1:CX,y1:CY+200,x2:CX,y2:CY-200,stroke:"var(--line)",class:"hit"},pg);
-  el("text",{x:CX+232,y:CY+5,class:"val"},pg,"X");el("text",{x:CX+8,y:CY-190,class:"val"},pg,"Y");el("text",{x:CX-8,y:CY+20,"text-anchor":"end"},pg,"北極");
+  el("text",{x:CX+232,y:CY+6,class:"sym"},pg,"X");el("text",{x:CX+8,y:CY-190,class:"sym"},pg,"Y");el("text",{x:CX-8,y:CY+20,"text-anchor":"end"},pg,"北極");
   var rad=el("line",{stroke:"var(--out)","stroke-opacity":.6,"stroke-dasharray":"4 4"},pg),sx=seg("X の長さ"),sy=seg("Y の長さ"),
       arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2},pg),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
+      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg),tl=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},"λ");
   function upd(){var lo=+G("s").value,p=ecef(LAT,lo,HT),o=pr([0,0]),a=pr([p[0],0]),c=pr(p),r=46;
     put(sx,o,a);put(sy,a,c);put(rad,o,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
     arc.setAttribute("d","M"+(CX+r)+","+CY+"A"+r+","+r+" 0 "+(Math.abs(lo)>180?1:0)+" "+(lo>=0?0:1)+" "+(CX+r*Math.cos(lo*D)).toFixed(1)+","+(CY-r*Math.sin(lo*D)).toFixed(1));
+    tl.setAttribute("x",CX+(r+16)*Math.cos(lo*D/2));tl.setAttribute("y",CY-(r+16)*Math.sin(lo*D/2)+6);
     G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=(lo>=0?"東経 ":"西経 ")+Math.abs(lo).toFixed(1)+"°";}
   G("s").addEventListener("input",upd);upd();SC.init(15);})();
 </script>
