@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>代わりに、残差の二乗の合計が最も小さくなる円を答えにする</title>
-<link rel="stylesheet" href="scene.css?v=1796494000">
+<link rel="stylesheet" href="scene.css?v=1796495000">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
 <div id="fl"><ul><li>$\Delta\rho_i$：残差</li></ul></div>
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796494000"></script>
+<script src="scene.js?v=1796495000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),par=G("pic").parentNode,B=SC.bars(par,22,268,"残差","Δρ","var(--gap)"),n=5,rh=W.rho(0),eL=W.solve(rh,n);
   function J(dx){return W.res([eL[0]+dx,eL[1],eL[2]],rh,n).map(function(v){return Math.round(v*W.M);});}

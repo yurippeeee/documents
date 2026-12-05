@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>しかし実際の擬似距離には衛星ごとに違うノイズも乗り、求めた位置が測るたびにずれる</title>
-<link rel="stylesheet" href="scene.css?v=1796494000">
+<link rel="stylesheet" href="scene.css?v=1796495000">
 </head>
 <body>
 <main>
@@ -25,7 +25,7 @@
 <div id="fx" data-tex="\rho_i=r_i+b+\varepsilon_i"></div>
 <div id="fl"><ul><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ までの距離</li><li>$b$：距離誤差</li><li>$\varepsilon_i$：衛星 $i$ の擬似距離に乗るノイズ</li></ul></div>
 </main>
-<script src="scene.js?v=1796494000"></script>
+<script src="scene.js?v=1796495000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"ノイズ","ε","var(--ink)"),sol=[],S3=W.S[2],R=W.R;
   for(var k=0;k<30;k++)sol.push(W.solve(W.rho(k),3));
