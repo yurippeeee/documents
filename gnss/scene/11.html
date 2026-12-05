@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>次に、3つのすき間から、仮の円の中心と半径の直し方を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796479000">
+<link rel="stylesheet" href="scene.css?v=1796480000">
 </head>
 <body>
 <main>
@@ -19,10 +19,10 @@
   <text x="776" y="462" text-anchor="end">補正量 <tspan class="sym">(Δx, Δy), Δb</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
 <input id="s" type="range" min="300" max="620" step="2" value="520" aria-label="仮の円の位置">
-<div id="fx" data-tex="\begin{pmatrix}u_{1x}&amp;u_{1y}&amp;1\\u_{2x}&amp;u_{2y}&amp;1\\u_{3x}&amp;u_{3y}&amp;1\end{pmatrix}\begin{pmatrix}\Delta x\\\Delta y\\\Delta b\end{pmatrix}=\begin{pmatrix}\Delta\rho_1\\\Delta\rho_2\\\Delta\rho_3\end{pmatrix}"></div>
-<div id="fl"><ul><li>$G$：左辺の行列</li><li>$(u_{ix},u_{iy})$：衛星 $i$ から仮の円の中心へ向かう単位ベクトル</li><li>$(\Delta x,\Delta y)$：中心の補正量</li><li>$\Delta b$：半径の補正量</li><li>$\Delta\rho_i$：すき間</li></ul></div>
+<div id="fx" data-tex="\begin{aligned}u_{1x}\,\Delta x+u_{1y}\,\Delta y+\Delta b&amp;=\Delta\rho_1\\u_{2x}\,\Delta x+u_{2y}\,\Delta y+\Delta b&amp;=\Delta\rho_2\\u_{3x}\,\Delta x+u_{3y}\,\Delta y+\Delta b&amp;=\Delta\rho_3\end{aligned}"></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$(u_{ix},u_{iy})$：衛星 $i$ から仮の円の中心へ向かう単位ベクトル</li><li>$(\Delta x,\Delta y)$：中心の補正量</li><li>$\Delta b$：半径の補正量</li></ul></div>
 </main>
-<script src="scene.js?v=1796479000"></script>
+<script src="scene.js?v=1796480000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"(x, y)","b"),E0=P.E0;
   // 緑の矢印: 中心の補正量。緑の破線: 直した後の円

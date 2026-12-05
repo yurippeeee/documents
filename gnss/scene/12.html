@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そして、すき間が0になるまで直すと、接する円が求まる</title>
-<link rel="stylesheet" href="scene.css?v=1796479000">
+<link rel="stylesheet" href="scene.css?v=1796480000">
 </head>
 <body>
 <main>
@@ -20,10 +20,10 @@
   <text x="776" y="462" text-anchor="end">円の半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
 <input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
-<div id="fx" data-tex="\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\Delta\rho_1\\[2pt]\Delta\rho_2\\[2pt]\Delta\rho_3\end{pmatrix}"></div>
-<div id="fl"><ul><li>$(k)$：くり返しの回数</li><li>$G^{-1}$：$G$ の逆行列</li></ul></div>
+<div id="fx" data-tex="x^{(k+1)}=x^{(k)}+\Delta x,\qquad y^{(k+1)}=y^{(k)}+\Delta y,\qquad b^{(k+1)}=b^{(k)}+\Delta b"></div>
+<div id="fl"><ul><li>$(k)$：くり返しの回数</li><li>$(x,y)$：仮の円の中心</li><li>$b$：仮の円の半径</li><li>$(\Delta x,\Delta y)$，$\Delta b$：中心と半径の補正量</li></ul></div>
 </main>
-<script src="scene.js?v=1796479000"></script>
+<script src="scene.js?v=1796480000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"(x, y)","b"),E0=P.E0;
   // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋
