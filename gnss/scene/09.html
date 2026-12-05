@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そのため平面では、3機の円に接する円の中心が位置、半径が距離誤差になる</title>
-<link rel="stylesheet" href="scene.css?v=1796486000">
+<link rel="stylesheet" href="scene.css?v=1796487000">
 </head>
 <body>
 <main>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 </main>
-<script src="scene.js?v=1796486000"></script>
+<script src="scene.js?v=1796487000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],pg=G("pic"),
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});
@@ -33,7 +33,7 @@
   var tr=el("text",{y:R[1]+5,class:"val hit","text-anchor":"end",style:"fill:var(--analog)"},pg);
   function upd(){var ns=+G("s").value,r=Math.round(ns*0.299792458),rp=r/M;
     rg.forEach(function(c,i){c.setAttribute("r",d0[i]+rp);tv[i].textContent=N[i]+" "+(dm[i]+r)+" m";});
-    // 受信機から衛星と反対の向きに、擬似距離の円までのすき間を描く
+    // 受信機から衛星と反対の向きに、擬似距離の円まで、距離誤差の線を描く
     gp.forEach(function(l,i){var ux=(R[0]-S[i][0])/d0[i],uy=(R[1]-S[i][1])/d0[i];l.setAttribute("x2",R[0]+ux*rp);l.setAttribute("y2",R[1]+uy*rp);});
     gc.setAttribute("r",Math.abs(rp));gc.setAttribute("stroke-dasharray",r>=0?"":"5 4");
     tr.setAttribute("x",R[0]-Math.abs(rp)-12);tr.textContent="距離誤差 "+SC.sgn(r)+Math.abs(r)+" m";
