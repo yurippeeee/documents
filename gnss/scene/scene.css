@@ -48,5 +48,5 @@ tspan.sym{font-size:1.1em}
 /* 図の値を使った計算（縦に並べる） */
 #calc{max-width:680px;margin:6px auto 0;text-align:center;font-size:16px;line-height:1.9;color:var(--dim);font-variant-numeric:tabular-nums}
 #calc b{font-weight:500;color:var(--ink)}#calc b.o{color:var(--analog)}#calc b.a{color:var(--gap)}
-/* 縮めて描く図（10〜12 枚目）では、記号と番号の大きさを他のページにそろえる */
+/* 縮めて描く図（10〜13 枚目）では、記号と番号の大きさを他のページにそろえる */
 #pic[transform] .sym{font-size:25px}#pic[transform] .sym tspan{font-size:14px}#pic[transform] .val{font-size:1.25em}

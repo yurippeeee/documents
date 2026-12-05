@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796487000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796488000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -58,7 +58,7 @@ var SC=(function(){
       if(two){bB.setAttribute("d",dd(XR-bm,XB,YB));oB.setAttribute("x2",XR-bm);oB.setAttribute("stroke-dasharray",da);tB.textContent="擬似距離 "+(DB+bm)+" m";}}};}
   /* 時計誤差 [ナノ秒] と、右下の値 [m] の表示（4〜6 枚目で共通） */
   function err1d(ns,bm){G("vT").textContent=sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=sgn(bm)+Math.abs(bm)+" m";}
-  /* 平面の図（9〜11 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、
+  /* 平面の図（10〜13 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、
      仮の円（緑。中心 x,y と半径 b）と、3 つの円との残差（水色）を描く。半径 b は距離誤差と同じ橙で描く。距離誤差は 36 m に固定する */
   function plane(pg,cl,bl){var R=[330,340],S=[[120,250],[385,50],[660,170]],M=0.299792458/0.42,N=["①","②","③"],BP=36/M,
         rho=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1])+BP;});
