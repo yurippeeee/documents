@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平面でも、距離誤差はすべての衛星で同じになる</title>
+<link rel="stylesheet" href="scene.css?v=1796497000">
+</head>
+<body>
+<main>
+<header><h1>平面でも、距離誤差はすべての衛星で同じになる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="平面でも、距離誤差はすべての衛星で同じになる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+  </defs>
+
+  <g id="pic" clip-path="url(#cp)"></g>
+  <g class="hit"><text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+</svg>
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
+</main>
+<script src="scene.js?v=1796497000"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});var pg=G("pic"),ln=[],tl=[],tv=[];
+  S.forEach(function(s,i){ln.push(el("line",{x1:s[0],y1:s[1],stroke:"var(--digital)","stroke-width":1.6,class:"hit"},pg));
+    tl.push(el("line",{stroke:"var(--analog)","stroke-width":5,"stroke-linecap":"round",class:"hit"},pg));
+    SC.sat(pg,s[0],s[1]);tv.push(el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg));});
+  var rx=el("g",{class:"hit"},pg);el("circle",{cx:R[0],cy:R[1],r:7,class:"thin",stroke:"var(--ink)",fill:"var(--bg)"},rx);el("text",{x:R[0]-16,y:R[1]+6,"text-anchor":"end"},rx,"受信機");
+  function upd(){var ns=+G("s").value,bp=ns*PX,bm=Math.round(ns*0.299792458);
+    S.forEach(function(s,i){var ux=(R[0]-s[0])/d0[i],uy=(R[1]-s[1])/d0[i],e=[s[0]+ux*(d0[i]+bp),s[1]+uy*(d0[i]+bp)];
+      ln[i].setAttribute("x2",e[0]);ln[i].setAttribute("y2",e[1]);tl[i].setAttribute("x1",R[0]);tl[i].setAttribute("y1",R[1]);tl[i].setAttribute("x2",e[0]);tl[i].setAttribute("y2",e[1]);
+      tl[i].setAttribute("stroke-dasharray",bp>=0?"":"1 8");tv[i].textContent=N[i]+" "+(dm[i]+bm)+" m";});
+    G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=SC.sgn(bm)+Math.abs(bm)+" m";}
+  G("s").addEventListener("input",upd);upd();SC.init(8);})();
+</script>
+</body>
+</html>

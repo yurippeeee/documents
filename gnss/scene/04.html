@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>しかし受信機に時計誤差があると、距離誤差が出て位置もずれる</title>
+<link rel="stylesheet" href="scene.css?v=1796497000">
+</head>
+<body>
+<main>
+<header><h1>しかし受信機に時計誤差があると、距離誤差が出て位置もずれる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="しかし受信機に時計誤差があると、距離誤差が出て位置もずれる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g id="sc"></g>
+  <text x="24" y="462">受信機の時計で測った時間 <tspan class="sym">t</tspan><tspan class="sym" dy="4" font-size="11">r</tspan><tspan class="sym" dy="-4"> − t</tspan><tspan class="sym" dy="4" font-size="11">s</tspan></text>
+  <text class="val" x="24" y="486"><tspan id="vT0"></tspan><tspan id="vT" style="fill:var(--analog)"></tspan> ナノ秒</text>
+  <text x="400" y="462" text-anchor="middle">電波の速さ <tspan class="sym">c</tspan></text><text class="val" x="400" y="486" text-anchor="middle">30万 km/秒</text>
+  <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <text x="776" y="462" text-anchor="end">擬似距離 <tspan class="sym">ρ</tspan></text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text>
+</svg>
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
+<div id="fx" data-tex="\rho=c\,(t_r-t_s)=r+b"></div>
+<div id="fl"><ul><li>$\rho$：擬似距離</li><li>$t_r$：受信機の時計が示す受信時刻</li><li>$t_s$：送信時刻</li><li>$c$：電波の速さ</li><li>$r$：衛星までの距離</li><li>$b$：距離誤差</li></ul></div>
+</main>
+<script src="scene.js?v=1796497000"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,g=G("sc"),D=SC.line1d(g,false,31);
+  // 緑: 受信機が計算した位置。測った距離をそのまま信じた位置
+  var est=el("circle",{cy:D.Y,r:6,fill:"var(--out)",filter:"url(#glow)"},g);
+  // 擬似距離の中身: 白い寸法線が衛星までの距離、橙が距離誤差
+  el("path",{d:"M"+D.XA+",212H"+D.XR+"M"+D.XA+",206v12M"+D.XR+",206v12",stroke:"var(--ink)","stroke-width":1.2,fill:"none"},g);
+  el("text",{x:(D.XA+D.XR)/2,y:236,"text-anchor":"middle",class:"val",style:"font-size:15px"},g,"衛星までの距離 ").appendChild(document.createElementNS("http://www.w3.org/2000/svg","tspan")).textContent="r";
+  var tr=g.lastChild;tr.lastChild.setAttribute("class","sym");tr.appendChild(document.createTextNode(" "+D.DA+" m"));
+  var te=el("text",{y:217,style:"fill:var(--analog)"},g),T0=Math.round(D.DA/0.299792458);
+  function lab(t,w,sy,v){t.textContent=w+" ";el("tspan",{class:"sym"},t,sy);t.appendChild(document.createTextNode(" "+v));}
+  function upd(){var ns=+G("s").value,bm=Math.round(ns*0.299792458);D.set(bm);lab(D.tA,"擬似距離","ρ",(D.DA+bm)+" m");lab(te,"距離誤差","b",SC.sgn(bm)+Math.abs(bm)+" m");
+    G("vT0").textContent=T0;G("vT").textContent=" "+(ns<0?"−":"+")+" "+Math.abs(ns);G("vD").textContent=(D.DA+bm)+" m";est.setAttribute("cx",D.XR+bm);te.setAttribute("x",D.XR+Math.max(bm,0)+12);}
+  G("s").addEventListener("input",upd);upd();SC.init(4);})();
+</script>
+</body>
+</html>

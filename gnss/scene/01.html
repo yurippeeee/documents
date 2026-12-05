@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>衛星4機の電波から緯度・経度・高さを求める</title>
+<link rel="stylesheet" href="scene.css?v=1796497000">
+</head>
+<body>
+<main>
+<header><h1>衛星4機の電波から緯度・経度・高さを求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="衛星4機の電波から緯度・経度・高さを求める">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g id="pic"></g>
+  <g class="hit"><text x="24" y="462">緯度</text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
+  <g class="hit"><text x="400" y="462" text-anchor="middle">経度</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">高さ</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+</svg>
+<input id="s" type="range" min="150" max="650" step="2" value="400" aria-label="受信機の位置">
+</main>
+<script src="scene.js?v=1796497000"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),S=[[130,96],[310,40],[520,48],[680,110]],R=[400,236];
+  // 地表の線。受信機はこの線の上を動く
+  function gy(x){return 246-20*Math.cos((x-400)/360*Math.PI/2*1.2)-14*Math.sin((x-400)/70);}
+  var d="";for(var x=40;x<=760;x+=6)d+=(x>40?"L":"M")+x+","+gy(x).toFixed(1);
+  el("path",{d:d,class:"thin hit",stroke:"var(--ink)"},pg);
+  var ln=S.map(function(s){return el("line",{x1:s[0],y1:s[1],stroke:"var(--analog)","stroke-opacity":.3},pg);}),dg=el("g",{filter:"url(#glow)"},pg);
+  S.forEach(function(s){SC.sat(pg,s[0],s[1]);SC.flow(dg,s,function(){return R;});});
+  var rc=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
+  function upd(){var x=+G("s").value;R=[x,gy(x)-8];rc.setAttribute("cx",R[0]);rc.setAttribute("cy",R[1]);ln.forEach(function(l){l.setAttribute("x2",R[0]);l.setAttribute("y2",R[1]);});
+    G("vA").textContent="北緯 35.7°";G("vB").textContent="東経 "+(139.8+(x-400)/400).toFixed(1)+"°";G("vC").textContent=Math.round(76+(gy(400)-gy(x))*2)+" m";}
+  G("s").addEventListener("input",upd);upd();SC.init(1);})();
+</script>
+</body>
+</html>

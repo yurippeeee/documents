@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>だから衛星が2機あれば、擬似距離の和から衛星間の距離を引いた半分が距離誤差と分かる</title>
+<link rel="stylesheet" href="scene.css?v=1796497000">
+</head>
+<body>
+<main>
+<header><h1>だから衛星が2機あれば、擬似距離の和から衛星間の距離を引いた半分が距離誤差と分かる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="だから衛星が2機あれば、擬似距離の和から衛星間の距離を引いた半分が距離誤差と分かる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g id="sc"></g>
+  <text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text>
+  <text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text>
+</svg>
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
+</main>
+<script src="scene.js?v=1796497000"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,g=G("sc"),D=SC.line1d(g,true),XA=D.XA,XB=D.XB,xr=D.XR,L=D.L;
+  // 衛星間の距離。衛星の位置から分かる
+  el("path",{d:"M"+XA+",62H"+XB+"M"+XA+",56v12M"+XB+",56v12",stroke:"var(--ink)","stroke-width":1.2,fill:"none"},g);
+  el("text",{x:(XA+XB)/2,y:50,"text-anchor":"middle",class:"val"},g,"衛星間 "+L+" m");
+  // 緑: 2 つの距離の和が、衛星間の距離を超えた分と、その半分
+  var ov=el("rect",{y:160,height:74,rx:3,fill:"rgba(75,224,138,.16)",stroke:"var(--out)","stroke-width":1.2},g),
+      gd=el("path",{stroke:"var(--out)","stroke-dasharray":"3 4",fill:"none"},g),
+      bR=el("rect",{y:290,height:22,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.4},g),
+      bH=el("rect",{y:340,height:22,rx:3,fill:"rgba(75,224,138,.25)",stroke:"var(--out)","stroke-width":1.4},g),
+      tR=el("text",{y:307,class:"val"},g),tH=el("text",{y:357,class:"val"},g);
+  function upd(){var ns=+G("s").value,bm=Math.round(ns*0.299792458);D.set(bm);SC.err1d(ns,bm);
+    var A=D.DA+bm,B=D.DB+bm,r=A+B-L,x0=Math.min(XA+A,XB-B),w=Math.abs(r),hw=Math.abs(bm),xh=Math.min(xr,xr+bm);
+    ov.setAttribute("x",x0);ov.setAttribute("width",w);ov.setAttribute("fill-opacity",r>0?1:0);ov.setAttribute("stroke-dasharray",r>0?"":"4 4");ov.setAttribute("opacity",r===0?0:1);
+    gd.setAttribute("d","M"+x0+",234V290M"+(x0+w)+",234V290M"+xh+",312V340M"+(xh+hw)+",312V340");
+    bR.setAttribute("x",x0);bR.setAttribute("width",Math.max(1,w));bH.setAttribute("x",xh);bH.setAttribute("width",Math.max(1,hw));
+    tR.setAttribute("x",x0+w+12);tR.textContent="和 − 衛星間 "+SC.sgn(r)+Math.abs(r)+" m";tH.setAttribute("x",xh+hw+12);tH.textContent="その半分 "+SC.sgn(r)+Math.abs(r/2)+" m";}
+  G("s").addEventListener("input",upd);upd();SC.init(6);})();
+</script>
+</body>
+</html>
