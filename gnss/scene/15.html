@@ -3,29 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</title>
-<link rel="stylesheet" href="scene.css?v=1796497000">
+<title>残差を0にするには、距離が伸びる長さと Δb の和を残差に等しくすればよいので、式が3本立つ</title>
+<link rel="stylesheet" href="scene.css?v=1796498000">
 </head>
 <body>
 <main>
-<header><h1>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる">
+<header><h1>残差を0にするには、距離が伸びる長さと Δb の和を残差に等しくすればよいので、式が3本立つ</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="残差を0にするには、距離が伸びる長さと Δb の和を残差に等しくすればよいので、式が3本立つ">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text>
-  <text x="776" y="462" text-anchor="end">残差 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+  <g id="pic"></g>
 </svg>
-<input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
+<div id="fx" data-tex="g_i\times\Delta x+h_i\times\Delta y+\Delta b=\Delta\rho_i"></div>
+<div id="fl"><ul><li>$g_i\times\Delta x+h_i\times\Delta y$：衛星 $i$ から中心までの距離が伸びる長さ $\Delta r_i$</li><li>$\Delta b$：半径に足す長さ</li><li>$\Delta\rho_i$：残差</li></ul></div>
+<div id="calc"></div>
 </main>
-<script src="scene.js?v=1796497000"></script>
+<script src="scene.js?v=1796498000"></script>
 <script>
-(function(){var G=SC.G,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)"),rh=W.rho(0);
-  function upd(){var n=+G("s").value,e=W.solve(rh,n);W.circles(rh,n);var d=W.show(e,rh,n);B(d.map(function(v){return Math.round(v*W.M);}),n,4);
-    G("vN").textContent=n+"機";G("vA").textContent=W.fmt(d);}
-  G("s").addEventListener("input",upd);upd();SC.init(15);})();
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),N=["①","②","③"],P=SC.plane(el("g",{display:"none"},pg),"",""),q=P.lin(P.E0),X0=420,K=1.6,hh="";   // K: 1 m の長さ [px]
+  function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
+  el("line",{x1:X0,x2:X0,y1:40,y2:450,stroke:"var(--line)"},pg);el("text",{x:X0,y:28,"text-anchor":"middle",class:"val",style:"font-size:14px"},pg,"0");
+  // 衛星ごとに、上の棒: 残差 Δρ。下の棒: 距離が伸びる長さ Δr（白）と Δb（橙）をつないだもの。両端がそろう
+  N.forEach(function(n,i){var y=70+i*135,d=Math.round(q.d[i]),b=Math.round(q.db),r=d-b,xr=X0+r*K;
+    el("text",{x:24,y:y+50,class:"val",style:"font-size:22px"},pg,n);
+    el("rect",{x:Math.min(X0,X0+d*K),y:y,width:Math.abs(d*K),height:26,rx:3,fill:"var(--gap)"},pg);
+    var t=el("text",{x:d<0?X0+12:X0-12,y:y+19,"text-anchor":d<0?"start":"end"},pg,"残差 ");el("tspan",{class:"sym",style:"fill:var(--gap)"},t,"Δρ");el("tspan",{class:"sym",dy:4,"font-size":11,style:"fill:var(--gap)"},t,String(i+1));el("tspan",{dy:-4,class:"val",style:"fill:var(--gap)"},t," "+f(d)+" m");
+    el("rect",{x:Math.min(X0,xr),y:y+44,width:Math.abs(r*K),height:26,rx:3,fill:"var(--ink)"},pg);
+    el("rect",{x:Math.min(xr,xr+b*K),y:y+44,width:Math.max(3,Math.abs(b*K)),height:26,fill:"var(--analog)"},pg);
+    var t2=el("text",{x:d<0?X0+12:X0-12,y:y+63,"text-anchor":d<0?"start":"end"},pg,"");el("tspan",{class:"sym"},t2,"Δr");el("tspan",{class:"sym",dy:4,"font-size":11},t2,String(i+1));el("tspan",{dy:-4,class:"val"},t2," "+f(r)+" m ＋ ");
+    el("tspan",{class:"sym",style:"fill:var(--analog)"},t2,"Δb");el("tspan",{class:"val",style:"fill:var(--analog)"},t2," "+f(b)+" m");
+    el("path",{d:"M"+(X0+d*K)+","+(y-6)+"V"+(y+76),class:"thin",stroke:"var(--dim)","stroke-dasharray":"3 4"},pg);
+    hh+="<div>"+n+" "+f(q.g[i],2)+" × <b class=\"g\">Δx</b> + ("+f(q.h[i],2)+") × <b class=\"g\">Δy</b> + <b class=\"o\">Δb</b> = <b class=\"a\">"+f(d)+"</b></div>";});
+  G("calc").innerHTML=hh;SC.init(15);})();
 </script>
 </body>
 </html>
