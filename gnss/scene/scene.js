@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796477000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796478000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -50,7 +50,7 @@ var SC=(function(){
     el("circle",{cx:XR,cy:Y,r:7,class:"thin",stroke:"var(--ink)",fill:"var(--bg)"},g);
     var bA=mk(W,170),oA=mk(O,170),tA=el("text",{x:XA+6,y:186,class:"val",style:"font-size:15px"},g),bB=two?mk(W,202):null,oB=two?mk(O,202):null,tB=two?el("text",{x:XB-6,y:218,class:"val","text-anchor":"end",style:"font-size:15px"},g):null;
     el("line",{x1:XR,y1:Y+8,x2:XR,y2:two?234:202,stroke:"var(--ink)","stroke-dasharray":"2 4"},g);
-    return {XA:XA,XB:XB,XR:XR,Y:Y,L:L,DA:DA,DB:DB,set:function(bm){var w=Math.abs(bm),da=bm>=0?"":"4 4";
+    return {XA:XA,XB:XB,XR:XR,Y:Y,L:L,DA:DA,DB:DB,tA:tA,set:function(bm){var w=Math.abs(bm),da=bm>=0?"":"4 4";
       bA.setAttribute("x",XA);bA.setAttribute("width",DA+bm);oA.setAttribute("x",Math.min(XR,XR+bm));oA.setAttribute("width",w);oA.setAttribute("stroke-dasharray",da);tA.textContent="擬似距離 "+(DA+bm)+" m";
       if(two){bB.setAttribute("x",XB-DB-bm);bB.setAttribute("width",DB+bm);oB.setAttribute("x",Math.min(XR,XR-bm));oB.setAttribute("width",w);oB.setAttribute("stroke-dasharray",da);tB.textContent="擬似距離 "+(DB+bm)+" m";}}};}
   /* 時計誤差 [ナノ秒] と、右下の値 [m] の表示（4〜6 枚目で共通） */
