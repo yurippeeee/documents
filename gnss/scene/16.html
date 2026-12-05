@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>代わりに、残差の二乗の合計が最も小さくなる円を答えにする</title>
-<link rel="stylesheet" href="scene.css?v=1796496000">
+<link rel="stylesheet" href="scene.css?v=1796497000">
 </head>
 <body>
 <main>
@@ -16,14 +16,14 @@
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
   <text x="24" y="462">残差の二乗の合計</text><text id="vJ" class="val" x="24" y="486" style="fill:var(--gap)"></text>
-  <text x="776" y="462" text-anchor="end">合計の最小</text><text id="vM" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+  <text x="776" y="462" text-anchor="end">合計の最小値</text><text id="vM" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
 </svg>
 <input id="s" type="range" min="-40" max="40" step="2" value="28" aria-label="仮の円の中心">
 <div id="fx" data-tex="\Delta\rho_1\times\Delta\rho_1+\Delta\rho_2\times\Delta\rho_2+\cdots+\Delta\rho_5\times\Delta\rho_5"></div>
 <div id="fl"><ul><li>$\Delta\rho_i$：残差</li></ul></div>
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796496000"></script>
+<script src="scene.js?v=1796497000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),par=G("pic").parentNode,B=SC.bars(par,22,268,"残差","Δρ","var(--gap)"),n=5,rh=W.rho(0),eL=W.solve(rh,n);
   function J(dx){return W.res([eL[0]+dx,eL[1],eL[2]],rh,n).map(function(v){return Math.round(v*W.M);});}

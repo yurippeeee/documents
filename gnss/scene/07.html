@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>平面では、時計誤差がなければ、衛星3機の距離の円が1点で交わる</title>
-<link rel="stylesheet" href="scene.css?v=1796496000">
+<title>平面では、時計誤差がなければ、衛星3機からの距離を表す円が1点で交わる</title>
+<link rel="stylesheet" href="scene.css?v=1796497000">
 </head>
 <body>
 <main>
-<header><h1>平面では、時計誤差がなければ、衛星3機の距離の円が1点で交わる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="平面では、時計誤差がなければ、衛星3機の距離の円が1点で交わる">
+<header><h1>平面では、時計誤差がなければ、衛星3機からの距離を表す円が1点で交わる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="平面では、時計誤差がなければ、衛星3機からの距離を表す円が1点で交わる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数">
 </main>
-<script src="scene.js?v=1796496000"></script>
+<script src="scene.js?v=1796497000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
   var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];
@@ -35,7 +35,7 @@
   var cM=el("circle",{cx:M[0],cy:M[1],r:6,fill:"var(--out)"},G("cand")),cR=el("circle",{cx:R[0],cy:R[1],r:6,fill:"var(--out)"},G("cand"));
   function upd(){n=+G("s").value;rings.forEach(function(c,i){c.setAttribute("opacity",i<n?1:0.12);rays[i].setAttribute("opacity",i<n?1:0);});
     cRing.setAttribute("opacity",n===1?1:0);cM.setAttribute("opacity",n===2?1:0);cR.setAttribute("opacity",n>=2?1:0);cR.setAttribute("r",n===3?8:6);
-    G("vN").textContent=n+" 機";G("vC").textContent=["円周上のすべての点","2 点","1 点"][n-1];}
+    G("vN").textContent=n+"機";G("vC").textContent=["円周上のすべての点","2点","1点"][n-1];}
   G("s").addEventListener("input",upd);upd();SC.init(7);})();
 </script>
 </body>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>だから衛星が2機あれば、擬似距離の和の超過分の半分が距離誤差と分かる</title>
-<link rel="stylesheet" href="scene.css?v=1796496000">
+<title>だから衛星が2機あれば、擬似距離の和から衛星間の距離を引いた半分が距離誤差と分かる</title>
+<link rel="stylesheet" href="scene.css?v=1796497000">
 </head>
 <body>
 <main>
-<header><h1>だから衛星が2機あれば、擬似距離の和の超過分の半分が距離誤差と分かる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="だから衛星が2機あれば、擬似距離の和の超過分の半分が距離誤差と分かる">
+<header><h1>だから衛星が2機あれば、擬似距離の和から衛星間の距離を引いた半分が距離誤差と分かる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="だから衛星が2機あれば、擬似距離の和から衛星間の距離を引いた半分が距離誤差と分かる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
@@ -19,7 +19,7 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 </main>
-<script src="scene.js?v=1796496000"></script>
+<script src="scene.js?v=1796497000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=SC.line1d(g,true),XA=D.XA,XB=D.XB,xr=D.XR,L=D.L;
   // 衛星間の距離。衛星の位置から分かる
@@ -36,7 +36,7 @@
     ov.setAttribute("x",x0);ov.setAttribute("width",w);ov.setAttribute("fill-opacity",r>0?1:0);ov.setAttribute("stroke-dasharray",r>0?"":"4 4");ov.setAttribute("opacity",r===0?0:1);
     gd.setAttribute("d","M"+x0+",234V290M"+(x0+w)+",234V290M"+xh+",312V340M"+(xh+hw)+",312V340");
     bR.setAttribute("x",x0);bR.setAttribute("width",Math.max(1,w));bH.setAttribute("x",xh);bH.setAttribute("width",Math.max(1,hw));
-    tR.setAttribute("x",x0+w+12);tR.textContent="超過分 "+SC.sgn(r)+Math.abs(r)+" m";tH.setAttribute("x",xh+hw+12);tH.textContent="超過分の半分 "+SC.sgn(r)+Math.abs(r/2)+" m";}
+    tR.setAttribute("x",x0+w+12);tR.textContent="和 − 衛星間 "+SC.sgn(r)+Math.abs(r)+" m";tH.setAttribute("x",xh+hw+12);tH.textContent="その半分 "+SC.sgn(r)+Math.abs(r/2)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(6);})();
 </script>
 </body>

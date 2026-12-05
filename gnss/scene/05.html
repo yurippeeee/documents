@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ただし時計は1つなので、距離誤差はどの衛星でも同じになる</title>
-<link rel="stylesheet" href="scene.css?v=1796496000">
+<title>ただし時計は1つなので、距離誤差はすべての衛星で同じになる</title>
+<link rel="stylesheet" href="scene.css?v=1796497000">
 </head>
 <body>
 <main>
-<header><h1>ただし時計は1つなので、距離誤差はどの衛星でも同じになる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="ただし時計は1つなので、距離誤差はどの衛星でも同じになる">
+<header><h1>ただし時計は1つなので、距離誤差はすべての衛星で同じになる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="ただし時計は1つなので、距離誤差はすべての衛星で同じになる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
@@ -19,7 +19,7 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 </main>
-<script src="scene.js?v=1796496000"></script>
+<script src="scene.js?v=1796497000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=SC.line1d(g,true);
   function upd(){var ns=+G("s").value,bm=Math.round(ns*0.299792458);D.set(bm);SC.err1d(ns,bm);}

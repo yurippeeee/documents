@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>これを毎秒くり返すカルマンフィルタで、測るたびの位置のずれがならされる</title>
-<link rel="stylesheet" href="scene.css?v=1796496000">
+<title>これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる</title>
+<link rel="stylesheet" href="scene.css?v=1796497000">
 </head>
 <body>
 <main>
-<header><h1>これを毎秒くり返すカルマンフィルタで、測るたびの位置のずれがならされる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="これを毎秒くり返すカルマンフィルタで、測るたびの位置のずれがならされる">
+<header><h1>これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -21,7 +21,7 @@
 </svg>
 <input id="s" type="range" min="1" max="40" step="1" value="12" aria-label="時刻">
 </main>
-<script src="scene.js?v=1796496000"></script>
+<script src="scene.js?v=1796497000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),NT=41,SC2=1/0.55,SZ=6,sd=11,tr=[],zs=[],ks=[];
   function rnd(){sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;}
