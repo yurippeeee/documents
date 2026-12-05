@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>仮の円を置いてすき間を見るのだが、これは中心と半径を動かすことですき間をゼロへ持っていく作業であり、最終的には接する円になる</title>
+<link rel="stylesheet" href="scene.css?v=1796491000">
+</head>
+<body>
+<main>
+<header><h1>仮の円を置いてすき間を見るのだが、これは中心と半径を動かすことですき間をゼロへ持っていく作業であり、最終的には接する円になる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="仮の円を置いてすき間を見るのだが、これは中心と半径を動かすことですき間をゼロへ持っていく作業であり、最終的には接する円になる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
+  <text x="24" y="462">擬似距離 <tspan class="sym">ρ</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vP" class="val" x="24" y="486" style="fill:var(--digital)"></text>
+  <text x="200" y="462">距離 <tspan class="sym">r</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vR" class="val" x="200" y="486"></text>
+  <text x="410" y="462">半径 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="410" y="486" style="fill:var(--analog)"></text>
+  <path d="M160,480h14M368,480h14M500,476h14M500,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <text x="776" y="462" text-anchor="end">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+</svg>
+<label class="sl"><span>中心</span><input id="s" type="range" min="300" max="620" step="2" value="520" aria-label="仮の円の中心"></label>
+<label class="sl"><span>半径 <i class="sym">b</i></span><input id="s2" type="range" min="0" max="80" step="2" value="18" aria-label="半径"></label>
+<div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b"></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の距離</li><li>$b$：半径</li></ul></div>
+</main>
+<script src="scene.js?v=1796491000"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
+  // 衛星③について: 白い線 r₁（衛星から仮の円の中心まで）、紫の寸法線 ρ₁（擬似距離）
+  var S0=P.S[2],rl=el("line",{x1:S0[0],y1:S0[1],stroke:"var(--ink)","stroke-width":1.2},P.under),dm=el("path",{class:"thin",stroke:"var(--digital)","stroke-width":1.4},P.under),
+      tR=SC.sym(P.under,{"text-anchor":"middle"},"r","3"),tP=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--digital)"},"ρ","3");
+  function upd(){var e=[+G("s").value,E0[1],+G("s2").value/P.M],q=P.show(e),u=q.u[2],n=[u[1],-u[0]],r=Math.hypot(e[0]-S0[0],e[1]-S0[1]),a=[S0[0]+n[0]*30,S0[1]+n[1]*30],b=[a[0]+u[0]*P.rho[2],a[1]+u[1]*P.rho[2]];
+    rl.setAttribute("x2",e[0]);rl.setAttribute("y2",e[1]);tR.setAttribute("x",S0[0]+u[0]*r*0.5-n[0]*12);tR.setAttribute("y",S0[1]+u[1]*r*0.5-n[1]*12);
+    dm.setAttribute("d","M"+a[0]+","+a[1]+"L"+b[0]+","+b[1]+"M"+(a[0]-n[0]*6)+","+(a[1]-n[1]*6)+"l"+n[0]*12+","+n[1]*12+"M"+(b[0]-n[0]*6)+","+(b[1]-n[1]*6)+"l"+n[0]*12+","+n[1]*12);
+    tP.setAttribute("x",a[0]+u[0]*P.rho[2]*0.4+n[0]*16);tP.setAttribute("y",a[1]+u[1]*P.rho[2]*0.4+n[1]*16+5);
+    var rm=Math.round(r*P.M),bm=Math.round(e[2]*P.M),gm=Math.round(q.d[2]*P.M);
+    G("vP").textContent=(rm+bm+gm)+" m";G("vR").textContent=rm+" m";G("vB").textContent=bm+" m";G("vA").textContent=P.gaps(q);}
+  G("s").addEventListener("input",upd);G("s2").addEventListener("input",upd);upd();SC.init(10);})();
+</script>
+</body>
+</html>
