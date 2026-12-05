@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そして、補正量が0になるまで補正をくり返す</title>
-<link rel="stylesheet" href="scene.css?v=1796460000">
+<link rel="stylesheet" href="scene.css?v=1796463000">
 </head>
 <body>
 <main>
@@ -21,9 +21,9 @@
 </svg>
 <input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="反復回数">
 <div id="fx" data-tex="\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\Delta\rho_1\\[2pt]\Delta\rho_2\\[2pt]\Delta\rho_3\end{pmatrix}"></div>
-<div id="fl"><p>前の図の連立方程式を解いて補正量を求め、$k$ 回目の推定値に足す。その結果を $k+1$ 回目の推定値とする。</p><ul><li>上付きの $(k)$：$k$ 回目の推定値であることを表す</li><li>$G^{-1}$：前の図の行列 $G$ の逆行列。これを掛けることは、連立方程式を $\Delta x,\Delta y,\Delta b$ について解くことに当たる</li></ul><p>1 回の補正で解に届かないのは、位置を補正すると視線方向 $(u_{ix},u_{iy})$ が変わるためである。</p></div>
+<div id="fl"><ul><li>$(k)$：反復の回数</li><li>$G^{-1}$：$G$ の逆行列</li></ul></div>
 </main>
-<script src="scene.js?v=1796460000"></script>
+<script src="scene.js?v=1796463000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m

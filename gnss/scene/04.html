@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>しかし、受信機の時計に誤差があると距離にも誤差が出る</title>
-<link rel="stylesheet" href="scene.css?v=1796460000">
+<link rel="stylesheet" href="scene.css?v=1796463000">
 </head>
 <body>
 <main>
@@ -12,35 +12,17 @@
 <svg viewBox="0 0 800 500" role="img" aria-label="しかし、受信機の時計に誤差があると距離にも誤差が出る">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="rays"></g><path id="arc" class="thin" stroke="var(--digital)" stroke-width="2"/><line id="gapl" stroke="var(--analog)" stroke-width="5" stroke-linecap="round"/><g id="dots" filter="url(#glow)"></g><g id="sats"></g>
-    <g class="hit"><circle cx="560" cy="250" r="5" fill="var(--out)" filter="url(#glow)"/><text x="560" y="290" text-anchor="middle">受信機</text></g>
-  </g>
-  <g id="ruler"></g>
-  <g class="hit"><text x="24" y="462">時計誤差（未知）</text><text id="vT" class="val" x="24" y="486"></text></g>
-  <g class="hit"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g id="sc"></g>
+  <text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text>
+  <text x="776" y="462" text-anchor="end">距離誤差</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text>
 </svg>
-<input id="s" type="range" min="0" max="6" step="0.25" value="3" aria-label="時計誤差">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 </main>
-<script src="scene.js?v=1796460000"></script>
+<script src="scene.js?v=1796463000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,S=[150,250],R=[560,250],YB=202;   // 衛星と受信機を 1 本の直線の上に置く。YB: 測った距離の線を描く高さ
-  el("line",{x1:S[0],y1:S[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.3},G("rays"));
-  SC.sat(G("sats"),S[0],S[1],null,"衛星");SC.flow(G("dots"),S,R,null,4);
-  // 対数の物差し: 30 cm 〜 300 km
-  var X0=250,X1=560,Y=474,names=["30 cm","3 m","30 m","300 m","3 km","30 km","300 km"];
-  el("line",{x1:X0,y1:Y,x2:X1,y2:Y,stroke:"var(--line)"},G("ruler"));
-  names.forEach(function(t,k){var x=X0+(X1-X0)*k/6,g=el("g",{class:"hit"},G("ruler"));
-    el("rect",{x:x-10,y:Y-14,width:20,height:28,fill:"transparent"},g);el("line",{x1:x,y1:Y-6,x2:x,y2:Y+6,stroke:"var(--dim)"},g);});
-  var mk=el("circle",{cy:Y,r:5,fill:"var(--out)",filter:"url(#glow)"},G("ruler"));
-  function fmtT(ns){return ns<1e3?(+ns.toPrecision(2))+" ナノ秒":ns<1e6?(+(ns/1e3).toPrecision(2))+" マイクロ秒":(+(ns/1e6).toPrecision(2))+" ミリ秒";}
-  function fmtD(m){return m<1?Math.round(m*100)+" cm":m<1e3?(+m.toPrecision(2))+" m":(+(m/1e3).toPrecision(2))+" km";}
-  function upd(){var k=+G("s").value,ns=Math.pow(10,k),px=8+k*14,xe=R[0]+px;
-    // 紫: 受信機が測った距離。橙: そのうち、時計の誤差で長くなった分
-    G("arc").setAttribute("d","M"+S[0]+","+YB+"H"+xe+"M"+S[0]+","+(YB-8)+"v16M"+xe+","+(YB-8)+"v16");
-    var gl=G("gapl");gl.setAttribute("x1",R[0]);gl.setAttribute("y1",YB);gl.setAttribute("x2",xe);gl.setAttribute("y2",YB);
-    mk.setAttribute("cx",X0+(X1-X0)*k/6);G("vT").textContent=fmtT(ns);G("vD").textContent=fmtD(ns*0.299792458);}
+(function(){var G=SC.G,el=SC.el,g=G("sc"),D=SC.line1d(g,false);
+  function upd(){var ns=+G("s").value,bm=Math.round(ns*0.299792458);D.set(bm);SC.err1d(ns,bm);}
   G("s").addEventListener("input",upd);upd();SC.init(4);})();
 </script>
 </body>
