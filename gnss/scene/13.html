@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空間では未知数が1つ増えるので、4機の球に接する球を同じ方法で探す</title>
-<link rel="stylesheet" href="scene.css?v=1796485000">
+<link rel="stylesheet" href="scene.css?v=1796486000">
 </head>
 <body>
 <main>
@@ -22,7 +22,7 @@
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b,\qquad \Delta r_i+\Delta b=\Delta\rho_i"></div>
 <div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から球の中心までの距離</li><li>$b$：球の半径</li><li>$\Delta r_i$：中心を動かしたときに $r_i$ が伸びる長さ</li><li>$\Delta b$：半径に足す長さ</li></ul></div>
 </main>
-<script src="scene.js?v=1796485000"></script>
+<script src="scene.js?v=1796486000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
   // 受信機を原点に置く。視線方向（方位角・仰角）
@@ -42,7 +42,7 @@
   U.forEach(function(u,i){var s=el("g",{class:"hit"},g);
     el("circle",{r:18,fill:"transparent"},s);el("rect",{x:-7,y:-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},s);
     el("line",{x1:-19,y1:0,x2:-7,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);el("line",{x1:7,y1:0,x2:19,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);sats.push(s);});
-  var tr=el("text",{y:CY+5,class:"sym","text-anchor":"end",style:"fill:var(--out)"},g);
+  var tr=el("text",{y:CY+5,class:"sym","text-anchor":"end",style:"fill:var(--analog)"},g);
   var t1=SC.sym(g,{"text-anchor":"middle"},"r","1"),t2=SC.sym(g,{"text-anchor":"middle",style:"fill:var(--digital)"},"ρ","1");
   function draw(){var d="",j;
     for(j=0;j<=48;j++){var a=j/48*2*Math.PI,p=pr([150*Math.cos(a),150*Math.sin(a),0]);d+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}ground.setAttribute("d",d+"Z");

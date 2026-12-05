@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そして、すき間が0になるまで直すと、接する円が求まる</title>
-<link rel="stylesheet" href="scene.css?v=1796485000">
+<link rel="stylesheet" href="scene.css?v=1796486000">
 </head>
 <body>
 <main>
@@ -16,14 +16,14 @@
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
   <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
-  <text x="400" y="462" text-anchor="middle">すき間 <tspan class="sym">Δρ</tspan></text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--analog)"></text>
-  <text x="776" y="462" text-anchor="end">円の半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <text x="400" y="462" text-anchor="middle">すき間 <tspan class="sym">Δρ</tspan></text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--gap)"></text>
+  <text x="776" y="462" text-anchor="end">半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
 <input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
 
 
 </main>
-<script src="scene.js?v=1796485000"></script>
+<script src="scene.js?v=1796486000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
   // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋

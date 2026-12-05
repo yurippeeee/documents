@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796485000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796486000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -59,7 +59,7 @@ var SC=(function(){
   /* 時計誤差 [ナノ秒] と、右下の値 [m] の表示（4〜6 枚目で共通） */
   function err1d(ns,bm){G("vT").textContent=sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=sgn(bm)+Math.abs(bm)+" m";}
   /* 平面の図（9〜11 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、
-     仮の円（緑。中心 x,y と半径 b）と、3 つの円とのすき間（橙）を描く。距離誤差は 36 m に固定する */
+     仮の円（緑。中心 x,y と半径 b）と、3 つの円とのすき間（水色）を描く。半径 b は距離誤差と同じ橙で描く。距離誤差は 36 m に固定する */
   function plane(pg,cl,bl){var R=[330,340],S=[[120,250],[385,50],[660,170]],M=0.299792458/0.42,N=["①","②","③"],BP=36/M,
         rho=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1])+BP;});
     // 仮の円 e=[x,y,b] から、すき間 d[i] = 擬似距離 − (中心までの距離 + b) と、直す量 dx を出す
@@ -68,13 +68,13 @@ var SC=(function(){
       return {d:d,u:u,dx:[A[0][3]/A[0][0],A[1][3]/A[1][1],A[2][3]/A[2][2]]};}
     S.forEach(function(s,i){el("circle",{cx:s[0],cy:s[1],r:rho[i],class:"thin",stroke:"var(--digital)","stroke-width":1.5},pg);});
     var under=el("g",{},pg),gc=el("circle",{fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2},pg),
-        og=S.map(function(){return el("line",{stroke:"var(--analog)","stroke-width":3.5,"stroke-linecap":"round"},pg);});
+        og=S.map(function(){return el("line",{stroke:"var(--gap)","stroke-width":3.5,"stroke-linecap":"round"},pg);});
     S.forEach(function(s,i){sat(pg,s[0],s[1]);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg,N[i]);});
     var dot=el("circle",{r:5,fill:"var(--out)",filter:"url(#glow)"},pg),top=el("g",{},pg);
     // 数式の記号: すき間 Δρ、仮の円の中心（cl）と半径（bl）
-    var rb=el("line",{stroke:"var(--out)","stroke-width":1.4},pg);
-    var gl=S.map(function(s,i){return sym(pg,{"text-anchor":"middle",style:"fill:var(--analog)"},"Δρ",String(i+1));}),
-        tc=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},cl),tb=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},bl);
+    var rb=el("line",{stroke:"var(--analog)","stroke-width":2.5},pg);
+    var gl=S.map(function(s,i){return sym(pg,{"text-anchor":"middle",style:"fill:var(--gap)"},"Δρ",String(i+1));}),
+        tc=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},cl),tb=sym(pg,{"text-anchor":"middle",style:"fill:var(--analog)"},bl);
     function m(v){var r=Math.round(v*M);return sgn(r)+Math.abs(r);}
     return {M:M,S:S,rho:rho,E0:[520,360,25],step:step,under:under,top:top,m:m,
       gaps:function(q){return q.d.map(function(v,i){return N[i]+(m(v)||"0");}).join(" ")+" m";},

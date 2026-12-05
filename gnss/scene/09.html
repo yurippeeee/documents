@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そのため平面では、3機の円に接する円の中心が位置、半径が誤差になる</title>
-<link rel="stylesheet" href="scene.css?v=1796485000">
+<title>そのため平面では、3機の円に接する円の中心が位置、半径が距離誤差になる</title>
+<link rel="stylesheet" href="scene.css?v=1796486000">
 </head>
 <body>
 <main>
-<header><h1>そのため平面では、3機の円に接する円の中心が位置、半径が誤差になる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そのため平面では、3機の円に接する円の中心が位置、半径が誤差になる">
+<header><h1>そのため平面では、3機の円に接する円の中心が位置、半径が距離誤差になる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="そのため平面では、3機の円に接する円の中心が位置、半径が距離誤差になる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
   <text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text>
-  <text x="776" y="462" text-anchor="end">円の半径</text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <text x="776" y="462" text-anchor="end">円の半径</text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 </main>
-<script src="scene.js?v=1796485000"></script>
+<script src="scene.js?v=1796486000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],pg=G("pic"),
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});
-  // 擬似距離の円（衛星が中心）。半径 = 真の距離 + 時計誤差の分
+  // 擬似距離の円（衛星が中心）。半径 = 衛星までの距離 + 距離誤差
   var rg=S.map(function(s,i){return el("circle",{cx:s[0],cy:s[1],class:"thin hit",stroke:"var(--digital)","stroke-width":1.5},pg);}),
       gp=S.map(function(s){return el("line",{x1:R[0],y1:R[1],stroke:"var(--analog)","stroke-width":2.5,"stroke-linecap":"round",class:"hit"},pg);}),
       tv=S.map(function(s,i){SC.sat(pg,s[0],s[1]);return el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg);}),

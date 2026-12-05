@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>接する円を探すには、まず仮の円を置き、3つの円とのすき間を測る</title>
-<link rel="stylesheet" href="scene.css?v=1796485000">
+<link rel="stylesheet" href="scene.css?v=1796486000">
 </head>
 <body>
 <main>
@@ -17,15 +17,15 @@
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
   <text x="24" y="462">擬似距離 <tspan class="sym">ρ</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vP" class="val" x="24" y="486" style="fill:var(--digital)"></text>
   <text x="200" y="462">中心までの距離 <tspan class="sym">r</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vR" class="val" x="200" y="486"></text>
-  <text x="410" y="462">半径 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="410" y="486" style="fill:var(--out)"></text>
+  <text x="410" y="462">半径 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="410" y="486" style="fill:var(--analog)"></text>
   <path d="M160,480h14M368,480h14M500,476h14M500,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-  <text x="776" y="462" text-anchor="end">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
+  <text x="776" y="462" text-anchor="end">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
 </svg>
 <input id="s" type="range" min="300" max="620" step="2" value="520" aria-label="仮の円の位置">
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b"></div>
 <div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li></ul></div>
 </main>
-<script src="scene.js?v=1796485000"></script>
+<script src="scene.js?v=1796486000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
   // 衛星③について: 白い線 r₁（衛星から仮の円の中心まで）、紫の寸法線 ρ₁（擬似距離）

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>次に、3つのすき間から、仮の円の中心と半径の直し方を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796485000">
+<link rel="stylesheet" href="scene.css?v=1796486000">
 </head>
 <body>
 <main>
@@ -15,22 +15,22 @@
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--analog)"></text>
-  <text x="776" y="462" text-anchor="end">半径に足す長さ <tspan class="sym">Δb</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <text x="24" y="462">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--gap)"></text>
+  <text x="776" y="462" text-anchor="end">半径に足す長さ <tspan class="sym">Δb</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
 <input id="s" type="range" min="300" max="620" step="2" value="520" aria-label="仮の円の位置">
 <div id="fx" data-tex="\Delta r_i+\Delta b=\Delta\rho_i"></div>
 <div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$\Delta r_i$：中心を動かしたときに、衛星 $i$ から中心までの距離が伸びる長さ</li><li>$\Delta b$：半径に足す長さ</li></ul></div>
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796485000"></script>
+<script src="scene.js?v=1796486000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
   // 緑の矢印: 中心の補正量。緑の破線: 直した後の円
   var nc=el("circle",{class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},P.under),ar=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round"},P.under);
   // 白い細い線: 衛星から、直した後の中心まで。白い太い線 Δr: そのうち、直す前より伸びた分（点線は縮んだ分）
   var dp=P.S.map(function(){return el("line",{stroke:"var(--ink)","stroke-opacity":.45},P.top);}),dl=P.S.map(function(){return el("line",{stroke:"var(--ink)","stroke-width":4},P.top);}),
-      dt=P.S.map(function(s,i){return SC.sym(P.top,{"text-anchor":"middle"},"Δr",String(i+1));}),tB=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--out)"},"b + Δb"),N=["①","②","③"];
+      dt=P.S.map(function(s,i){return SC.sym(P.top,{"text-anchor":"middle"},"Δr",String(i+1));}),tB=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--analog)"},"b + Δb"),N=["①","②","③"];
   [dp,dl,dt].forEach(function(a){a[0].remove();a[1].remove();});   // 図には衛星③の分だけを描く
   function sg(v){return (v<0?"−":"+")+Math.abs(v);}
   function upd(){var g=[+G("s").value,E0[1],E0[2]],q=P.show(g),t=[g[0]+q.dx[0],g[1]+q.dx[1]],L=Math.hypot(q.dx[0],q.dx[1]),ux=q.dx[0]/(L||1),uy=q.dx[1]/(L||1);
