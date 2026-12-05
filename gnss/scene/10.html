@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>計算で解くには、推定位置を仮に置き、擬似距離との差（残差）を測る</title>
-<link rel="stylesheet" href="scene.css?v=1796466000">
+<link rel="stylesheet" href="scene.css?v=1796469000">
 </head>
 <body>
 <main>
@@ -19,11 +19,11 @@
   <g class="hit"><text x="400" y="462" text-anchor="middle">計算距離</text><text id="vB" class="val" x="400" y="486" text-anchor="middle"></text></g>
   <g class="hit"><text x="776" y="462" text-anchor="end">残差</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
 </svg>
-<input id="s" type="range" min="200" max="600" step="2" value="470" aria-label="推定位置">
+<input id="s" type="range" min="300" max="600" step="2" value="470" aria-label="推定位置">
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-\bigl(r_i+b^{(k)}\bigr),\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2}"></div>
 <div id="fl"><ul><li>$\Delta\rho_i$：残差</li><li>$\rho_i$：擬似距離</li><li>$r_i$：計算距離</li><li>$b^{(k)}$：距離誤差の推定値</li><li>$(x_i,y_i)$：衛星 $i$ の位置</li><li>$(x^{(k)},y^{(k)})$：推定位置</li></ul></div>
 </main>
-<script src="scene.js?v=1796466000"></script>
+<script src="scene.js?v=1796469000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m
@@ -38,8 +38,17 @@
   ring(0,.8);var ln=el("line",{stroke:"var(--ink)","stroke-width":1.4,class:"hit"},pg),
       og=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg);
   sats(0);var gd=el("circle",{cy:330,r:7,class:"hit",fill:"var(--bg)",stroke:"var(--ink)","stroke-width":2},pg);
+  // 線の名前。紫の寸法線: 擬似距離（衛星から円周まで）。白: 計算距離（衛星から推定位置まで）。橙: 残差
+  var dm=el("path",{class:"thin",stroke:"var(--digital)","stroke-width":1.6},pg),
+      tP=el("text",{"text-anchor":"middle",style:"fill:var(--digital)"},pg,"擬似距離"),tQ=el("text",{"text-anchor":"middle",style:"fill:var(--ink)"},pg,"計算距離"),
+      tD=el("text",{"text-anchor":"middle",style:"fill:var(--analog)"},pg,"残差"),tG=el("text",{"text-anchor":"middle"},pg,"推定位置");
+  function at(t,x,y){t.setAttribute("x",x);t.setAttribute("y",y);}
   function upd(){var g=[+G("s").value,330],r=Math.hypot(g[0]-S[0][0],g[1]-S[0][1]),u=[(g[0]-S[0][0])/r,(g[1]-S[0][1])/r],d=rho[0]-r;
     gd.setAttribute("cx",g[0]);put(ln,S[0],g);put(og,g,[g[0]+u[0]*d,g[1]+u[1]*d]);
+    var n=[-u[1],u[0]],a=[S[0][0]-n[0]*18,S[0][1]-n[1]*18],b=[a[0]+u[0]*rho[0],a[1]+u[1]*rho[0]];
+    dm.setAttribute("d","M"+a[0]+","+a[1]+"L"+b[0]+","+b[1]+"M"+(a[0]-n[0]*6)+","+(a[1]-n[1]*6)+"l"+n[0]*12+","+n[1]*12+"M"+(b[0]-n[0]*6)+","+(b[1]-n[1]*6)+"l"+n[0]*12+","+n[1]*12);
+    at(tP,a[0]+u[0]*rho[0]*0.3-n[0]*14,a[1]+u[1]*rho[0]*0.3-n[1]*14);at(tQ,S[0][0]+u[0]*r*0.45+n[0]*26,S[0][1]+u[1]*r*0.45+n[1]*26);
+    at(tD,g[0]+u[0]*d/2+n[0]*30,g[1]+u[1]*d/2+n[1]*30);at(tG,g[0],g[1]-34);
     G("vA").textContent=Math.round(rho[0]*M)+" m";G("vB").textContent=Math.round(r*M)+" m";G("vC").textContent=sm(d)||"0 m";if(!Math.round(d*M))G("vC").textContent="0 m";}
   G("s").addEventListener("input",upd);upd();SC.init(10);})();
 </script>

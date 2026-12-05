@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796466000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796469000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -39,18 +39,18 @@ var SC=(function(){
         if(fl)[].forEach.call(fl.querySelectorAll("p,li"),function(b){var parts=b.textContent.split("$");b.textContent="";parts.forEach(function(q,i){if(i%2){var sp=document.createElement("span");katex.render(q,sp,{throwOnError:false});b.appendChild(sp);}else b.appendChild(document.createTextNode(q));});});};
       document.head.appendChild(sc);}
     requestAnimationFrame(frame);}
-  /* 直線の上の図（4〜6 枚目）の共通の部品。1 px を 1 m として、衛星・受信機・測った距離の帯（紫）・誤差の分（橙）を描く。
+  /* 直線の上の図（4〜6 枚目）の共通の部品。1 px を 1 m として、衛星・受信機・測った距離である擬似距離の帯（紫）・そのうち誤差の分（橙）を描く。
      two: 右側にも衛星を置く。戻り値の set(bm) に距離誤差 [m] を渡すと、帯の長さを合わせる */
   function line1d(g,two){var XA=150,L=440,XB=XA+L,DA=170,DB=L-DA,Y=130,XR=XA+DA,W={fill:"none",stroke:"var(--digital)","stroke-width":1.4,height:22,rx:3},O={fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,height:22,rx:3};
     function mk(a,y){var o={y:y};for(var k in a)o[k]=a[k];return el("rect",o,g);}
     el("line",{x1:XA,y1:Y,x2:XB,y2:Y,stroke:"var(--line)"},g);sat(g,XA,Y);if(two)sat(g,XB,Y);
     var dg=el("g",{filter:"url(#glow)"},g);flow(dg,[XA,Y],[XR,Y]);if(two)flow(dg,[XB,Y],[XR,Y]);
     el("circle",{cx:XR,cy:Y,r:7,class:"thin",stroke:"var(--ink)",fill:"var(--bg)"},g);
-    var bA=mk(W,170),oA=mk(O,170),tA=el("text",{x:XA+8,y:187,class:"val"},g),bB=two?mk(W,202):null,oB=two?mk(O,202):null,tB=two?el("text",{x:XB-8,y:219,class:"val","text-anchor":"end"},g):null;
+    var bA=mk(W,170),oA=mk(O,170),tA=el("text",{x:XA+6,y:186,class:"val",style:"font-size:15px"},g),bB=two?mk(W,202):null,oB=two?mk(O,202):null,tB=two?el("text",{x:XB-6,y:218,class:"val","text-anchor":"end",style:"font-size:15px"},g):null;
     el("line",{x1:XR,y1:Y+8,x2:XR,y2:two?234:202,stroke:"var(--ink)","stroke-dasharray":"2 4"},g);
     return {XA:XA,XB:XB,XR:XR,Y:Y,L:L,DA:DA,DB:DB,set:function(bm){var w=Math.abs(bm),da=bm>=0?"":"4 4";
-      bA.setAttribute("x",XA);bA.setAttribute("width",DA+bm);oA.setAttribute("x",Math.min(XR,XR+bm));oA.setAttribute("width",w);oA.setAttribute("stroke-dasharray",da);tA.textContent=(DA+bm)+" m";
-      if(two){bB.setAttribute("x",XB-DB-bm);bB.setAttribute("width",DB+bm);oB.setAttribute("x",Math.min(XR,XR-bm));oB.setAttribute("width",w);oB.setAttribute("stroke-dasharray",da);tB.textContent=(DB+bm)+" m";}}};}
+      bA.setAttribute("x",XA);bA.setAttribute("width",DA+bm);oA.setAttribute("x",Math.min(XR,XR+bm));oA.setAttribute("width",w);oA.setAttribute("stroke-dasharray",da);tA.textContent="擬似距離 "+(DA+bm)+" m";
+      if(two){bB.setAttribute("x",XB-DB-bm);bB.setAttribute("width",DB+bm);oB.setAttribute("x",Math.min(XR,XR-bm));oB.setAttribute("width",w);oB.setAttribute("stroke-dasharray",da);tB.textContent="擬似距離 "+(DB+bm)+" m";}}};}
   /* 時計誤差 [ナノ秒] と、右下の値 [m] の表示（4〜6 枚目で共通） */
   function err1d(ns,bm){G("vT").textContent=sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=sgn(bm)+Math.abs(bm)+" m";}
   return {G:G,el:el,sat:sat,flow:flow,tick:tick,sgn:sgn,init:init,still:still,line1d:line1d,err1d:err1d};
