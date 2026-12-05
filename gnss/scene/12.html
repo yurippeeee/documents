@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そして、すき間が0になるまで直すと、接する円が求まる</title>
-<link rel="stylesheet" href="scene.css?v=1796483000">
+<link rel="stylesheet" href="scene.css?v=1796485000">
 </head>
 <body>
 <main>
@@ -14,7 +14,7 @@
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
   <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
   <text x="400" y="462" text-anchor="middle">すき間 <tspan class="sym">Δρ</tspan></text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--analog)"></text>
   <text x="776" y="462" text-anchor="end">円の半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
@@ -23,7 +23,7 @@
 
 
 </main>
-<script src="scene.js?v=1796483000"></script>
+<script src="scene.js?v=1796485000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
   // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋

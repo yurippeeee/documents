@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796483000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796485000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -80,7 +80,7 @@ var SC=(function(){
       gaps:function(q){return q.d.map(function(v,i){return N[i]+(m(v)||"0");}).join(" ")+" m";},
       show:function(e){var q=step(e);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);
-          var h=q.d[i]/2,sd=i==1?-1:1;gl[i].setAttribute("x",Math.max(30,Math.min(770,a[0]+q.u[i][0]*h-sd*q.u[i][1]*20)));gl[i].setAttribute("y",Math.max(20,Math.min(440,a[1]+q.u[i][1]*h+sd*q.u[i][0]*20+5)));});
+          var h=q.d[i]/2,sd=i==1?-1:1;gl[i].setAttribute("x",Math.max(30,Math.min(770,a[0]+q.u[i][0]*h-sd*q.u[i][1]*20)));gl[i].setAttribute("y",Math.max(20,Math.min(530,a[1]+q.u[i][1]*h+sd*q.u[i][0]*20+5)));});
         var b=Math.abs(e[2]);tc.setAttribute("x",e[0]);tc.setAttribute("y",e[1]-b-10);tb.setAttribute("text-anchor","start");tb.setAttribute("x",e[0]+b+8);tb.setAttribute("y",e[1]-4);rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+b);rb.setAttribute("y2",e[1]);return q;}};}
   return {G:G,el:el,sat:sat,flow:flow,tick:tick,sgn:sgn,init:init,still:still,line1d:line1d,err1d:err1d,plane:plane,sym:sym};
 })();

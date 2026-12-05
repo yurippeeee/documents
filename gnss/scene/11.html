@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>次に、3つのすき間から、仮の円の中心と半径の直し方を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796483000">
+<link rel="stylesheet" href="scene.css?v=1796485000">
 </head>
 <body>
 <main>
@@ -14,7 +14,7 @@
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
   <text x="24" y="462">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--analog)"></text>
   <text x="776" y="462" text-anchor="end">半径に足す長さ <tspan class="sym">Δb</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
@@ -23,7 +23,7 @@
 <div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$\Delta r_i$：中心を動かしたときに、衛星 $i$ から中心までの距離が伸びる長さ</li><li>$\Delta b$：半径に足す長さ</li></ul></div>
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796483000"></script>
+<script src="scene.js?v=1796485000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
   // 緑の矢印: 中心の補正量。緑の破線: 直した後の円
@@ -40,7 +40,7 @@
     P.S.forEach(function(sv,i){var u=q.u[i],pr=u[0]*q.dx[0]+u[1]*q.dx[1],rn=Math.hypot(t[0]-sv[0],t[1]-sv[1]),w=[(t[0]-sv[0])/rn,(t[1]-sv[1])/rn],a=[t[0]-w[0]*pr,t[1]-w[1]*pr],sd=i==1?-1:1,gm=Math.round(q.d[i]*P.M);
       if(i==2){dp[i].setAttribute("x1",sv[0]);dp[i].setAttribute("y1",sv[1]);dp[i].setAttribute("x2",pr<0?a[0]:t[0]);dp[i].setAttribute("y2",pr<0?a[1]:t[1]);
       dl[i].setAttribute("x1",a[0]);dl[i].setAttribute("y1",a[1]);dl[i].setAttribute("x2",t[0]);dl[i].setAttribute("y2",t[1]);dl[i].setAttribute("stroke-dasharray",pr<0?"3 4":"");
-      dt[i].setAttribute("x",Math.max(30,Math.min(770,(a[0]+t[0])/2+sd*w[1]*18)));dt[i].setAttribute("y",Math.max(20,Math.min(440,(a[1]+t[1])/2-sd*w[0]*18+5)));}
+      dt[i].setAttribute("x",Math.max(30,Math.min(770,(a[0]+t[0])/2+sd*w[1]*18)));dt[i].setAttribute("y",Math.max(20,Math.min(530,(a[1]+t[1])/2-sd*w[0]*18+5)));}
       h+="<div>"+N[i]+" <b>"+sg(gm-bm)+"</b> + <b class=\"o\">"+sg(bm)+"</b> = <b class=\"a\">"+sg(gm)+"</b> m</div>";});
     G("calc").innerHTML=h;tB.setAttribute("x",t[0]);tB.setAttribute("y",t[1]+Math.abs(g[2]+q.dx[2])+20);
     G("vA").textContent=P.gaps(q);G("vC").textContent=sg(bm)+" m";}
