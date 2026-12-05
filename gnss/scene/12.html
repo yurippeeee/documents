@@ -3,50 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そして、補正量が0になるまで補正をくり返す</title>
-<link rel="stylesheet" href="scene.css?v=1796469000">
+<title>そして、すき間が0になるまで直すと、接する円が求まる</title>
+<link rel="stylesheet" href="scene.css?v=1796472000">
 </head>
 <body>
 <main>
-<header><h1>そして、補正量が0になるまで補正をくり返す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そして、補正量が0になるまで補正をくり返す">
+<header><h1>そして、すき間が0になるまで直すと、接する円が求まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="そして、すき間が0になるまで直すと、接する円が求まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(60,16) scale(0.85)"></g></g>
-  <g class="hit"><text x="24" y="462">反復回数</text><text id="vA" class="val" x="24" y="486"></text></g>
-  <g class="hit"><text x="400" y="462" text-anchor="middle">補正量</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text></g>
-  <g class="hit"><text x="776" y="462" text-anchor="end">距離誤差</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
+  <text x="400" y="462" text-anchor="middle">すき間</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--analog)"></text>
+  <text x="776" y="462" text-anchor="end">円の半径</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
-<input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="反復回数">
+<input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
 <div id="fx" data-tex="\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\Delta\rho_1\\[2pt]\Delta\rho_2\\[2pt]\Delta\rho_3\end{pmatrix}"></div>
-<div id="fl"><ul><li>$(k)$：反復の回数</li><li>$G^{-1}$：$G$ の逆行列</li></ul></div>
+<div id="fl"><ul><li>$(k)$：くり返しの回数</li><li>$G^{-1}$：$G$ の逆行列</li></ul></div>
 </main>
-<script src="scene.js?v=1796469000"></script>
+<script src="scene.js?v=1796472000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
-      d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m
-  function sm(v){var r=Math.round(v*M);return (r>0?"+":r<0?"−":"")+Math.abs(r)+" m";}
-  function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  // 推定値 e=[x,y,b] から、残差 d[i] = 擬似距離 − (計算した距離 + b) と、補正量 dx を出す
-  function step(e){var A=[],d=[],u=[];S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]);u.push([(e[0]-s[0])/r,(e[1]-s[1])/r]);A.push([u[i][0],u[i][1],1,rho[i]-(r+e[2])]);d.push(rho[i]-(r+e[2]));});
-    for(var c=0;c<3;c++){var p=c;for(var r2=c+1;r2<3;r2++)if(Math.abs(A[r2][c])>Math.abs(A[p][c]))p=r2;var t=A[c];A[c]=A[p];A[p]=t;for(r2=0;r2<3;r2++)if(r2!==c){var f=A[r2][c]/A[c][c];for(var k=c;k<4;k++)A[r2][k]-=f*A[c][k];}}
-    return {d:d,u:u,dx:[A[0][3]/A[0][0],A[1][3]/A[1][1],A[2][3]/A[2][2]]};}
-  function sats(only){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1]),o=(only!=null&&i!==only)?.25:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
-  function ring(i,op){return el("circle",{cx:S[i][0],cy:S[i][1],r:rho[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":op},pg);}
-  [0,1,2].forEach(function(i){ring(i,.4);});
-  var E=[[520,380,0]],DL=[0];for(var k=0;k<5;k++){var q=step(E[k]);E.push([E[k][0]+q.dx[0],E[k][1]+q.dx[1],E[k][2]+q.dx[2]]);DL.push(Math.hypot(q.dx[0],q.dx[1]));}
-  var tr=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8},pg),
-      gc=el("circle",{class:"hit",fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":1.6},pg),
-      og=S.map(function(s,i){return el("line",{stroke:"var(--analog)","stroke-width":3.5,"stroke-linecap":"round",class:"hit"},pg);});
-  sats();var ds=E.map(function(e,i){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)",class:"hit"},pg);}),
-      cur=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)"},pg);
-  function upd(){var n=+G("s").value,e=E[n],q=step(e),d="";for(var i=0;i<=n;i++)d+=(i?"L":"M")+E[i][0].toFixed(1)+","+E[i][1].toFixed(1);tr.setAttribute("d",d);
-    ds.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});cur.setAttribute("cx",e[0]);cur.setAttribute("cy",e[1]);
-    gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));
-    og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];put(l,a,[a[0]+q.u[i][0]*q.d[i],a[1]+q.u[i][1]*q.d[i]]);});
-    G("vA").textContent=n+" 回";G("vB").textContent=n?(DL[n]*M<10?(DL[n]*M).toFixed(1):Math.round(DL[n]*M))+" m":"—";G("vC").textContent=(e[2]*M<0?"−":"")+Math.abs(e[2]*M).toFixed(Math.abs(e[2]*M)<100?1:0)+" m";}
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic")),E0=P.E0;
+  // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋
+  var E=[E0];for(var k=0;k<5;k++){var q0=P.step(E[k]);E.push([E[k][0]+q0.dx[0],E[k][1]+q0.dx[1],E[k][2]+q0.dx[2]]);}
+  var tr=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8},P.under),ds=E.map(function(e){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)"},P.under);});
+  function upd(){var n=+G("s").value,e=E[n],q=P.show(e),d="";for(var i=0;i<=n;i++)d+=(i?"L":"M")+E[i][0].toFixed(1)+","+E[i][1].toFixed(1);tr.setAttribute("d",d);
+    ds.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});
+    G("vA").textContent=n+" 回";G("vB").textContent=P.gaps(q);G("vC").textContent=Math.round(e[2]*P.M)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(12);})();
 </script>
 </body>

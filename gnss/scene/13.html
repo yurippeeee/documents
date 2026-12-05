@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>空間では未知数が1つ増えるので、衛星が4機要る</title>
-<link rel="stylesheet" href="scene.css?v=1796469000">
+<title>空間では未知数が1つ増えるので、4機の球に接する球を同じ方法で探す</title>
+<link rel="stylesheet" href="scene.css?v=1796472000">
 </head>
 <body>
 <main>
-<header><h1>空間では未知数が1つ増えるので、衛星が4機要る</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="空間では未知数が1つ増えるので、衛星が4機要る">
+<header><h1>空間では未知数が1つ増えるので、4機の球に接する球を同じ方法で探す</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="空間では未知数が1つ増えるので、4機の球に接する球を同じ方法で探す">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
@@ -20,9 +20,9 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 <div id="fx" data-tex="\begin{gathered}\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]z^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]z^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\rho_1-\hat\rho_1\\[2pt]\rho_2-\hat\rho_2\\[2pt]\rho_3-\hat\rho_3\\[2pt]\rho_4-\hat\rho_4\end{pmatrix}\\[8pt]\hat\rho_i=r_i+b^{(k)},\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2+\bigl(z_i-z^{(k)}\bigr)^2}\end{gathered}"></div>
-<div id="fl"><ul><li>$\rho_i$：擬似距離</li><li>$\hat\rho_i$：擬似距離の計算値</li><li>$r_i$：計算距離</li><li>$(x_i,y_i,z_i)$：衛星 $i$ の位置</li><li>$G$：$i$ 行目が $\bigl((x^{(k)}-x_i)/r_i,\ \ (y^{(k)}-y_i)/r_i,\ \ (z^{(k)}-z_i)/r_i,\ \ 1\bigr)$ の行列</li></ul></div>
+<div id="fl"><ul><li>$\rho_i-\hat\rho_i$：すき間</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の球の中心までの距離</li><li>$b$：仮の球の半径</li><li>$(x_i,y_i,z_i)$：衛星 $i$ の位置</li><li>$(x,y,z)$：仮の球の中心</li><li>$(k)$：くり返しの回数</li><li>$G$：$i$ 行目が $\bigl((x^{(k)}-x_i)/r_i,\ \ (y^{(k)}-y_i)/r_i,\ \ (z^{(k)}-z_i)/r_i,\ \ 1\bigr)$ の行列</li></ul></div>
 </main>
-<script src="scene.js?v=1796469000"></script>
+<script src="scene.js?v=1796472000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
   // 受信機を原点に置く。視線方向（方位角・仰角）
