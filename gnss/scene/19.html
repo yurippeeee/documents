@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>なお、衛星の総数によって、4機以上見える時間が変わる</title>
-<link rel="stylesheet" href="scene.css?v=1796445000">
+<link rel="stylesheet" href="scene.css?v=1796448000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="衛星の総数を変えて、1 日のうち 4 機以上の衛星が見える時間の割合を確かめる">なお、衛星の総数によって、4機以上見える時間が変わる</h1></header>
+<header><h1>なお、衛星の総数によって、4機以上見える時間が変わる</h1></header>
 <svg viewBox="0 0 800 500" role="img" aria-label="なお、衛星の総数によって、4機以上見える時間が変わる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -17,32 +17,32 @@
 
   <g clip-path="url(#cp)">
     <g id="orb"></g>
-    <text x="215" y="22" text-anchor="middle" class="hit" data-tip="宇宙から見た軌道の図。立体的に見えるように、見る向きをゆっくり回している">軌道</text>
-    <text x="590" y="22" text-anchor="middle" class="hit" data-tip="天空図。受信機から見える衛星の方向を、点で示す。左の図で受信機と線で結ばれた衛星が、ここに現れる">天空図</text>
-    <circle cx="590" cy="215" r="150" class="thin hit" stroke="var(--ink)" data-tip="天空図。外周が地平線、中心が天頂"/>
+    <text x="215" y="22" text-anchor="middle" class="hit">軌道</text>
+    <text x="590" y="22" text-anchor="middle" class="hit">天空図</text>
+    <circle cx="590" cy="215" r="150" class="thin hit" stroke="var(--ink)"/>
     <circle cx="590" cy="215" r="100" class="thin" stroke="var(--line)"/><circle cx="590" cy="215" r="50" class="thin" stroke="var(--line)"/>
     <g id="svs" filter="url(#glow)"></g>
     <text id="cnt" class="val" x="590" y="222" text-anchor="middle" style="font-size:30px"></text>
   </g>
-  <g id="strip" class="hit" data-tip="24 時間の時間軸。緑は、4 機以上の衛星が見える時間帯である"></g><line id="cur" y1="400" y2="428" stroke="var(--ink)" stroke-width="1.5"/>
-  <g class="hit" data-tip="衛星の総数。6 つの軌道面に、同じ数ずつ等間隔に並べている"><text x="24" y="462">衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="1 日のうち、4 機以上の衛星が見える時間の割合"><text x="776" y="462" text-anchor="end">4機以上見える時間</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g id="strip" class="hit"></g><line id="cur" y1="400" y2="428" stroke="var(--ink)" stroke-width="1.5"/>
+  <g class="hit"><text x="24" y="462">衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">4機以上見える時間</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数" data-tip="衛星の数を変える。実際の GPS は、6 つの軌道面に 24 機を置く配置を基本とし、それより多い数で運用している">
+<input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数">
 </main>
-<script src="scene.js?v=1796445000"></script>
+<script src="scene.js?v=1796448000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[590,215],RR=150,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
   var OC=[215,215],OK=165/26560,CAM=-50*D,TL=24*D,og=G("orb");
   // 宇宙に固定した向きから見た図への写し方（地球は自転し、軌道の面は動かない）
   function pr(p){var r=-p[0]*Math.sin(CAM)+p[1]*Math.cos(CAM),d=p[0]*Math.cos(CAM)+p[1]*Math.sin(CAM);return [OC[0]+r*OK,OC[1]-(p[2]*Math.cos(TL)-d*Math.sin(TL))*OK,d];}
   function orbp(O,u){return [A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),A*Math.sin(u)*Math.sin(INC)];}
-  var op=[];for(var p6=0;p6<6;p6++)op.push(el("path",{class:"thin hit",stroke:"var(--line)","stroke-width":1,"data-tip":"軌道。高さは約 20 200 km、赤道面からの傾きは 55°、1 周は約 12 時間である"},og));
+  var op=[];for(var p6=0;p6<6;p6++)op.push(el("path",{class:"thin hit",stroke:"var(--line)","stroke-width":1},og));
   function rings(){op.forEach(function(e,k){var dd="";for(var j=0;j<=72;j++){var q=pr(orbp(k*60*D,j*5*D));dd+=(j?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}e.setAttribute("d",dd);});}
   var lines=[],od=[];for(var i0=0;i0<30;i0++)lines.push(el("line",{stroke:"var(--analog)","stroke-opacity":.55},og));
-  el("circle",{cx:OC[0],cy:OC[1],r:RE*OK,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.2,class:"hit","data-tip":"地球。約 24 時間で 1 回自転する"},og);
-  for(i0=0;i0<30;i0++)od.push(el("circle",{class:"hit","data-tip":"衛星。橙は、受信機から見えている衛星"},og));
-  var rd=el("circle",{r:4,fill:"var(--out)",class:"hit","data-tip":"受信機。地球の自転とともに動く"},og);
+  el("circle",{cx:OC[0],cy:OC[1],r:RE*OK,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.2,class:"hit"},og);
+  for(i0=0;i0<30;i0++)od.push(el("circle",{class:"hit"},og));
+  var rd=el("circle",{r:4,fill:"var(--out)",class:"hit"},og);
   var rx=[RE*Math.cos(LAT)*Math.cos(LON),RE*Math.cos(LAT)*Math.sin(LON),RE*Math.sin(LAT)];
   function elaz(s,t){var u=s.u0+W*t,O=s.O-WE*t,x=A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),y=A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),z=A*Math.sin(u)*Math.sin(INC);
     var dx=x-rx[0],dy=y-rx[1],dz=z-rx[2],e=-Math.sin(LON)*dx+Math.cos(LON)*dy,n=-Math.sin(LAT)*Math.cos(LON)*dx-Math.sin(LAT)*Math.sin(LON)*dy+Math.cos(LAT)*dz,

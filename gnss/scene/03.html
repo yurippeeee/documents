@@ -3,43 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>まず、電波の届く時間から衛星までの距離を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796445000">
+<title>まず、電波の届く時間に速さを掛けて衛星までの距離を求める</title>
+<link rel="stylesheet" href="scene.css?v=1796448000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="伝搬時間は、電波が衛星を出てから受信機に届くまでの時間である。これに電波の速さを掛けると、衛星までの距離になる">まず、電波の届く時間から衛星までの距離を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="まず、電波の届く時間から衛星までの距離を求める">
+<header><h1>まず、電波の届く時間に速さを掛けて衛星までの距離を求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="まず、電波の届く時間に速さを掛けて衛星までの距離を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
 
   <g id="sc"></g>
-  <g class="hit" data-tip="伝搬時間 = 受信時刻 − 送信時刻"><text x="24" y="462">届く時間（伝搬時間）</text><text class="val" x="24" y="486"><tspan id="vC"></tspan></text></g>
-  <g class="hit" data-tip="電波の速さ。光の速さと同じで、一定である"><text x="400" y="462" text-anchor="middle">電波の速さ</text><text class="val" x="400" y="486" text-anchor="middle">30万 km/秒</text></g>
+  <g class="hit"><text x="24" y="462">届く時間（伝搬時間）</text><text class="val" x="24" y="486"><tspan id="vC"></tspan></text></g>
+  <g class="hit"><text x="400" y="462" text-anchor="middle">電波の速さ</text><text class="val" x="400" y="486" text-anchor="middle">30万 km/秒</text></g>
   <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-  <g class="hit" data-tip="衛星までの距離 = 伝搬時間 × 電波の速さ。電波は 1 ミリ秒に約 300 km 進む"><text x="776" y="462" text-anchor="end">衛星までの距離</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">衛星までの距離</text><text id="vD" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="20200" max="25800" step="200" value="22000" aria-label="衛星までの距離" data-tip="衛星までの距離を変えると、伝搬時間が距離に比例して変わる">
+<input id="s" type="range" min="20200" max="25800" step="200" value="22000" aria-label="衛星までの距離">
 <div id="fx" data-tex="\rho_i=c\,(t_r-t_{s,i}),\qquad c=299\,792\,458\ \mathrm{m/s}"></div>
 <div id="fl"><p>衛星までの距離は、伝搬時間に電波の速さを掛けた値である。伝搬時間は、受信時刻から送信時刻を引いて求める。</p><ul><li>$\rho_i$：受信機が測定した、衛星 $i$ までの距離</li><li>$c$：電波の速さ</li><li>$t_r$：受信時刻。受信機の時計で読む</li><li>$t_{s,i}$：衛星 $i$ の送信時刻。衛星が電波に載せて送ってくる</li></ul><p>受信機の時計に誤差があると、$\rho_i$ にも誤差が含まれる。誤差を含んだままのこの距離を、擬似距離という。</p></div>
 </main>
-<script src="scene.js?v=1796445000"></script>
+<script src="scene.js?v=1796448000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),XR=690,Y=210,K=0.022,C=299.792458,d=22000,t0=null,SPD=7;   // K: 1 km を何 px に描くか。SPD: 1 秒に進める時間 [ms]
   el("line",{x1:60,y1:Y,x2:XR,y2:Y,stroke:"var(--line)"},g);
-  var bar=el("line",{y1:Y+62,y2:Y+62,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit","data-tip":"電波がここまでに進んだ距離"},g);
-  var sat=SC.sat(g,0,0,"衛星。送信時刻を電波に載せて送る");
-  var rx=el("g",{class:"hit","data-tip":"受信機。電波が届いた時刻を、自分の時計で読む"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);
-  function clock(x,tip){var c=el("g",{class:"hit","data-tip":tip},g);el("rect",{x:x-92,y:Y+18,width:184,height:24,rx:5,fill:"var(--bg)",stroke:"var(--digital)"},c);
+  var bar=el("line",{y1:Y+62,y2:Y+62,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit"},g);
+  var sat=SC.sat(g,0,0);
+  var rx=el("g",{class:"hit"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:6,fill:"var(--out)",filter:"url(#glow)"},rx);
+  function clock(x,tip){var c=el("g",{class:"hit"},g);el("rect",{x:x-92,y:Y+18,width:184,height:24,rx:5,fill:"var(--bg)",stroke:"var(--digital)"},c);
     return [c,el("text",{x:x,y:Y+35,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none"},c)];}
   var cr=clock(XR,"受信機の時計が示す時刻。電波が届いた瞬間の値が、受信時刻である");
-  var stamp=el("g",{class:"hit","data-tip":"電波に載っている送信時刻。衛星の時計で読んだ値である"},g);el("rect",{width:184,height:22,rx:4,y:-44,x:-92,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
+  var stamp=el("g",{class:"hit"},g);el("rect",{width:184,height:22,rx:4,y:-44,x:-92,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
   var st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none;fill:var(--digital)"},stamp);function hms(ms){return "12時0分0秒 "+ms+" ミリ秒";}
   var dot=el("circle",{r:5,fill:"var(--analog)",filter:"url(#glow)"},g);
   // 10 ms（約 3000 km）ごとの目盛。点が同じ調子で通り過ぎるので、速さが一定だと分かる
-  var tk=el("g",{class:"hit","data-tip":"10 ミリ秒ごとの目盛。電波は一定の速さで進む"},g);for(var q=0;q<=8;q++)el("line",{x1:XR-q*10*C*K,x2:XR-q*10*C*K,y1:Y-5,y2:Y+5,stroke:"var(--dim)"},tk);
+  var tk=el("g",{class:"hit"},g);for(var q=0;q<=8;q++)el("line",{x1:XR-q*10*C*K,x2:XR-q*10*C*K,y1:Y-5,y2:Y+5,stroke:"var(--dim)"},tk);
   function upd(){d=+G("s").value;t0=null;sat.setAttribute("transform","translate("+(XR-d*K).toFixed(1)+","+Y+")");}
   SC.tick(function(t){if(t0==null)t0=t;var T=d/C,u=((t-t0)/1000*SPD)%(T+10),e=Math.min(u,T);if(SC.still)e=T;
     var xs=XR-d*K,x=xs+e*C*K;dot.setAttribute("cx",x);dot.setAttribute("cy",Y);stamp.setAttribute("transform","translate("+x.toFixed(1)+","+Y+")");

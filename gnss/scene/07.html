@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ただし、距離の誤差はどの衛星でも同じになる</title>
-<link rel="stylesheet" href="scene.css?v=1796445000">
+<title>ただし時計は1つなので、距離の誤差はどの衛星でも同じになる</title>
+<link rel="stylesheet" href="scene.css?v=1796448000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="受信機は、どの衛星の受信時刻も 1 つの時計で読む。そのため、時計誤差による距離誤差は、どの衛星でも等しい">ただし、距離の誤差はどの衛星でも同じになる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="ただし、距離の誤差はどの衛星でも同じになる">
+<header><h1>ただし時計は1つなので、距離の誤差はどの衛星でも同じになる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="ただし時計は1つなので、距離の誤差はどの衛星でも同じになる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
@@ -17,13 +17,13 @@
 
   <g id="sc"></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="受信機の時計誤差" data-tip="時計誤差を変えると、3 つの擬似距離が同じ長さだけ変わる">
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="受信機の時計誤差">
 </main>
-<script src="scene.js?v=1796445000"></script>
+<script src="scene.js?v=1796448000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),XR=560,KM=1.6,D=[163,211,265],N=["①","②","③"],bars=[],tails=[],vals=[];
   // 受信機は 1 つ。どの衛星の電波も、同じ 1 つの時計で届いた時刻を読む
-  var rx=el("g",{class:"hit","data-tip":"受信機。どの衛星の受信時刻も、1 つの時計で読む"},g);
+  var rx=el("g",{class:"hit"},g);
   el("line",{x1:XR,y1:70,x2:XR,y2:352,stroke:"var(--out)","stroke-width":2},rx);
   el("rect",{x:XR-52,y:352,width:104,height:30,rx:6,fill:"var(--bg)",stroke:"var(--digital)","stroke-width":1.4},rx);
   var ct=el("text",{x:XR,y:373,"text-anchor":"middle",class:"val",style:"stroke:none"},rx);
@@ -31,9 +31,9 @@
   var dg=el("g",{filter:"url(#glow)"},g);
   D.forEach(function(d,i){var y=110+i*85,xs=XR-d*KM;
     el("line",{x1:xs,y1:y,x2:XR,y2:y,stroke:"var(--analog)","stroke-opacity":.3},g);SC.flow(dg,[xs,y],[XR,y]);
-    SC.sat(g,xs,y,"衛星"+N[i]+"。送信時刻を電波に載せて送る",N[i],"end");
-    bars.push(el("rect",{x:xs,y:y+16,height:14,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit","data-tip":"衛星"+N[i]+"までの擬似距離。（受信時刻 − 送信時刻）× 電波の速さ"},g));
-    tails.push(el("rect",{y:y+16,height:14,rx:3,fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,class:"hit","data-tip":"距離誤差 = 時計誤差 × 電波の速さ。どの衛星でも等しい"},g));
+    SC.sat(g,xs,y,null,N[i],"end");
+    bars.push(el("rect",{x:xs,y:y+16,height:14,rx:3,fill:"none",stroke:"var(--digital)","stroke-width":1.4,class:"hit"},g));
+    tails.push(el("rect",{y:y+16,height:14,rx:3,fill:"rgba(255,157,60,.3)",stroke:"var(--analog)","stroke-width":1.2,class:"hit"},g));
     vals.push(el("text",{y:y+29,class:"val"},g));});
   function upd(){var ns=+G("s").value,bm=Math.round(ns*0.299792458),w=Math.abs(bm)*KM;
     ct.textContent=SC.sgn(ns)+Math.abs(ns)+" ナノ秒";

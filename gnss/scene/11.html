@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>計算で解くには、まず残差で推定位置のずれを測る</title>
-<link rel="stylesheet" href="scene.css?v=1796445000">
+<title>計算で解くには、推定位置を仮に置き、擬似距離との差（残差）を測る</title>
+<link rel="stylesheet" href="scene.css?v=1796448000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="残差は、測定した擬似距離から計算距離を引いた値である。推定位置が、衛星と結ぶ向き（視線方向）にどれだけずれているかを表す">計算で解くには、まず残差で推定位置のずれを測る</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="計算で解くには、まず残差で推定位置のずれを測る">
+<header><h1>計算で解くには、推定位置を仮に置き、擬似距離との差（残差）を測る</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="計算で解くには、推定位置を仮に置き、擬似距離との差（残差）を測る">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(60,16) scale(0.85)"></g></g>
-  <g class="hit" data-tip="受信機が測定した、衛星①までの擬似距離"><text x="24" y="462">擬似距離</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit" data-tip="計算距離。推定位置と衛星①の位置から計算した距離"><text x="400" y="462" text-anchor="middle">計算距離</text><text id="vB" class="val" x="400" y="486" text-anchor="middle"></text></g>
-  <g class="hit" data-tip="残差 = 擬似距離 − 計算距離。橙の線の長さ"><text x="776" y="462" text-anchor="end">残差</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
+  <g class="hit"><text x="24" y="462">擬似距離</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit"><text x="400" y="462" text-anchor="middle">計算距離</text><text id="vB" class="val" x="400" y="486" text-anchor="middle"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">残差</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text></g>
 </svg>
-<input id="s" type="range" min="200" max="600" step="2" value="470" aria-label="推定位置" data-tip="推定位置を動かすと、残差が変わる。擬似距離の円周上では、残差が 0 になる">
+<input id="s" type="range" min="200" max="600" step="2" value="470" aria-label="推定位置">
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-\bigl(r_i+b^{(k)}\bigr),\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2}"></div>
 <div id="fl"><p>残差は、測定した擬似距離から、推定値で計算した擬似距離を引いた値である。</p><ul><li>$\Delta\rho_i$：衛星 $i$ の残差</li><li>$\rho_i$：測定した擬似距離</li><li>$r_i$：計算距離。推定位置と衛星 $i$ の位置から計算する</li><li>$b^{(k)}$：距離誤差の推定値。この図では 0 とする</li><li>$(x_i,y_i)$：衛星 $i$ の位置</li><li>$(x^{(k)},y^{(k)})$：推定位置</li></ul><p>上付きの $(k)$ は、$k$ 回目の推定値であることを表す。推定をくり返す手順は 13 枚目で扱う。</p></div>
 </main>
-<script src="scene.js?v=1796445000"></script>
+<script src="scene.js?v=1796448000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],BP=36/M,
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rho=d0.map(function(d){return d+BP;});   // rho: 擬似距離 [px]。真の距離 + 距離誤差 36 m
@@ -33,11 +33,11 @@
   function step(e){var A=[],d=[],u=[];S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]);u.push([(e[0]-s[0])/r,(e[1]-s[1])/r]);A.push([u[i][0],u[i][1],1,rho[i]-(r+e[2])]);d.push(rho[i]-(r+e[2]));});
     for(var c=0;c<3;c++){var p=c;for(var r2=c+1;r2<3;r2++)if(Math.abs(A[r2][c])>Math.abs(A[p][c]))p=r2;var t=A[c];A[c]=A[p];A[p]=t;for(r2=0;r2<3;r2++)if(r2!==c){var f=A[r2][c]/A[c][c];for(var k=c;k<4;k++)A[r2][k]-=f*A[c][k];}}
     return {d:d,u:u,dx:[A[0][3]/A[0][0],A[1][3]/A[1][1],A[2][3]/A[2][2]]};}
-  function sats(only){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1],"衛星"+N[i]+"。位置は分かっている"),o=(only!=null&&i!==only)?.25:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
-  function ring(i,op){return el("circle",{cx:S[i][0],cy:S[i][1],r:rho[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":op,"data-tip":"衛星"+N[i]+"を中心とし、擬似距離を半径とする円"},pg);}
-  ring(0,.8);var ln=el("line",{stroke:"var(--ink)","stroke-width":1.4,class:"hit","data-tip":"計算距離。推定位置と衛星①の位置から計算した距離"},pg),
-      og=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit","data-tip":"残差。推定位置を視線方向にこの長さだけ動かすと、擬似距離の円周上に来る"},pg);
-  sats(0);var gd=el("circle",{cy:330,r:7,class:"hit",fill:"var(--bg)",stroke:"var(--ink)","stroke-width":2,"data-tip":"推定位置。計算の出発点として仮に置いた位置"},pg);
+  function sats(only){S.forEach(function(s,i){var q=SC.sat(pg,s[0],s[1]),o=(only!=null&&i!==only)?.25:1;q.setAttribute("opacity",o);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val",opacity:o},pg,N[i]);});}
+  function ring(i,op){return el("circle",{cx:S[i][0],cy:S[i][1],r:rho[i],class:"thin hit",stroke:"var(--digital)","stroke-opacity":op},pg);}
+  ring(0,.8);var ln=el("line",{stroke:"var(--ink)","stroke-width":1.4,class:"hit"},pg),
+      og=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg);
+  sats(0);var gd=el("circle",{cy:330,r:7,class:"hit",fill:"var(--bg)",stroke:"var(--ink)","stroke-width":2},pg);
   function upd(){var g=[+G("s").value,330],r=Math.hypot(g[0]-S[0][0],g[1]-S[0][1]),u=[(g[0]-S[0][0])/r,(g[1]-S[0][1])/r],d=rho[0]-r;
     gd.setAttribute("cx",g[0]);put(ln,S[0],g);put(og,g,[g[0]+u[0]*d,g[1]+u[1]*d]);
     G("vA").textContent=Math.round(rho[0]*M)+" m";G("vB").textContent=Math.round(r*M)+" m";G("vC").textContent=sm(d)||"0 m";if(!Math.round(d*M))G("vC").textContent="0 m";}

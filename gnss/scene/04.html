@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>次に、衛星までの距離から受信機の位置を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796445000">
+<title>次に、衛星からの距離の円を重ねて受信機の位置を求める</title>
+<link rel="stylesheet" href="scene.css?v=1796448000">
 </head>
 <body>
 <main>
-<header><h1 data-tip="受信機は、衛星を中心とし、測った距離を半径とする円の上にある。衛星を増やすと、円が重なる所に位置が絞られる">次に、衛星までの距離から受信機の位置を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="次に、衛星までの距離から受信機の位置を求める">
+<header><h1>次に、衛星からの距離の円を重ねて受信機の位置を求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="次に、衛星からの距離の円を重ねて受信機の位置を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="rings"></g><g id="rays"></g><g id="cand" filter="url(#glow)"></g><g id="dots" filter="url(#glow)"></g><g id="sats"></g></g>
-  <g class="hit" data-tip="距離を測る衛星の数。平面では、3 機で位置が 1 点に決まる"><text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
-  <g class="hit" data-tip="測った距離のすべてに合う位置。図の緑の部分"><text x="776" y="462" text-anchor="end">受信機の位置の候補</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g class="hit"><text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">受信機の位置の候補</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
-<input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数" data-tip="使う衛星を 1 機ずつ増やす">
+<input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数">
 </main>
-<script src="scene.js?v=1796445000"></script>
+<script src="scene.js?v=1796448000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
   var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];
   S.forEach(function(s,i){
     rays.push(el("line",{x1:s[0],y1:s[1],x2:R[0],y2:R[1],stroke:"var(--analog)","stroke-opacity":.28},G("rays")));
-    rings.push(el("circle",{cx:s[0],cy:s[1],r:d[i],class:"thin hit",stroke:"var(--digital)","data-tip":"この衛星からの距離が、測った距離に等しい点の集まり"},G("rings")));
-    SC.sat(G("sats"),s[0],s[1],"衛星。位置は分かっている",i<1?"衛星":null);
+    rings.push(el("circle",{cx:s[0],cy:s[1],r:d[i],class:"thin hit",stroke:"var(--digital)"},G("rings")));
+    SC.sat(G("sats"),s[0],s[1],null,i<1?"衛星":null);
     SC.flow(G("dots"),s,R,function(){return i<n;});});
   // 円 1 と円 2 のもう 1 つの交点（S1-S2 の線について R を折り返した点）
   var ax=S[1][0]-S[0][0],ay=S[1][1]-S[0][1],t=((R[0]-S[0][0])*ax+(R[1]-S[0][1])*ay)/(ax*ax+ay*ay),M=[2*(S[0][0]+t*ax)-R[0],2*(S[0][1]+t*ay)-R[1]];

@@ -1,9 +1,9 @@
-/* 図解シーンの共通部品: SVG の要素づくり・ホバーの説明・流れる光る点・前後のシーンへの移動 */
+/* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796445000";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
+  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796448000";   // VER: 古いページが出ないように、移動先の URL に付ける版の番号
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
-  function sat(p,x,y,tip,label,anchor){var g=el("g",{class:"hit","data-tip":tip},p);
+  function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
     el("circle",{cx:x,cy:y,r:20,fill:"transparent"},g);
     el("rect",{x:x-7,y:y-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);
     el("line",{x1:x-19,y1:y,x2:x-7,y2:y,stroke:"var(--ink)","stroke-width":1.2},g);
@@ -19,14 +19,8 @@ var SC=(function(){
   function sgn(v){return v>0?"+":v<0?"−":"";}
   function init(n){
     var h=document.querySelector("header"),nav=document.createElement("nav"),f=function(k){return String(k).padStart(2,"0")+".html?v="+VER;};
-    nav.innerHTML='<a href="../../gnss.html" aria-label="目次へ" data-tip="GNSS シリーズの目次へ戻る"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h12M4 10h12M4 14h12"/></svg></a><a href="'+f(n-1)+'" aria-label="前の図へ" data-tip="前の図へ戻る" class="nx pv'+(n<=1?' off':'')+'"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg>前へ</a><span class="pg" role="img" aria-label="'+n+' / '+TOTAL+'" data-tip="全 '+TOTAL+' 枚のうち '+n+' 枚目"><i style="width:'+(100*n/TOTAL)+'%"></i></span><a href="'+f(n+1)+'" aria-label="次の図へ" data-tip="次の図へ進む" class="nx'+(n>=TOTAL?' off':'')+'">次へ<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"/></svg></a>';
+    nav.innerHTML='<a href="../../gnss.html" aria-label="目次へ"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h12M4 10h12M4 14h12"/></svg></a><a href="'+f(n-1)+'" aria-label="前の図へ" class="nx pv'+(n<=1?' off':'')+'"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg>前へ</a><span class="pg" role="img" aria-label="'+n+' / '+TOTAL+'"><i style="width:'+(100*n/TOTAL)+'%"></i></span><a href="'+f(n+1)+'" aria-label="次の図へ" class="nx'+(n>=TOTAL?' off':'')+'">次へ<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"/></svg></a>';
     h.appendChild(nav);
-    var tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip);
-    function show(e){var q=e.target.closest&&e.target.closest("[data-tip]");if(!q){tip.classList.remove("on");return;}
-      tip.textContent=q.getAttribute("data-tip");tip.classList.add("on");
-      var x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=e.clientY+18;if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-12;
-      tip.style.left=Math.max(8,x)+"px";tip.style.top=Math.max(8,y)+"px";}
-    document.addEventListener("pointermove",show);document.addEventListener("pointerdown",show);
     document.addEventListener("keydown",function(e){if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"&&n<TOTAL)location.href=f(n+1);if(e.key==="ArrowLeft"&&n>1)location.href=f(n-1);});
     // スライダーをマウスや指で動かした後は、フォーカスを外す（左右のキーがページの移動に効くように）
     var sl=document.getElementById("s"),byPtr=false;
