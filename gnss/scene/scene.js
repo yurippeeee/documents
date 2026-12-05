@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796488000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=19,VER="1796490000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -25,14 +25,12 @@ var SC=(function(){
     h.appendChild(nav);
     document.addEventListener("keydown",function(e){if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"&&n<TOTAL)location.href=f(n+1);if(e.key==="ArrowLeft"&&n>1)location.href=f(n-1);});
     // スライダーをマウスや指で動かした後は、フォーカスを外す（左右のキーがページの移動に効くように）
-    var sl=document.getElementById("s"),byPtr=false;
-    if(sl){sl.addEventListener("pointerdown",function(){byPtr=true;});sl.addEventListener("change",function(){if(byPtr){sl.blur();byPtr=false;}});}
-    // スライダーが動かせることを示す: 塗りの長さを値に合わせ、触るまでつまみを光らせる
-    if(sl){var mn=+sl.min,mx=+sl.max,
+    // スライダーが動かせることを示す: 塗りの長さを値に合わせ、触るまでつまみを光らせる（スライダーが 2 本あるページでは両方）
+    Array.prototype.forEach.call(document.querySelectorAll("input[type=range]"),function(sl){var byPtr=false,mn=+sl.min,mx=+sl.max,
         fill=function(){sl.style.setProperty("--p",(100*(+sl.value-mn)/(mx-mn))+"%");};
-      sl.classList.add("hint");fill();
-      sl.addEventListener("input",fill);
-      ["pointerdown","keydown"].forEach(function(ev){sl.addEventListener(ev,function(){sl.classList.remove("hint");});});}
+      sl.addEventListener("pointerdown",function(){byPtr=true;});sl.addEventListener("change",function(){if(byPtr){sl.blur();byPtr=false;}});
+      sl.classList.add("hint");fill();sl.addEventListener("input",fill);
+      ["pointerdown","keydown"].forEach(function(ev){sl.addEventListener(ev,function(){sl.classList.remove("hint");});});});
     // 図の下の数式。KaTeX を読み込み、#fx の式と、#fl の各行（p・li）の中の $...$ を組む
     var fx=document.getElementById("fx"),fl=document.getElementById("fl");
     if(fx){var K="../html/katex/",ln=document.createElement("link");ln.rel="stylesheet";ln.href=K+"katex.min.css";document.head.appendChild(ln);
@@ -76,7 +74,7 @@ var SC=(function(){
     var gl=S.map(function(s,i){return sym(pg,{"text-anchor":"middle",style:"fill:var(--gap)"},"Δρ",String(i+1));}),
         tc=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},cl),tb=sym(pg,{"text-anchor":"middle",style:"fill:var(--analog)"},bl);
     function m(v){var r=Math.round(v*M);return sgn(r)+Math.abs(r);}
-    return {M:M,S:S,rho:rho,E0:[520,360,25],step:step,under:under,top:top,m:m,
+    return {M:M,S:S,rho:rho,E0:[520,340,25],step:step,under:under,top:top,m:m,
       gaps:function(q){return q.d.map(function(v,i){return N[i]+(m(v)||"0");}).join(" ")+" m";},
       show:function(e){var q=step(e);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);
