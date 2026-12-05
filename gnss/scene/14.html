@@ -3,59 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>空間では未知数が1つ増えるので、衛星が4機要る</title>
-<link rel="stylesheet" href="scene.css?v=1796463000">
+<title>こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される</title>
+<link rel="stylesheet" href="scene.css?v=1796466000">
 </head>
 <body>
 <main>
-<header><h1>空間では未知数が1つ増えるので、衛星が4機要る</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="空間では未知数が1つ増えるので、衛星が4機要る">
+<header><h1>こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
-
-  <g id="sc" clip-path="url(#cp)"></g>
-  <g class="hit"><text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text></g>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <g class="hit"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
+  <g class="hit"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
 </svg>
-<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
-<div id="fx" data-tex="\begin{gathered}\begin{pmatrix}x^{(k+1)}\\[2pt]y^{(k+1)}\\[2pt]z^{(k+1)}\\[2pt]b^{(k+1)}\end{pmatrix}=\begin{pmatrix}x^{(k)}\\[2pt]y^{(k)}\\[2pt]z^{(k)}\\[2pt]b^{(k)}\end{pmatrix}+G^{-1}\begin{pmatrix}\rho_1-\hat\rho_1\\[2pt]\rho_2-\hat\rho_2\\[2pt]\rho_3-\hat\rho_3\\[2pt]\rho_4-\hat\rho_4\end{pmatrix}\\[8pt]\hat\rho_i=r_i+b^{(k)},\qquad r_i=\sqrt{\bigl(x_i-x^{(k)}\bigr)^2+\bigl(y_i-y^{(k)}\bigr)^2+\bigl(z_i-z^{(k)}\bigr)^2}\end{gathered}"></div>
-<div id="fl"><ul><li>$\rho_i$：擬似距離</li><li>$\hat\rho_i$：擬似距離の計算値</li><li>$r_i$：計算距離</li><li>$(x_i,y_i,z_i)$：衛星 $i$ の位置</li><li>$G$：$i$ 行目が $\bigl((x^{(k)}-x_i)/r_i,\ \ (y^{(k)}-y_i)/r_i,\ \ (z^{(k)}-z_i)/r_i,\ \ 1\bigr)$ の行列</li></ul></div>
+<input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置">
 </main>
-<script src="scene.js?v=1796463000"></script>
+<script src="scene.js?v=1796466000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
-  // 受信機を原点に置く。視線方向（方位角・仰角）
-  var U=[[30,25],[150,25],[270,25],[0,90]].map(function(q){var a=q[0]*D,e=q[1]*D;return [Math.cos(e)*Math.sin(a),Math.cos(e)*Math.cos(a),Math.sin(e)];});
-  function pr(p){var c=Math.cos(th),s=Math.sin(th),x=p[0]*c-p[1]*s,y=p[0]*s+p[1]*c;return [CX+x,CY-(p[2]*Math.cos(TILT)+y*Math.sin(TILT))];}
-  function mul(u,m){return [u[0]*m,u[1]*m,u[2]*m];}
-  function cross(a,c){return [a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]];}
-  function norm(a){var n=Math.hypot(a[0],a[1],a[2]);return mul(a,1/n);}
-  var ground=el("path",{class:"thin",stroke:"var(--line)"},g),caps=[],rays=[],gaps=[],sats=[],sil=[];
-  U.forEach(function(){sil.push(el("circle",{class:"thin hit",stroke:"var(--digital)","stroke-opacity":.5},g));});
-  U.forEach(function(u,i){rays.push(el("line",{stroke:"var(--digital)","stroke-opacity":.45},g));
-    caps.push(el("path",{fill:"rgba(180,140,255,.1)",stroke:"var(--digital)","stroke-width":1.4,class:"hit"},g));});
-  var gs=el("circle",{cx:CX,cy:CY,fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2,class:"hit"},g),
-      ge=el("ellipse",{cx:CX,cy:CY,class:"thin",stroke:"var(--out)","stroke-opacity":.45},g);
-  U.forEach(function(){gaps.push(el("line",{x1:CX,y1:CY,stroke:"var(--analog)","stroke-width":2.5,"stroke-linecap":"round",class:"hit"},g));});
-  el("circle",{cx:CX,cy:CY,r:5,fill:"var(--out)",filter:"url(#glow)",class:"hit"},g);
-  U.forEach(function(u,i){var s=el("g",{class:"hit"},g);
-    el("circle",{r:18,fill:"transparent"},s);el("rect",{x:-7,y:-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},s);
-    el("line",{x1:-19,y1:0,x2:-7,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);el("line",{x1:7,y1:0,x2:19,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);sats.push(s);});
-  var tr=el("text",{y:CY+5,class:"val hit","text-anchor":"end",style:"fill:var(--analog)"},g);
-  function draw(){var d="",j;
-    for(j=0;j<=48;j++){var a=j/48*2*Math.PI,p=pr([150*Math.cos(a),150*Math.sin(a),0]);d+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}ground.setAttribute("d",d+"Z");
-    U.forEach(function(u,i){var S=mul(u,DIST),r=DIST+k,al=48/r,e1=norm(cross(u,[0.3,0.2,1])),e2=cross(u,e1),dd="";
-      for(j=0;j<=36;j++){var f=j/36*2*Math.PI,q=[0,1,2].map(function(m){return S[m]+r*(-u[m]*Math.cos(al)+(e1[m]*Math.cos(f)+e2[m]*Math.sin(f))*Math.sin(al));}),p=pr(q);dd+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
-      caps[i].setAttribute("d",dd+"Z");var ps=pr(S);sil[i].setAttribute("cx",ps[0]);sil[i].setAttribute("cy",ps[1]);sil[i].setAttribute("r",r);var ps=pr(S),pt=pr(mul(u,-k));   // 擬似距離の球は、受信機から衛星と反対の向きに k だけふくらむ
-      rays[i].setAttribute("x1",ps[0]);rays[i].setAttribute("y1",ps[1]);rays[i].setAttribute("x2",CX);rays[i].setAttribute("y2",CY);
-      gaps[i].setAttribute("x2",pt[0]);gaps[i].setAttribute("y2",pt[1]);
-      sats[i].setAttribute("transform","translate("+ps[0].toFixed(1)+","+ps[1].toFixed(1)+")");});}
-  SC.tick(function(t){if(last!=null)th+=(t-last)/1000*0.2;last=t;draw();});
-  function upd(){var ns=+G("s").value,r=Math.round(ns*0.299792458),a=Math.round(r/0.299792458/5)*5;k=ns*PX;var rr=Math.abs(k);
-    gs.setAttribute("r",rr);gs.setAttribute("stroke-dasharray",k>=0?"":"5 4");ge.setAttribute("rx",rr);ge.setAttribute("ry",rr*Math.sin(TILT));
-    tr.setAttribute("x",CX-rr-12);tr.textContent="距離誤差 "+(r<0?"−":"")+Math.abs(r)+" m";
-    G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ナノ秒 = "+(r<0?"−":"")+Math.abs(Math.round(r))+" m";draw();}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
+  // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
+  function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
+  function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
+  function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit"};for(var k in o)a[k]=o[k];return el("line",a,pg);}
+  function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
+  var CX=400,CY=262,K=165/6371,C=110*D,T=22*D,L=8200;
+  function pr(p){var r=-p[0]*Math.sin(C)+p[1]*Math.cos(C),d=p[0]*Math.cos(C)+p[1]*Math.sin(C);return [CX+r*K,CY-(p[2]*Math.cos(T)-d*Math.sin(T))*K];}
+  function ax(v,name,tip){var a=pr([-v[0]*L,-v[1]*L,-v[2]*L]),b=pr([v[0]*L,v[1]*L,v[2]*L]),l=el("line",{stroke:"var(--line)",class:"hit"},pg);put(l,a,b);el("text",{x:b[0]+(b[0]<CX?-16:8),y:b[1]+(b[1]<CY-40?-6:16),class:"val"},pg,name);}
+  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)"},pg);
+  var eq="",k,q;for(k=0;k<=72;k++){q=pr([6371*Math.cos(k*5*D),6371*Math.sin(k*5*D),0]);eq+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
+  el("path",{d:eq,class:"thin hit",stroke:"var(--dim)"},pg);
+  ax([1,0,0],"X","X 軸。地球の中心から、赤道上の経度 0° の点へ向かう");ax([0,1,0],"Y","Y 軸。地球の中心から、赤道上の東経 90° の点へ向かう");ax([0,0,1],"Z","Z 軸。地球の自転軸で、地球の中心から北極へ向かう");
+  var sx=seg("X の長さ"),sy=seg("Y の長さ"),sz=seg("Z の長さ"),
+      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
+  el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit"},pg);
+  function upd(){var p=ecef(LAT,+G("s").value,HT),o=pr([0,0,0]),a=pr([p[0],0,0]),b=pr([p[0],p[1],0]),c=pr(p);
+    put(sx,o,a);put(sy,a,b);put(sz,b,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
+    G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=km(p[2]);}
   G("s").addEventListener("input",upd);upd();SC.init(14);})();
 </script>
 </body>
