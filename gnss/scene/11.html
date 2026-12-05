@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>次に、3つのすき間から、仮の円の中心と半径の直し方を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796480000">
+<link rel="stylesheet" href="scene.css?v=1796483000">
 </head>
 <body>
 <main>
@@ -16,26 +16,34 @@
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
   <text x="24" y="462">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--analog)"></text>
-  <text x="776" y="462" text-anchor="end">補正量 <tspan class="sym">(Δx, Δy), Δb</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <text x="776" y="462" text-anchor="end">半径に足す長さ <tspan class="sym">Δb</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
 <input id="s" type="range" min="300" max="620" step="2" value="520" aria-label="仮の円の位置">
-<div id="fx" data-tex="\begin{aligned}u_{1x}\,\Delta x+u_{1y}\,\Delta y+\Delta b&amp;=\Delta\rho_1\\u_{2x}\,\Delta x+u_{2y}\,\Delta y+\Delta b&amp;=\Delta\rho_2\\u_{3x}\,\Delta x+u_{3y}\,\Delta y+\Delta b&amp;=\Delta\rho_3\end{aligned}"></div>
-<div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$(u_{ix},u_{iy})$：衛星 $i$ から仮の円の中心へ向かう単位ベクトル</li><li>$(\Delta x,\Delta y)$：中心の補正量</li><li>$\Delta b$：半径の補正量</li></ul></div>
+<div id="fx" data-tex="\Delta r_i+\Delta b=\Delta\rho_i"></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$\Delta r_i$：中心を動かしたときに、衛星 $i$ から中心までの距離が伸びる長さ</li><li>$\Delta b$：半径に足す長さ</li></ul></div>
+<div id="calc"></div>
 </main>
-<script src="scene.js?v=1796480000"></script>
+<script src="scene.js?v=1796483000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"(x, y)","b"),E0=P.E0;
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
   // 緑の矢印: 中心の補正量。緑の破線: 直した後の円
   var nc=el("circle",{class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},P.under),ar=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round"},P.under);
-  var ua=P.S.map(function(){return el("path",{class:"thin",stroke:"var(--ink)","stroke-width":1.6,"stroke-linejoin":"round"},P.under);}),ut=P.S.map(function(s,i){return SC.sym(P.under,{"text-anchor":"middle"},"u",String(i+1));}),
-      tX=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--out)"},"(Δx, Δy)"),tB=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--out)"},"b + Δb");
-  function arrow(a,u,L){var t=[a[0]+u[0]*L,a[1]+u[1]*L];return "M"+a[0]+","+a[1]+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"M"+(t[0]-9*u[0]+5*u[1]).toFixed(1)+","+(t[1]-9*u[1]-5*u[0]).toFixed(1)+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"L"+(t[0]-9*u[0]-5*u[1]).toFixed(1)+","+(t[1]-9*u[1]+5*u[0]).toFixed(1);}
+  // 白い細い線: 衛星から、直した後の中心まで。白い太い線 Δr: そのうち、直す前より伸びた分（点線は縮んだ分）
+  var dp=P.S.map(function(){return el("line",{stroke:"var(--ink)","stroke-opacity":.45},P.top);}),dl=P.S.map(function(){return el("line",{stroke:"var(--ink)","stroke-width":4},P.top);}),
+      dt=P.S.map(function(s,i){return SC.sym(P.top,{"text-anchor":"middle"},"Δr",String(i+1));}),tB=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--out)"},"b + Δb"),N=["①","②","③"];
+  [dp,dl,dt].forEach(function(a){a[0].remove();a[1].remove();});   // 図には衛星③の分だけを描く
+  function sg(v){return (v<0?"−":"+")+Math.abs(v);}
   function upd(){var g=[+G("s").value,E0[1],E0[2]],q=P.show(g),t=[g[0]+q.dx[0],g[1]+q.dx[1]],L=Math.hypot(q.dx[0],q.dx[1]),ux=q.dx[0]/(L||1),uy=q.dx[1]/(L||1);
     nc.setAttribute("cx",t[0]);nc.setAttribute("cy",t[1]);nc.setAttribute("r",Math.abs(g[2]+q.dx[2]));
     ar.setAttribute("d","M"+g[0]+","+g[1]+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"M"+(t[0]-12*ux+6*uy).toFixed(1)+","+(t[1]-12*uy-6*ux).toFixed(1)+"L"+t[0].toFixed(1)+","+t[1].toFixed(1)+"L"+(t[0]-12*ux-6*uy).toFixed(1)+","+(t[1]-12*uy+6*ux).toFixed(1));
-    P.S.forEach(function(sv,i){var u=q.u[i],a=[sv[0]+u[0]*24,sv[1]+u[1]*24];ua[i].setAttribute("d",arrow(a,u,46));ut[i].setAttribute("x",a[0]+u[0]*58+u[1]*4);ut[i].setAttribute("y",a[1]+u[1]*58+18);});
-    tX.setAttribute("x",(g[0]+t[0])/2-uy*16);tX.setAttribute("y",(g[1]+t[1])/2+ux*16+5);tB.setAttribute("x",t[0]);tB.setAttribute("y",t[1]+Math.abs(g[2]+q.dx[2])+20);
-    G("vA").textContent=P.gaps(q);G("vC").textContent=Math.round(L*P.M)+" m, "+(P.m(q.dx[2])||"0")+" m";}
+    var bm=Math.round(q.dx[2]*P.M),h="";
+    P.S.forEach(function(sv,i){var u=q.u[i],pr=u[0]*q.dx[0]+u[1]*q.dx[1],rn=Math.hypot(t[0]-sv[0],t[1]-sv[1]),w=[(t[0]-sv[0])/rn,(t[1]-sv[1])/rn],a=[t[0]-w[0]*pr,t[1]-w[1]*pr],sd=i==1?-1:1,gm=Math.round(q.d[i]*P.M);
+      if(i==2){dp[i].setAttribute("x1",sv[0]);dp[i].setAttribute("y1",sv[1]);dp[i].setAttribute("x2",pr<0?a[0]:t[0]);dp[i].setAttribute("y2",pr<0?a[1]:t[1]);
+      dl[i].setAttribute("x1",a[0]);dl[i].setAttribute("y1",a[1]);dl[i].setAttribute("x2",t[0]);dl[i].setAttribute("y2",t[1]);dl[i].setAttribute("stroke-dasharray",pr<0?"3 4":"");
+      dt[i].setAttribute("x",Math.max(30,Math.min(770,(a[0]+t[0])/2+sd*w[1]*18)));dt[i].setAttribute("y",Math.max(20,Math.min(440,(a[1]+t[1])/2-sd*w[0]*18+5)));}
+      h+="<div>"+N[i]+" <b>"+sg(gm-bm)+"</b> + <b class=\"o\">"+sg(bm)+"</b> = <b class=\"a\">"+sg(gm)+"</b> m</div>";});
+    G("calc").innerHTML=h;tB.setAttribute("x",t[0]);tB.setAttribute("y",t[1]+Math.abs(g[2]+q.dx[2])+20);
+    G("vA").textContent=P.gaps(q);G("vC").textContent=sg(bm)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(11);})();
 </script>
 </body>

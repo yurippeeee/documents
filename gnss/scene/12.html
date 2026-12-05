@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そして、すき間が0になるまで直すと、接する円が求まる</title>
-<link rel="stylesheet" href="scene.css?v=1796480000">
+<link rel="stylesheet" href="scene.css?v=1796483000">
 </head>
 <body>
 <main>
@@ -15,17 +15,17 @@
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <text x="24" y="462">くり返しの回数 <tspan class="sym">k</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
+  <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
   <text x="400" y="462" text-anchor="middle">すき間 <tspan class="sym">Δρ</tspan></text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--analog)"></text>
   <text x="776" y="462" text-anchor="end">円の半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
 <input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
-<div id="fx" data-tex="x^{(k+1)}=x^{(k)}+\Delta x,\qquad y^{(k+1)}=y^{(k)}+\Delta y,\qquad b^{(k+1)}=b^{(k)}+\Delta b"></div>
-<div id="fl"><ul><li>$(k)$：くり返しの回数</li><li>$(x,y)$：仮の円の中心</li><li>$b$：仮の円の半径</li><li>$(\Delta x,\Delta y)$，$\Delta b$：中心と半径の補正量</li></ul></div>
+
+
 </main>
-<script src="scene.js?v=1796480000"></script>
+<script src="scene.js?v=1796483000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"(x, y)","b"),E0=P.E0;
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
   // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋
   var E=[E0];for(var k=0;k<5;k++){var q0=P.step(E[k]);E.push([E[k][0]+q0.dx[0],E[k][1]+q0.dx[1],E[k][2]+q0.dx[2]]);}
   var tr=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8},P.under),ds=E.map(function(e){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)"},P.under);});

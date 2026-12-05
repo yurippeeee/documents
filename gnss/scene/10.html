@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>接する円を探すには、まず仮の円を置き、3つの円とのすき間を測る</title>
-<link rel="stylesheet" href="scene.css?v=1796480000">
+<link rel="stylesheet" href="scene.css?v=1796483000">
 </head>
 <body>
 <main>
@@ -15,24 +15,28 @@
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <text x="24" y="462">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--analog)"></text>
+  <text x="24" y="462">擬似距離 <tspan class="sym">ρ</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vP" class="val" x="24" y="486" style="fill:var(--digital)"></text>
+  <text x="200" y="462">中心までの距離 <tspan class="sym">r</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vR" class="val" x="200" y="486"></text>
+  <text x="410" y="462">半径 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="410" y="486" style="fill:var(--out)"></text>
+  <path d="M160,480h14M368,480h14M500,476h14M500,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <text x="776" y="462" text-anchor="end">すき間 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
 <input id="s" type="range" min="300" max="620" step="2" value="520" aria-label="仮の円の位置">
-<div id="fx" data-tex="\Delta\rho_i=\rho_i-(r_i+b),\qquad r_i=\sqrt{(x_i-x)^2+(y_i-y)^2}"></div>
-<div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li><li>$(x_i,y_i)$：衛星 $i$ の位置</li><li>$(x,y)$：仮の円の中心</li></ul></div>
+<div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b"></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：すき間</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li></ul></div>
 </main>
-<script src="scene.js?v=1796480000"></script>
+<script src="scene.js?v=1796483000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"(x, y)","b"),E0=P.E0;
-  // 衛星①について: 白い線 r₁（衛星から仮の円の中心まで）、紫の寸法線 ρ₁（擬似距離）
-  var S0=P.S[0],rl=el("line",{x1:S0[0],y1:S0[1],stroke:"var(--ink)","stroke-width":1.2},P.under),dm=el("path",{class:"thin",stroke:"var(--digital)","stroke-width":1.4},P.under),
-      tR=SC.sym(P.under,{"text-anchor":"middle"},"r","1"),tP=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--digital)"},"ρ","1");
-  SC.sym(P.under,{x:S0[0],y:S0[1]+30,"text-anchor":"middle"},"(x₁, y₁)");
-  function upd(){var e=[+G("s").value,E0[1],E0[2]],q=P.show(e),u=q.u[0],n=[-u[1],u[0]],r=Math.hypot(e[0]-S0[0],e[1]-S0[1]),a=[S0[0]+n[0]*30,S0[1]+n[1]*30],b=[a[0]+u[0]*P.rho[0],a[1]+u[1]*P.rho[0]];
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0;
+  // 衛星③について: 白い線 r₁（衛星から仮の円の中心まで）、紫の寸法線 ρ₁（擬似距離）
+  var S0=P.S[2],rl=el("line",{x1:S0[0],y1:S0[1],stroke:"var(--ink)","stroke-width":1.2},P.under),dm=el("path",{class:"thin",stroke:"var(--digital)","stroke-width":1.4},P.under),
+      tR=SC.sym(P.under,{"text-anchor":"middle"},"r","3"),tP=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--digital)"},"ρ","3");
+  function upd(){var e=[+G("s").value,E0[1],E0[2]],q=P.show(e),u=q.u[2],n=[-u[1],u[0]],r=Math.hypot(e[0]-S0[0],e[1]-S0[1]),a=[S0[0]+n[0]*30,S0[1]+n[1]*30],b=[a[0]+u[0]*P.rho[2],a[1]+u[1]*P.rho[2]];
     rl.setAttribute("x2",e[0]);rl.setAttribute("y2",e[1]);tR.setAttribute("x",S0[0]+u[0]*r*0.5-n[0]*12);tR.setAttribute("y",S0[1]+u[1]*r*0.5-n[1]*12);
     dm.setAttribute("d","M"+a[0]+","+a[1]+"L"+b[0]+","+b[1]+"M"+(a[0]-n[0]*6)+","+(a[1]-n[1]*6)+"l"+n[0]*12+","+n[1]*12+"M"+(b[0]-n[0]*6)+","+(b[1]-n[1]*6)+"l"+n[0]*12+","+n[1]*12);
-    tP.setAttribute("x",a[0]+u[0]*P.rho[0]*0.4+n[0]*16);tP.setAttribute("y",a[1]+u[1]*P.rho[0]*0.4+n[1]*16+5);
-    G("vA").textContent=P.gaps(q);}
+    tP.setAttribute("x",a[0]+u[0]*P.rho[2]*0.4+n[0]*16);tP.setAttribute("y",a[1]+u[1]*P.rho[2]*0.4+n[1]*16+5);
+    var rm=Math.round(r*P.M),bm=Math.round(e[2]*P.M),gm=Math.round(q.d[2]*P.M);
+    G("vP").textContent=(rm+bm+gm)+" m";G("vR").textContent=rm+" m";G("vB").textContent=bm+" m";G("vA").textContent=P.gaps(q);}
   G("s").addEventListener("input",upd);upd();SC.init(10);})();
 </script>
 </body>

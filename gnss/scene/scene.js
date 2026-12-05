@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796480000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=18,VER="1796483000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -70,13 +70,13 @@ var SC=(function(){
     var under=el("g",{},pg),gc=el("circle",{fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2},pg),
         og=S.map(function(){return el("line",{stroke:"var(--analog)","stroke-width":3.5,"stroke-linecap":"round"},pg);});
     S.forEach(function(s,i){sat(pg,s[0],s[1]);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg,N[i]);});
-    var dot=el("circle",{r:5,fill:"var(--out)",filter:"url(#glow)"},pg);
+    var dot=el("circle",{r:5,fill:"var(--out)",filter:"url(#glow)"},pg),top=el("g",{},pg);
     // 数式の記号: すき間 Δρ、仮の円の中心（cl）と半径（bl）
     var rb=el("line",{stroke:"var(--out)","stroke-width":1.4},pg);
     var gl=S.map(function(s,i){return sym(pg,{"text-anchor":"middle",style:"fill:var(--analog)"},"Δρ",String(i+1));}),
         tc=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},cl),tb=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},bl);
     function m(v){var r=Math.round(v*M);return sgn(r)+Math.abs(r);}
-    return {M:M,S:S,rho:rho,E0:[520,360,25],step:step,under:under,m:m,
+    return {M:M,S:S,rho:rho,E0:[520,360,25],step:step,under:under,top:top,m:m,
       gaps:function(q){return q.d.map(function(v,i){return N[i]+(m(v)||"0");}).join(" ")+" m";},
       show:function(e){var q=step(e);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);
