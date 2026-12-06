@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>直す量を求めるには、まず3つの円を、仮の円の中心にいちばん近い点での接線に置き換える</title>
-<link rel="stylesheet" href="scene.css?v=1796508000">
+<link rel="stylesheet" href="scene.css?v=1796510000">
 </head>
 <body>
 <main>
@@ -14,15 +14,26 @@
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" class="zm" transform="translate(-95,-282.5) scale(1.5)"></g></g>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">中心から接線までの距離 <tspan class="sym">ρ</tspan><tspan class="sym" dy="4" font-size="11">1</tspan><tspan dy="-4"> − </tspan><tspan class="sym">r</tspan><tspan class="sym" dy="4" font-size="11">1</tspan></text><text id="vD" class="val" x="24" y="486"></text>
+  <text x="470" y="462" text-anchor="middle">半径 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="470" y="486" text-anchor="middle" style="fill:var(--analog)"></text>
+  <path d="M370,476h14M370,484h14M560,480h14M567,473v14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <text x="776" y="462" text-anchor="end">残差 <tspan class="sym">Δρ</tspan><tspan class="sym" dy="4" font-size="11">1</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
 </svg>
 <input id="s" type="range" min="290" max="350" step="1" value="312" aria-label="仮の円の中心">
+<div id="fx" data-tex="\rho_i-r_i=b+\Delta\rho_i"></div>
+<div id="fl"><ul><li>$\rho_i-r_i$：仮の円の中心から接線 $i$ までの距離</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li><li>$\Delta\rho_i$：残差</li></ul></div>
 </main>
-<script src="scene.js?v=1796508000"></script>
+<script src="scene.js?v=1796510000"></script>
 <script>
-(function(){var G=SC.G,P=SC.plane(G("pic"),"","b"),E0=P.E0,L=P.lines(P.under);P.dim(.55);
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,L=P.lines(P.under);P.dim(.55);
   // 仮の円を動かすと、いちばん近い点と接線も動く。正しい位置に近いほど、接線は円に沿う
-  function upd(){var x=+G("s").value,e=[x,P.at(x)[1],E0[2]];P.show(e);L(e);}
+  // 衛星①について: 白い寸法線 ρ₁ − r₁（中心から接線まで）と、仮の円の中心から接点へ向かう半径 b（橙）
+  var dm=el("path",{class:"thin",stroke:"var(--ink)","stroke-width":1},P.top),td=SC.sym(P.top,{"text-anchor":"start"},"ρ","1"),rb=el("line",{stroke:"var(--analog)","stroke-width":2.5},P.top);el("tspan",{dy:-4,style:"font-size:20px"},td," − ");el("tspan",{},td,"r");el("tspan",{dy:5,style:"font-size:11px"},td,"1");
+  function upd(){var x=P.px(+G("s").value),e=[x,P.at(x)[1],E0[2]],q=P.show(e),W=L(e),u=W[0].u,T=W[0].T,n=[u[1],-u[0]],a=[e[0]+n[0]*16,e[1]+n[1]*16],b=[T[0]+n[0]*16,T[1]+n[1]*16];
+    dm.setAttribute("d","M"+a+"L"+b+"M"+[a[0]-n[0]*5,a[1]-n[1]*5]+"L"+[a[0]+n[0]*5,a[1]+n[1]*5]+"M"+[b[0]-n[0]*5,b[1]-n[1]*5]+"L"+[b[0]+n[0]*5,b[1]+n[1]*5]);
+    td.setAttribute("x",(a[0]+b[0])/2+n[0]*14);td.setAttribute("y",(a[1]+b[1])/2+n[1]*14+8);rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+u[0]*e[2]);rb.setAttribute("y2",e[1]+u[1]*e[2]);
+    var bm=Math.round(e[2]*P.M),gm=Math.round(q.d[0]*P.M);G("vD").textContent=(bm+gm)+" m";G("vB").textContent=bm+" m";G("vA").textContent=(SC.sgn(gm)||"")+Math.abs(gm)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(11);})();
 </script>
 </body>

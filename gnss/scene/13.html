@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>この円は接線には接するが、元の円には接しないので、新しい仮の円にして同じ作図をくり返す</title>
-<link rel="stylesheet" href="scene.css?v=1796508000">
+<link rel="stylesheet" href="scene.css?v=1796510000">
 </head>
 <body>
 <main>
@@ -14,15 +14,15 @@
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" class="zm" transform="translate(-95,-282.5) scale(1.5)"></g></g>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
   <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
   <text x="776" y="462" text-anchor="end">半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
 <input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
 </main>
-<script src="scene.js?v=1796508000"></script>
+<script src="scene.js?v=1796510000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,L=P.lines(P.under),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
   // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋。紫の直線: 今の仮の円での接線。緑の矢印と破線: 接線に接する円
   var E=[E0];for(var k=0;k<5;k++){var q0=P.step(E[k]);E.push([E[k][0]+q0.dx[0],E[k][1]+q0.dx[1],E[k][2]+q0.dx[2]]);}
   var tr=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8},P.under),ds=E.map(function(e){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)"},P.under);});

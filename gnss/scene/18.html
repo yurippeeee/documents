@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>最後に Δx を式に戻して Δy と Δb を求めると、作図した円と同じ円になる</title>
-<link rel="stylesheet" href="scene.css?v=1796508000">
+<link rel="stylesheet" href="scene.css?v=1796510000">
 <style>#calc{font-size:clamp(11px,3vw,16px);white-space:nowrap}</style>
 </head>
 <body>
@@ -15,16 +15,16 @@
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" class="zm" transform="translate(-95,-282.5) scale(1.5)"></g></g>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
   <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
   <text x="400" y="462" text-anchor="middle">上への移動量 <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
   <text x="776" y="462" text-anchor="end">半径の変化量 <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
 <div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796508000"></script>
+<script src="scene.js?v=1796510000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
   function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
   function p(v,d){var s=f(v,d);return v<0?"("+s+")":s.replace("+","");}
   var g=q.g,h=q.h,d=q.d,a1=q.a1,b1=q.b1,c1=q.c1,a2=q.a2,b2=q.b2,c2=q.c2,a3=q.a3,c3=q.c3,a4=q.a4,c4=q.c4;
@@ -34,8 +34,8 @@
     {l:"①",t:[g[0],h[0],1],r:d[0]},X+" = "+p(q.dx)+"、"+Y+" = "+p(q.dy)+" を入れる",Bq+" = "+p(d[0])+" − "+p(g[0],2)+" × "+p(q.dx)+" − "+p(h[0],2)+" × "+p(q.dy)+" = <b class=\"o\">"+p(q.db)+" m</b>"]);
   // 緑の矢印: 求めた Δx、Δy。緑の破線: 直した後の円
   var t=[E0[0]+q.dx/M,E0[1]-q.dy/M],k=[t[0],E0[1]],ax=el("g",{},P.top),ay=el("g",{},P.top),nc=el("circle",{cx:t[0],cy:t[1],r:E0[2]+q.db/M,class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},P.top);
-  SC.arrow(ax,"var(--out)",2.6)([E0[0],E0[1]],k);SC.sym(ax,{x:(E0[0]+t[0])/2,y:E0[1]+16,"text-anchor":"middle",style:"fill:var(--out)"},"Δx");
-  SC.arrow(ay,"var(--out)",2.6)(k,t);SC.sym(ay,{x:t[0]+6,y:(E0[1]+t[1])/2+4,style:"fill:var(--out)"},"Δy");
+  SC.arrow(ax,"var(--out)",2.6)([E0[0],E0[1]],k);SC.sym(ax,{x:(E0[0]+t[0])/2,y:E0[1]+26,"text-anchor":"middle",style:"fill:var(--out)"},"Δx");
+  SC.arrow(ay,"var(--out)",2.6)(k,t);SC.sym(ay,{x:t[0]+10,y:(E0[1]+t[1])/2+8,style:"fill:var(--out)"},"Δy");
   P.dim(.4);P.lines(P.under)(E0);P.show(E0);
   G("vX").textContent=f(q.dx)+" m";G("vY").textContent=f(q.dy)+" m";G("vB").textContent=f(q.db)+" m";SC.init(18);})();
 </script>

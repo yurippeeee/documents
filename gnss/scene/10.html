@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>接する円を探すには、仮の円を置き、中心を右へ Δx、上へ Δy 動かし、半径に Δb を足して、3つの残差を0にする</title>
-<link rel="stylesheet" href="scene.css?v=1796508000">
+<link rel="stylesheet" href="scene.css?v=1796510000">
 </head>
 <body>
 <main>
@@ -14,7 +14,7 @@
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" class="zm" transform="translate(-95,-282.5) scale(1.5)"></g></g>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
   <text x="24" y="462">擬似距離 <tspan class="sym">ρ</tspan><tspan class="sym" dy="4" font-size="11">1</tspan></text><text id="vP" class="val" x="24" y="486" style="fill:var(--digital)"></text>
   <text x="200" y="462">中心までの距離 <tspan class="sym">r</tspan><tspan class="sym" dy="4" font-size="11">1</tspan></text><text id="vR" class="val" x="200" y="486"></text>
   <text x="410" y="462">半径 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="410" y="486" style="fill:var(--analog)"></text>
@@ -27,9 +27,9 @@
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b"></div>
 <div id="fl"><ul><li>$\Delta\rho_i$：残差</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li><li>$\Delta x$：中心の右への移動量</li><li>$\Delta y$：中心の上への移動量</li><li>$\Delta b$：半径の変化量</li></ul></div>
 </main>
-<script src="scene.js?v=1796508000"></script>
+<script src="scene.js?v=1796510000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:1.5,c:[330,335],o:[400,220]}),E0=P.E0,M=P.M,B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
   // 白い輪: 動かす前の中心。緑の矢印: 右へ Δx、上へ Δy
   el("circle",{cx:E0[0],cy:E0[1],r:6,class:"thin",stroke:"var(--ink)","stroke-width":1.6},P.under);
   var ax=SC.arrow(P.top,"var(--out)",2.6),ay=SC.arrow(P.top,"var(--out)",2.6),tx=SC.sym(P.top,{"text-anchor":"middle",style:"fill:var(--out)"},"Δx"),ty=SC.sym(P.top,{style:"fill:var(--out)"},"Δy");
@@ -37,10 +37,10 @@
   var S0=P.S[0],rl=el("line",{x1:S0[0],y1:S0[1],stroke:"var(--ink)","stroke-width":1.2},P.under),dm=el("path",{class:"thin",stroke:"var(--digital)","stroke-width":1.4},P.under),
       tR=SC.sym(P.under,{"text-anchor":"middle"},"r","1"),tP=SC.sym(P.under,{"text-anchor":"middle",style:"fill:var(--digital)"},"ρ","1");
   function f(v){return (SC.sgn(v)||"")+Math.abs(v)+" m";}
-  function upd(){var dx=+G("s").value,dy=+G("s2").value,db=+G("s3").value,e=[E0[0]+dx/M,E0[1]-dy/M,E0[2]+db/M];if(dx==13)e[0]=330;if(dy==16)e[1]=340;if(db==26)e[2]=36/M;   // 答えの目盛りでは、丸める前の値にする
+  function upd(){var dx=+G("s").value,dy=+G("s2").value,db=+G("s3").value,e=[E0[0]+dx/M,E0[1]-dy/M,E0[2]+db/M];if(dx==13)e[0]=P.R[0];if(dy==16)e[1]=P.R[1];if(db==26)e[2]=36/M;   // 答えの目盛りでは、丸める前の値にする
     var q=P.show(e),k=[e[0],E0[1]];
-    ax([E0[0],E0[1]],k);ay(k,[e[0],e[1]]);tx.setAttribute("x",(E0[0]+e[0])/2);tx.setAttribute("y",E0[1]+16);tx.setAttribute("opacity",Math.abs(dx)<8?0:1);
-    ty.setAttribute("x",e[0]+(dx<0?-26:6));ty.setAttribute("y",(E0[1]+e[1])/2+6);ty.setAttribute("opacity",Math.abs(dy)<8?0:1);
+    ax([E0[0],E0[1]],k);ay(k,[e[0],e[1]]);tx.setAttribute("x",(E0[0]+e[0])/2);tx.setAttribute("y",E0[1]+24);tx.setAttribute("opacity",Math.abs(dx)<8?0:1);
+    ty.setAttribute("x",e[0]+(dx<0?-40:8));ty.setAttribute("y",(E0[1]+e[1])/2+6);ty.setAttribute("opacity",Math.abs(dy)<8?0:1);
     B(q.d.map(function(v){return Math.round(v*M);}),3,0.4);G("oX").textContent=f(dx);G("oY").textContent=f(dy);G("oB").textContent=f(db);
     var u=q.u[0],n=[u[1],-u[0]],r=Math.hypot(e[0]-S0[0],e[1]-S0[1]),a=[S0[0]+n[0]*30,S0[1]+n[1]*30],b=[a[0]+u[0]*P.rho[0],a[1]+u[1]*P.rho[0]];
     rl.setAttribute("x2",e[0]);rl.setAttribute("y2",e[1]);tR.setAttribute("x",S0[0]+u[0]*r*0.5-n[0]*12);tR.setAttribute("y",S0[1]+u[1]*r*0.5-n[1]*12);

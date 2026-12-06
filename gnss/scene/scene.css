@@ -64,6 +64,4 @@ tspan.sym{font-size:1.1em}
 .tb{margin:22px auto 0;border-collapse:collapse;font-size:clamp(12.5px,3.5vw,19px);font-variant-numeric:tabular-nums;color:var(--ink)}
 .tb th{font-weight:400;color:var(--dim);text-align:left;padding:.3em .6em}.tb thead th{text-align:right}.tb td{text-align:right;padding:.3em .6em}.tb td.a{color:var(--gap)}.tb tbody tr{border-top:1px solid var(--line)}
 
-/* 仮の円のまわりを拡大した図（10〜13・18 枚目） */
-#pic.zm .sym{font-size:14px}#pic.zm .sym tspan{font-size:8px}#pic.zm text{font-size:11px}#pic.zm .val{font-size:12px}
-.tl{fill:var(--digital);font-size:17px}.bl{fill:var(--out);font-size:17px}#pic.zm .tl,#pic.zm .bl{font-size:10.5px}
+.tl{fill:var(--digital);font-size:17px}.bl{fill:var(--out);font-size:17px}

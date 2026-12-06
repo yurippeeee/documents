@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=32,VER="1796508000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=32,VER="1796510000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -58,7 +58,9 @@ var SC=(function(){
   function err1d(ns,bm){G("vT").textContent=sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=sgn(bm)+Math.abs(bm)+" m";}
   /* 平面の図（10〜18 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、
      仮の円（緑。中心 x,y と半径 b）と、3 つの円との残差（水色）を描く。半径 b は距離誤差と同じ橙で描く。距離誤差は 36 m に固定する */
-  function plane(pg,cl,bl){var R=[330,340],S=[[120,250],[385,50],[660,170]],M=0.299792458/0.42,N=["①","②","③"],BP=36/M,
+  function plane(pg,cl,bl,zm){zm=zm||{k:1,c:[0,0],o:[0,0]};   // zm: 図を拡大するときの倍率 k と、中心にする点 c、それを置く画面の位置 o
+    function mp(p){return [(p[0]-zm.c[0])*zm.k+zm.o[0],(p[1]-zm.c[1])*zm.k+zm.o[1]];}
+    var R=mp([330,340]),S=[[120,250],[385,50],[660,170]].map(mp),M=0.299792458/0.42/zm.k,N=["①","②","③"],BP=36/M,E0=mp([312,362]).concat(14*zm.k),
         rho=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1])+BP;});
     // 仮の円 e=[x,y,b] から、残差 d[i] = 擬似距離 − (中心までの距離 + b) と、直す量 dx を出す
     function step(e){var A=[],d=[],u=[];S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]);u.push([(e[0]-s[0])/r,(e[1]-s[1])/r]);A.push([u[i][0],u[i][1],1,rho[i]-(r+e[2])]);d.push(rho[i]-(r+e[2]));});
@@ -80,12 +82,12 @@ var SC=(function(){
           dx=Math.round(c5/a5),dy=Math.round(c3-a3*dx),db=Math.round(d[0]-g[0]*dx-h[0]*dy);
       return {g:g,h:h,d:d,a1:a1,b1:b1,c1:c1,a2:a2,b2:b2,c2:c2,a3:a3,c3:c3,a4:a4,c4:c4,a5:a5,c5:c5,dx:dx,dy:dy,db:db};}
     // 接線: 擬似距離の円の上で、仮の円の中心にいちばん近い点 T を通り、衛星への線に直角な直線。戻り値に仮の円 e を渡すと描き直し、[{T, u}] を返す
-    function lines(par){var ls=S.map(function(){return el("line",{stroke:"var(--digital)","stroke-width":1.7},par);}),ds=S.map(function(){return el("circle",{r:3.2,fill:"var(--digital)"},par);}),
+    function lines(par){var ls=S.map(function(){return el("line",{stroke:"var(--digital)","stroke-width":2.2},par);}),ds=S.map(function(){return el("circle",{r:4.5,fill:"var(--digital)"},par);}),
           ts=S.map(function(s,i){return el("text",{"text-anchor":"middle",class:"tl"},par,i==2?"接線":"");});
       return function(e){return S.map(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]),u=[(e[0]-s[0])/r,(e[1]-s[1])/r],T=[s[0]+u[0]*rho[i],s[1]+u[1]*rho[i]],sd=i==0?-1:1;
         ls[i].setAttribute("x1",T[0]-u[1]*1200);ls[i].setAttribute("y1",T[1]+u[0]*1200);ls[i].setAttribute("x2",T[0]+u[1]*1200);ls[i].setAttribute("y2",T[1]-u[0]*1200);ds[i].setAttribute("cx",T[0]);ds[i].setAttribute("cy",T[1]);
-        ts[i].setAttribute("x",T[0]+sd*u[1]*70+u[0]*12);ts[i].setAttribute("y",T[1]-sd*u[0]*70+u[1]*12+4);return {T:T,u:u};});};}
-    return {lines:lines,dim:function(o){cs.forEach(function(c){c.setAttribute("stroke-opacity",o);});},M:M,S:S,rho:rho,E0:[312,362,14],at:function(x){return [x,340+(330-x)*22/18];},step:step,lin:lin,under:under,top:top,m:m,
+        ts[i].setAttribute("x",T[0]+sd*u[1]*105+u[0]*20);ts[i].setAttribute("y",T[1]-sd*u[0]*105+u[1]*20+6);return {T:T,u:u};});};}
+    return {only:function(k){og.forEach(function(l,i){l.setAttribute("display",i==k?"":"none");gl[i].setAttribute("display",i==k?"":"none");});},lines:lines,dim:function(o){cs.forEach(function(c){c.setAttribute("stroke-opacity",o);});},M:M,S:S,rho:rho,E0:E0,R:R,px:function(x){return mp([x,0])[0];},at:function(x){return [x,R[1]+(R[0]-x)*22/18];},step:step,lin:lin,under:under,top:top,m:m,
       gaps:function(q){return q.d.map(function(v,i){return N[i]+(m(v)||"0");}).join(" ")+" m";},
       show:function(e){var q=step(e);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);
