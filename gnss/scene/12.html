@@ -3,25 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>距離の変化量 Δr は Δx と Δy に係数を掛けて足したものなので、この条件から Δx・Δy・Δb の式が3本立つ</title>
-<link rel="stylesheet" href="scene.css?v=1796506000">
+<title>次に、接線どうしが作る角の二等分線の交点を中心にして、3本の接線に接する円を作図する</title>
+<link rel="stylesheet" href="scene.css?v=1796508000">
 </head>
 <body>
 <main>
-<header><h1>距離の変化量 Δr は Δx と Δy に係数を掛けて足したものなので、この条件から Δx・Δy・Δb の式が3本立つ</h1></header>
-<table class="tb"><thead><tr><th></th><th></th><th>①</th><th>②</th><th>③</th></tr></thead><tbody id="tb"></tbody></table>
-<div id="hs" class="hs"></div>
-<div id="fx" data-tex="\underbrace{g_i\times\Delta x+h_i\times\Delta y}_{\Delta r_i}+\Delta b=\Delta\rho_i"></div>
-<div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの、衛星 $i$ から中心までの距離の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li><li>$\Delta\rho_i$：残差</li></ul></div>
+<header><h1>次に、接線どうしが作る角の二等分線の交点を中心にして、3本の接線に接する円を作図する</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="次に、接線どうしが作る角の二等分線の交点を中心にして、3本の接線に接する円を作図する">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><g id="pic" class="zm" transform="translate(-95,-282.5) scale(1.5)"></g></g>
+</svg>
+<input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="作図の段">
 </main>
-<script src="scene.js?v=1796506000"></script>
+<script src="scene.js?v=1796508000"></script>
 <script>
-(function(){var G=SC.G,q=SC.plane(SC.el("g",{}),"","").lin([210,410,14]),g=q.g,h=q.h,d=q.d;
-  function f(v,k){return (v<0?"−":"")+Math.abs(v).toFixed(k);}
-  G("tb").innerHTML=[["右へ 1 m 動かしたときの Δr","<i class=\"sym\">g</i>",g,2,""],["上へ 1 m 動かしたときの Δr","<i class=\"sym\">h</i>",h,2,""],["残差","<i class=\"sym\">Δρ</i>",d,0,"a"]].map(function(r){
-    return "<tr><th>"+r[0]+"</th><th>"+r[1]+"</th>"+r[2].map(function(v){return "<td class=\""+r[4]+"\">"+f(v,r[3])+(r[3]?"":" m")+"</td>";}).join("")+"</tr>";}).join("");
-  SC.hs(G("hs"),[{l:"①",t:[g[0],h[0],1],r:d[0]},{l:"②",t:[g[1],h[1],1],r:d[1]},{l:"③",t:[g[2],h[2],1],r:d[2]}]);
-  SC.init(12);})();
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,L=P.lines(P.under),q=P.step(E0),t=[E0[0]+q.dx[0],E0[1]+q.dx[1]],rb=E0[2]+q.dx[2];P.dim(.3);P.show(E0);var W=L(E0);
+  // X(i,j): 接線 i と接線 j の交点。二等分線は、この交点と新しい中心 t を通る
+  function X(i,j){var a=W[i],b=W[j],d1=[-a.u[1],a.u[0]],d2=[-b.u[1],b.u[0]],den=d1[0]*d2[1]-d1[1]*d2[0],k=((b.T[0]-a.T[0])*d2[1]-(b.T[1]-a.T[1])*d2[0])/den;return [a.T[0]+d1[0]*k,a.T[1]+d1[1]*k];}
+  function bis(i,j){var x=X(i,j),d=[t[0]-x[0],t[1]-x[1]],n=Math.hypot(d[0],d[1]),g=el("g",{},P.top);
+    el("line",{x1:x[0]-d[0]/n*60,y1:x[1]-d[1]/n*60,x2:t[0]+d[0]/n*160,y2:t[1]+d[1]/n*160,stroke:"var(--out)","stroke-width":1.3,"stroke-dasharray":"5 4"},g);el("circle",{cx:x[0],cy:x[1],r:3.2,fill:"var(--out)"},g);
+    el("text",{x:t[0]+d[0]/n*(rb+34),y:t[1]+d[1]/n*(rb+34)+4,"text-anchor":i==0?"start":"end",class:"bl"},g,i==0?"角の二等分線":"");return g;}
+  var b1=bis(0,1),b2=bis(1,2),g3=el("g",{},P.top);
+  el("circle",{cx:t[0],cy:t[1],r:rb,fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2},g3);
+  W.forEach(function(w){el("line",{x1:t[0],y1:t[1],x2:t[0]+w.u[0]*rb,y2:t[1]+w.u[1]*rb,stroke:"var(--analog)","stroke-width":1.6},g3);});
+  SC.sym(g3,{x:t[0]+W[0].u[0]*rb*0.55+4,y:t[1]+W[0].u[1]*rb*0.55-8,style:"fill:var(--analog)"},"b + Δb");
+  var k=[t[0],E0[1]];SC.arrow(g3,"var(--out)",2.6)([E0[0],E0[1]],k);SC.arrow(g3,"var(--out)",2.6)(k,t);
+  var dn=el("circle",{cx:t[0],cy:t[1],r:5,fill:"var(--out)",filter:"url(#glow)"},P.top);
+  function upd(){var n=+G("s").value;b2.setAttribute("display",n>=2?"":"none");dn.setAttribute("display",n>=2?"":"none");g3.setAttribute("display",n>=3?"":"none");}
+  G("s").addEventListener("input",upd);upd();SC.init(12);})();
 </script>
 </body>
 </html>

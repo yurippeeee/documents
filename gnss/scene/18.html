@@ -3,29 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</title>
-<link rel="stylesheet" href="scene.css?v=1796506000">
+<title>最後に Δx を式に戻して Δy と Δb を求めると、作図した円と同じ円になる</title>
+<link rel="stylesheet" href="scene.css?v=1796508000">
+<style>#calc{font-size:clamp(11px,3vw,16px);white-space:nowrap}</style>
 </head>
 <body>
 <main>
-<header><h1>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる">
+<header><h1>最後に Δx を式に戻して Δy と Δb を求めると、作図した円と同じ円になる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="最後に Δx を式に戻して Δy と Δb を求めると、作図した円と同じ円になる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text>
-  <text x="776" y="462" text-anchor="end">残差 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+  <g clip-path="url(#cp)"><g id="pic" class="zm" transform="translate(-95,-282.5) scale(1.5)"></g></g>
+  <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
+  <text x="400" y="462" text-anchor="middle">上への移動量 <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
+  <text x="776" y="462" text-anchor="end">半径の変化量 <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
-<input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
+<div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796506000"></script>
+<script src="scene.js?v=1796508000"></script>
 <script>
-(function(){var G=SC.G,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)"),rh=W.rho(0);
-  function upd(){var n=+G("s").value,e=W.solve(rh,n);W.circles(rh,n);var d=W.show(e,rh,n);B(d.map(function(v){return Math.round(v*W.M);}),n,4);
-    G("vN").textContent=n+"機";G("vA").textContent=W.fmt(d);}
-  G("s").addEventListener("input",upd);upd();SC.init(18);})();
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
+  function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
+  function p(v,d){var s=f(v,d);return v<0?"("+s+")":s.replace("+","");}
+  var g=q.g,h=q.h,d=q.d,a1=q.a1,b1=q.b1,c1=q.c1,a2=q.a2,b2=q.b2,c2=q.c2,a3=q.a3,c3=q.c3,a4=q.a4,c4=q.c4;
+  var X='<b class="g">Δx</b>',Y='<b class="g">Δy</b>',Bq='<b class="o">Δb</b>';
+  function row(k,s){return '<div class="st'+k+'">'+s+"</div>";}
+  SC.hs(G("hs"),[{l:"Ⓒ",t:[q.a3,1,0],r:q.c3},X+" = "+p(q.dx)+" を入れる",Y+" = "+p(q.c3)+" − "+p(q.a3,2)+" × "+p(q.dx)+" = <b class=\"g\">"+p(q.dy)+" m</b>","",
+    {l:"①",t:[g[0],h[0],1],r:d[0]},X+" = "+p(q.dx)+"、"+Y+" = "+p(q.dy)+" を入れる",Bq+" = "+p(d[0])+" − "+p(g[0],2)+" × "+p(q.dx)+" − "+p(h[0],2)+" × "+p(q.dy)+" = <b class=\"o\">"+p(q.db)+" m</b>"]);
+  // 緑の矢印: 求めた Δx、Δy。緑の破線: 直した後の円
+  var t=[E0[0]+q.dx/M,E0[1]-q.dy/M],k=[t[0],E0[1]],ax=el("g",{},P.top),ay=el("g",{},P.top),nc=el("circle",{cx:t[0],cy:t[1],r:E0[2]+q.db/M,class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},P.top);
+  SC.arrow(ax,"var(--out)",2.6)([E0[0],E0[1]],k);SC.sym(ax,{x:(E0[0]+t[0])/2,y:E0[1]+16,"text-anchor":"middle",style:"fill:var(--out)"},"Δx");
+  SC.arrow(ay,"var(--out)",2.6)(k,t);SC.sym(ay,{x:t[0]+6,y:(E0[1]+t[1])/2+4,style:"fill:var(--out)"},"Δy");
+  P.dim(.4);P.lines(P.under)(E0);P.show(E0);
+  G("vX").textContent=f(q.dx)+" m";G("vY").textContent=f(q.dy)+" m";G("vB").textContent=f(q.db)+" m";SC.init(18);})();
 </script>
 </body>
 </html>

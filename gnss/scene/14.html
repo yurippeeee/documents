@@ -3,22 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>次に Δy の係数を1にそろえてから引いて Δy も消し、Δx を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796506000">
+<title>この作図を計算でするために、接線に接する条件を式にすると、Δr + Δb = Δρ になる</title>
+<link rel="stylesheet" href="scene.css?v=1796508000">
 </head>
 <body>
 <main>
-<header><h1>次に Δy の係数を1にそろえてから引いて Δy も消し、Δx を求める</h1></header>
+<header><h1>この作図を計算でするために、接線に接する条件を式にすると、Δr + Δb = Δρ になる</h1></header>
+<svg viewBox="0 0 800 400" role="img" aria-label="この作図を計算でするために、接線に接する条件を式にすると、Δr + Δb = Δρ になる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g id="pic"></g>
+</svg>
+<div id="fx" data-tex="\Delta r_i+\Delta b=\Delta\rho_i"></div>
+<div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの、衛星 $i$ から中心までの距離 $r_i$ の変化量</li><li>$\Delta b$：半径の変化量</li><li>$\Delta\rho_i$：残差</li></ul></div>
 <div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796506000"></script>
+<script src="scene.js?v=1796508000"></script>
 <script>
-(function(){var G=SC.G,q=SC.plane(SC.el("g",{}),"","").lin([210,410,14]),g=q.g,h=q.h,d=q.d;
-  function p(v,k){var s=Math.abs(v).toFixed(k||0);return v<0?"(−"+s+")":s;}
-  SC.hs(G("hs"),[{l:"Ⓐ",t:[q.a1,q.b1,0],r:q.c1},{l:"Ⓒ = Ⓐ ÷ "+p(q.b1,2),t:[q.a3,1,0],r:q.c3,k:"res"},"",
-    {l:"Ⓑ",t:[q.a2,q.b2,0],r:q.c2},{l:"Ⓓ = Ⓑ ÷ "+p(q.b2,2),t:[q.a4,1,0],r:q.c4,k:"res"},"",
-    {l:"Ⓒ",t:[q.a3,1,0],r:q.c3},{l:"−）Ⓓ",t:[q.a4,1,0],r:q.c4},"-",{l:"",t:[q.a5,0,0],r:q.c5,k:"res"},"",
-    "<b class=\"g\">Δx</b> = "+p(q.c5)+" ÷ "+p(q.a5,2)+" = <b class=\"g\">"+p(q.dx)+" m</b>"]);
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),X0=110,K=3,RHO=199,R=159,B=10,D=30;   // 衛星①の値 [m]。10 枚目の動かす前の値。K: 1 m の長さ [px]
+  function X(m){return X0+m*K;}
+  // 1 段分: 紫の寸法線（擬似距離）、衛星、帯
+  function row(y,word){var g=el("g",{},pg);el("text",{x:24,y:y-52},g,word);SC.sat(g,X0,y+15);
+    el("path",{d:"M"+X(0)+","+(y-22)+"H"+X(RHO)+"M"+X(0)+","+(y-29)+"v14M"+X(RHO)+","+(y-29)+"v14",class:"thin",stroke:"var(--digital)","stroke-width":1.4},g);
+    var t=el("text",{x:X(RHO/2),y:y-32,"text-anchor":"middle"},g,"擬似距離 ");el("tspan",{class:"sym",style:"fill:var(--digital)"},t,"ρ");el("tspan",{class:"sym",dy:4,"font-size":11,style:"fill:var(--digital)"},t,"1");el("tspan",{dy:-4,class:"val",style:"fill:var(--digital)"},t," "+RHO+" m");
+    el("path",{d:"M"+X(RHO)+","+(y-10)+"V"+(y+78),class:"thin",stroke:"var(--digital)","stroke-dasharray":"3 4"},g);return g;}
+  function seg(g,y,col,op){return el("rect",{y:y,height:30,fill:col,"fill-opacity":op},g);}
+  function put(r,a,b){r.setAttribute("x",X(Math.min(a,b)));r.setAttribute("width",Math.abs(b-a)*K);}
+  function lab(g,y,col,base,sub){var t=SC.sym(g,{y:y,"text-anchor":"middle",style:"fill:"+col},base,sub);return function(a,b,v){t.setAttribute("x",X((a+b)/2));t.setAttribute("opacity",Math.abs(b-a)<3?0:1);};}
+  // 直す前
+  var g1=row(110,"直す前"),a=seg(g1,110,"var(--ink)",.4),b=seg(g1,110,"var(--analog)",.5),c=seg(g1,110,"var(--gap)",1);
+  put(a,0,R);put(b,R,R+B);put(c,R+B,RHO);lab(g1,165,"var(--ink)","r","1")(0,R);lab(g1,165,"var(--analog)","b")(R,R+B+6);lab(g1,165,"var(--gap)","Δρ","1")(R+B,RHO);
+  // 直した後: 距離 r₁ に Δr₁、半径 b に Δb が加わり、残りが直した後の残差
+  var g2=row(300,"直した後"),r0=seg(g2,300,"var(--ink)",.4),r1=seg(g2,300,"var(--ink)",1),b0=seg(g2,300,"var(--analog)",.5),b1=seg(g2,300,"var(--analog)",1),rs=seg(g2,300,"var(--gap)",1);
+  var lr=lab(g2,355,"var(--ink)","r","1"),ldr=lab(g2,355,"var(--ink)","Δr","1"),lb=lab(g2,355,"var(--analog)","b"),ldb=lab(g2,355,"var(--analog)","Δb"),lrs=lab(g2,355,"var(--gap)","");
+  function f(v){return (SC.sgn(v)||"")+Math.abs(v)+" m";}
+  var dr=4,db=26,x1=R+dr,x2=x1+B,x3=x2+db;   // 10 枚目で残差が 0 になるときの値 [m]
+  put(r0,0,R);put(r1,R,x1);put(b0,x1,x2);put(b1,x2,x3);put(rs,x3,RHO);lr(0,R);ldr(R,x1);lb(x1,x2+6);ldb(x2,x3);
+  var Rr='<b class="p">ρ</b>',A='<b class="a">Δρ</b>',O='<b class="o">Δb</b>';
+  SC.hs(G("hs"),["直す前の残差　"+Rr+" − <b>r</b> − <b class=\"o\">b</b> = "+A,"直した後の残差　"+Rr+" − (<b>r</b> + <b>Δr</b>) − (<b class=\"o\">b</b> + "+O+") = "+A+" − <b>Δr</b> − "+O,"これを 0 にする　"+A+" − <b>Δr</b> − "+O+" = 0","両辺に <b>Δr</b> + "+O+" を足す　<b>Δr</b> + "+O+" = "+A]);
   SC.init(14);})();
 </script>
 </body>

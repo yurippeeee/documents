@@ -3,38 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する</title>
-<link rel="stylesheet" href="scene.css?v=1796506000">
+<title>代わりに、残差の二乗の合計が最も小さくなる円を答えにする</title>
+<link rel="stylesheet" href="scene.css?v=1796508000">
 </head>
 <body>
 <main>
-<header><h1>さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する">
+<header><h1>代わりに、残差の二乗の合計が最も小さくなる円を答えにする</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="代わりに、残差の二乗の合計が最も小さくなる円を答えにする">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <text x="24" y="462">速さ <tspan class="sym">v</tspan></text><text id="vV" class="val" x="24" y="486">10 m/秒</text>
-  <text x="400" y="462" text-anchor="middle">経った時間 <tspan class="sym">T</tspan></text><text id="vT" class="val" x="400" y="486" text-anchor="middle"></text>
-  <text x="776" y="462" text-anchor="end">進む距離 <tspan class="sym">v × T</tspan></text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
-  <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
+  <text x="24" y="462">残差の二乗の合計</text><text id="vJ" class="val" x="24" y="486" style="fill:var(--gap)"></text>
+  <text x="776" y="462" text-anchor="end">合計の最小値</text><text id="vM" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
 </svg>
-<input id="s" type="range" min="0" max="2" step="0.1" value="1" aria-label="経った時間">
-<div id="fx" data-tex="p'=p+v\times T"></div>
-<div id="fl"><ul><li>$p$：前の時刻に求めた位置</li><li>$v$：速さと向き</li><li>$T$：経った時間</li><li>$p'$：予測した今の位置</li></ul></div>
+<input id="s" type="range" min="-40" max="40" step="2" value="28" aria-label="仮の円の中心">
+<div id="fx" data-tex="\Delta\rho_1\times\Delta\rho_1+\Delta\rho_2\times\Delta\rho_2+\cdots+\Delta\rho_5\times\Delta\rho_5"></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：残差</li></ul></div>
+<div id="calc"></div>
 </main>
-<script src="scene.js?v=1796506000"></script>
+<script src="scene.js?v=1796508000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
-  function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
-  function dot(col,r){return el("circle",{r:r||6,fill:col,filter:"url(#glow)"},pg);}
-  function ring(col){return el("circle",{r:7,class:"thin",stroke:col,"stroke-width":2,fill:"var(--bg)"},pg);}
-  function put(c,p){c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);}
-  function lab(t,p,dx,dy){t.setAttribute("x",p[0]+dx);t.setAttribute("y",p[1]+dy);}
-  var ar=SC.arrow(pg,"var(--out)",2.6),p=dot("var(--out)"),q=ring("var(--out)"),tp=SC.sym(pg,{style:"fill:var(--out)"},"p"),tq=SC.sym(pg,{style:"fill:var(--out)"},"p′"),ta=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},"v × T");
-  put(p,P0);lab(tp,P0,-8,34);
-  function upd(){var T=+G("s").value,b=at(V*T);ar(P0,b);put(q,b);lab(tq,b,14,-10);lab(ta,at(V*T/2),-16,-18);G("vT").textContent=T.toFixed(1)+" 秒";G("vD").textContent=(V*T).toFixed(0)+" m";}
+(function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),par=G("pic").parentNode,B=SC.bars(par,22,268,"残差","Δρ","var(--gap)"),n=5,rh=W.rho(0),eL=W.solve(rh,n);
+  function J(dx){return W.res([eL[0]+dx,eL[1],eL[2]],rh,n).map(function(v){return Math.round(v*W.M);});}
+  function sum(r){return r.reduce(function(a,v){return a+v*v;},0);}
+  // 左上のグラフ: 横が仮の円の中心の位置、縦が残差の二乗の合計
+  var GX=30,GY=24,GW=170,GH=96,mx=Math.max(sum(J(-40)),sum(J(40))),d="";for(var x=-40;x<=40;x+=2)d+=(d?"L":"M")+(GX+(x+40)/80*GW).toFixed(1)+","+(GY+GH-sum(J(x))/mx*GH).toFixed(1);
+  el("rect",{x:GX-10,y:GY-12,width:GW+20,height:GH+24,rx:8,fill:"var(--bg)","fill-opacity":.86},par);el("path",{d:"M"+GX+","+(GY+GH)+"h"+GW,stroke:"var(--line)"},par);
+  el("path",{d:d,class:"thin",stroke:"var(--gap)","stroke-width":1.8},par);var gd=el("circle",{r:5,fill:"var(--gap)"},par);
+  function upd(){var dx=+G("s").value,e=[eL[0]+dx,eL[1],eL[2]],r=J(dx),s=sum(r),h="";W.circles(rh,n);W.show(e,rh,n);B(r,n,4);
+    gd.setAttribute("cx",GX+(dx+40)/80*GW);gd.setAttribute("cy",GY+GH-s/mx*GH);
+    r.forEach(function(v,i){var t=(v<0?"−":"+")+Math.abs(v);h+="<div>"+W.N[i]+" <b class=\"a\">"+t+"</b> × <b class=\"a\">"+t+"</b> = <b>"+v*v+"</b></div>";});
+    G("calc").innerHTML=h+"<div>合計 <b class=\"a\">"+s+"</b></div>";G("vJ").textContent=s;G("vM").textContent=sum(J(0));}
   G("s").addEventListener("input",upd);upd();SC.init(21);})();
 </script>
 </body>

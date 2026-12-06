@@ -3,40 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>しかし実際の擬似距離には衛星ごとに異なるノイズも乗るため、求めた位置が測るたびにずれる</title>
-<link rel="stylesheet" href="scene.css?v=1796506000">
+<title>次に Δy の係数を1にそろえてから引いて Δy も消し、Δx を求める</title>
+<link rel="stylesheet" href="scene.css?v=1796508000">
 </head>
 <body>
 <main>
-<header><h1>しかし実際の擬似距離には衛星ごとに異なるノイズも乗るため、求めた位置が測るたびにずれる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="しかし実際の擬似距離には衛星ごとに異なるノイズも乗るため、求めた位置が測るたびにずれる">
-  <defs>
-    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
-  </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">衛星までの距離 <tspan class="sym">r</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vR" class="val" x="24" y="486"></text>
-  <text x="250" y="462">距離誤差 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="250" y="486" style="fill:var(--analog)"></text>
-  <text x="420" y="462">ノイズ <tspan class="sym">ε</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vE" class="val" x="420" y="486"></text>
-  <text x="776" y="462" text-anchor="end">擬似距離 <tspan class="sym">ρ</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vP" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text>
-  <path d="M196,474v12M190,480h12M368,474v12M362,480h12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-</svg>
-<input id="s" type="range" min="1" max="30" step="1" value="1" aria-label="何回目の測定か">
-<div id="fx" data-tex="\rho_i=r_i+b+\varepsilon_i"></div>
-<div id="fl"><ul><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ までの距離</li><li>$b$：距離誤差</li><li>$\varepsilon_i$：衛星 $i$ の擬似距離に乗るノイズ</li></ul></div>
+<header><h1>次に Δy の係数を1にそろえてから引いて Δy も消し、Δx を求める</h1></header>
+<div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796506000"></script>
+<script src="scene.js?v=1796508000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"ノイズ","ε","var(--ink)"),sol=[],S3=W.S[2],R=W.R;
-  for(var k=0;k<30;k++)sol.push(W.solve(W.rho(k),3));
-  // 衛星③について: 白い線 r₃（衛星から正しい位置まで）
-  el("line",{x1:S3[0],y1:S3[1],x2:R[0],y2:R[1],stroke:"var(--ink)","stroke-width":1.2},W.under);SC.sym(W.under,{x:(S3[0]+R[0])/2+6,y:(S3[1]+R[1])/2-10},"r","3");
-  SC.sym(W.under,{x:S3[0]-385,y:S3[1]-112,style:"fill:var(--digital)"},"ρ","3");var tb=SC.sym(G("pic"),{style:"fill:var(--analog)"},"b");
-  var to=el("text",{x:24,y:34},G("pic").parentNode,"位置のずれ "),tv=el("tspan",{class:"val",style:"fill:var(--out)"},to);
-  function upd(){var k=+G("s").value-1,rh=W.rho(k),e=sol[k];W.circles(rh,3);W.dots(sol.slice(0,k));W.show(e,rh,3);tb.setAttribute("x",e[0]+e[2]+8);tb.setAttribute("y",e[1]-4);
-    var ep=W.EPS[k].slice(0,3).map(function(v){return Math.round(v*W.M);}),r3=Math.round(Math.hypot(S3[0]-R[0],S3[1]-R[1])*W.M);B(ep,3,4);
-    G("vR").textContent=r3+" m";G("vB").textContent="36 m";G("vE").textContent=(ep[2]<0?"−":"+")+Math.abs(ep[2])+" m";G("vP").textContent=(r3+36+ep[2])+" m";tv.textContent=Math.round(W.off(e))+" m";}
-  G("s").addEventListener("input",upd);upd();SC.init(17);})();
+(function(){var G=SC.G,q=SC.plane(SC.el("g",{}),"","").lin([312,362,14]),g=q.g,h=q.h,d=q.d;
+  function p(v,k){var s=Math.abs(v).toFixed(k||0);return v<0?"(−"+s+")":s;}
+  SC.hs(G("hs"),[{l:"Ⓐ",t:[q.a1,q.b1,0],r:q.c1},{l:"Ⓒ = Ⓐ ÷ "+p(q.b1,2),t:[q.a3,1,0],r:q.c3,k:"res"},"",
+    {l:"Ⓑ",t:[q.a2,q.b2,0],r:q.c2},{l:"Ⓓ = Ⓑ ÷ "+p(q.b2,2),t:[q.a4,1,0],r:q.c4,k:"res"},"",
+    {l:"Ⓒ",t:[q.a3,1,0],r:q.c3},{l:"−）Ⓓ",t:[q.a4,1,0],r:q.c4},"-",{l:"",t:[q.a5,0,0],r:q.c5,k:"res"},"",
+    "<b class=\"g\">Δx</b> = "+p(q.c5)+" ÷ "+p(q.a5,2)+" = <b class=\"g\">"+p(q.dx)+" m</b>"]);
+  SC.init(17);})();
 </script>
 </body>
 </html>

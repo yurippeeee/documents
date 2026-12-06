@@ -3,41 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>最後に Δx を式に戻して、Δy と Δb を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796506000">
-<style>#calc{font-size:clamp(11px,3vw,16px);white-space:nowrap}</style>
+<title>距離の変化量 Δr は Δx と Δy に係数を掛けて足したものなので、この条件から Δx・Δy・Δb の式が3本立つ</title>
+<link rel="stylesheet" href="scene.css?v=1796508000">
 </head>
 <body>
 <main>
-<header><h1>最後に Δx を式に戻して、Δy と Δb を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="最後に Δx を式に戻して、Δy と Δb を求める">
-  <defs>
-    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
-  </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
-  <text x="400" y="462" text-anchor="middle">上への移動量 <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
-  <text x="776" y="462" text-anchor="end">半径の変化量 <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
-</svg>
+<header><h1>距離の変化量 Δr は Δx と Δy に係数を掛けて足したものなので、この条件から Δx・Δy・Δb の式が3本立つ</h1></header>
+<table class="tb"><thead><tr><th></th><th></th><th>①</th><th>②</th><th>③</th></tr></thead><tbody id="tb"></tbody></table>
 <div id="hs" class="hs"></div>
+<div id="fx" data-tex="\underbrace{g_i\times\Delta x+h_i\times\Delta y}_{\Delta r_i}+\Delta b=\Delta\rho_i"></div>
+<div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの、衛星 $i$ から中心までの距離の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li><li>$\Delta\rho_i$：残差</li></ul></div>
 </main>
-<script src="scene.js?v=1796506000"></script>
+<script src="scene.js?v=1796508000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
-  function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
-  function p(v,d){var s=f(v,d);return v<0?"("+s+")":s.replace("+","");}
-  var g=q.g,h=q.h,d=q.d,a1=q.a1,b1=q.b1,c1=q.c1,a2=q.a2,b2=q.b2,c2=q.c2,a3=q.a3,c3=q.c3,a4=q.a4,c4=q.c4;
-  var X='<b class="g">Δx</b>',Y='<b class="g">Δy</b>',Bq='<b class="o">Δb</b>';
-  function row(k,s){return '<div class="st'+k+'">'+s+"</div>";}
-  SC.hs(G("hs"),[{l:"Ⓒ",t:[q.a3,1,0],r:q.c3},X+" = "+p(q.dx)+" を入れる",Y+" = "+p(q.c3)+" − "+p(q.a3,2)+" × "+p(q.dx)+" = <b class=\"g\">"+p(q.dy)+" m</b>","",
-    {l:"①",t:[g[0],h[0],1],r:d[0]},X+" = "+p(q.dx)+"、"+Y+" = "+p(q.dy)+" を入れる",Bq+" = "+p(d[0])+" − "+p(g[0],2)+" × "+p(q.dx)+" − "+p(h[0],2)+" × "+p(q.dy)+" = <b class=\"o\">"+p(q.db)+" m</b>"]);
-  // 緑の矢印: 求めた Δx、Δy。緑の破線: 直した後の円
-  var t=[E0[0]+q.dx/M,E0[1]-q.dy/M],k=[t[0],E0[1]],ax=el("g",{},P.top),ay=el("g",{},P.top),nc=el("circle",{cx:t[0],cy:t[1],r:E0[2]+q.db/M,class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},P.top);
-  SC.arrow(ax,"var(--out)",2.6)([E0[0],E0[1]],k);SC.sym(ax,{x:(E0[0]+t[0])/2,y:E0[1]+28,"text-anchor":"middle",style:"fill:var(--out)"},"Δx");
-  SC.arrow(ay,"var(--out)",2.6)(k,t);SC.sym(ay,{x:t[0]+10,y:(E0[1]+t[1])/2+6,style:"fill:var(--out)"},"Δy");
-  P.show(E0);
-  G("vX").textContent=f(q.dx)+" m";G("vY").textContent=f(q.dy)+" m";G("vB").textContent=f(q.db)+" m";SC.init(15);})();
+(function(){var G=SC.G,q=SC.plane(SC.el("g",{}),"","").lin([312,362,14]),g=q.g,h=q.h,d=q.d;
+  function f(v,k){return (v<0?"−":"")+Math.abs(v).toFixed(k);}
+  G("tb").innerHTML=[["右へ 1 m 動かしたときの Δr","<i class=\"sym\">g</i>",g,2,""],["上へ 1 m 動かしたときの Δr","<i class=\"sym\">h</i>",h,2,""],["残差","<i class=\"sym\">Δρ</i>",d,0,"a"]].map(function(r){
+    return "<tr><th>"+r[0]+"</th><th>"+r[1]+"</th>"+r[2].map(function(v){return "<td class=\""+r[4]+"\">"+f(v,r[3])+(r[3]?"":" m")+"</td>";}).join("")+"</tr>";}).join("");
+  SC.hs(G("hs"),[{l:"①",t:[g[0],h[0],1],r:d[0]},{l:"②",t:[g[1],h[1],1],r:d[1]},{l:"③",t:[g[2],h[2],1],r:d[2]}]);
+  SC.init(15);})();
 </script>
 </body>
 </html>
