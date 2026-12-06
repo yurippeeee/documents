@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そして、予測に、今回の擬似距離から求めた位置との差を一部だけ足して答えにする</title>
-<link rel="stylesheet" href="scene.css?v=1796504000">
+<title>足す割合は、予測のばらつきと測定のばらつきの大きさから決める</title>
+<link rel="stylesheet" href="scene.css?v=1796505000">
 </head>
 <body>
 <main>
-<header><h1>そして、予測に、今回の擬似距離から求めた位置との差を一部だけ足して答えにする</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そして、予測に、今回の擬似距離から求めた位置との差を一部だけ足して答えにする">
+<header><h1>足す割合は、予測のばらつきと測定のばらつきの大きさから決める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="足す割合は、予測のばらつきと測定のばらつきの大きさから決める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <text x="24" y="462">予測との差 <tspan class="sym">z − p′</tspan></text><text id="vD" class="val" x="24" y="486" style="fill:var(--digital)"></text>
-  <text x="400" y="462" text-anchor="middle">足す割合 <tspan class="sym">K</tspan></text><text id="vK" class="val" x="400" y="486" text-anchor="middle"></text>
-  <text x="776" y="462" text-anchor="end">足す量</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
-  <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <text x="24" y="462">予測のばらつき <tspan class="sym">σ</tspan><tspan class="sym" dy="4" font-size="11">p</tspan></text><text id="vP" class="val" x="24" y="486" style="fill:var(--out)">2 m</text>
+  <text x="400" y="462" text-anchor="middle">測定のばらつき <tspan class="sym">σ</tspan><tspan class="sym" dy="4" font-size="11">z</tspan></text><text id="vZ" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text>
+  <text x="776" y="462" text-anchor="end">足す割合 <tspan class="sym">K</tspan></text><text id="vK" class="val" x="776" y="486" text-anchor="end"></text>
 </svg>
-<input id="s" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="足す割合">
-<div id="fx" data-tex="p=p'+K\times(z-p')"></div>
-<div id="fl"><ul><li>$p'$：予測した位置</li><li>$z$：今回の擬似距離から求めた位置</li><li>$K$：足す割合</li><li>$p$：答えの位置</li></ul></div>
+<input id="s" type="range" min="1" max="6" step="0.5" value="4" aria-label="測定のばらつき">
+<div id="fx" data-tex="K=\dfrac{\sigma_p\times\sigma_p}{\sigma_p\times\sigma_p+\sigma_z\times\sigma_z}"></div>
+<div id="fl"><ul><li>$\sigma_p$：予測のばらつき</li><li>$\sigma_z$：測定のばらつき</li><li>$K$：足す割合</li></ul></div>
+<div id="calc"></div>
 </main>
-<script src="scene.js?v=1796504000"></script>
+<script src="scene.js?v=1796505000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
   function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
@@ -32,12 +32,17 @@
   function ring(col){return el("circle",{r:7,class:"thin",stroke:col,"stroke-width":2,fill:"var(--bg)"},pg);}
   function put(c,p){c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);}
   function lab(t,p,dx,dy){t.setAttribute("x",p[0]+dx);t.setAttribute("y",p[1]+dy);}
-  var b=at(V),z=[b[0]+170,b[1]+90],D=Math.hypot(z[0]-b[0],z[1]-b[1])/PX;
+  var b=at(V),z=[b[0]+170,b[1]+90],SP=2;
   SC.arrow(pg,"var(--line)",1.6,"4 4")(P0,b);el("line",{x1:b[0],y1:b[1],x2:z[0],y2:z[1],stroke:"var(--digital)","stroke-dasharray":"3 4"},pg);
+  el("circle",{cx:b[0],cy:b[1],r:SP*PX,class:"thin",stroke:"var(--out)","stroke-dasharray":"5 4",fill:"rgba(75,224,138,.06)"},pg);el("line",{x1:b[0],y1:b[1],x2:b[0],y2:b[1]-SP*PX,stroke:"var(--out)"},pg);
+  SC.sym(pg,{x:b[0]+8,y:b[1]-SP*PX/2,style:"fill:var(--out)"},"σ","p");
+  var cz=el("circle",{cx:z[0],cy:z[1],class:"thin",stroke:"var(--digital)","stroke-dasharray":"5 4",fill:"rgba(180,140,255,.06)"},pg),lz=el("line",{x1:z[0],y1:z[1],x2:z[0],stroke:"var(--digital)"},pg),tz=SC.sym(pg,{x:z[0]+8,style:"fill:var(--digital)"},"σ","z");
   var ar=SC.arrow(pg,"var(--out)",3),q=ring("var(--out)"),zz=dot("var(--digital)"),a=dot("var(--out)"),ta=SC.sym(pg,{style:"fill:var(--out)"},"p");
   put(q,b);put(zz,z);SC.sym(pg,{x:b[0]-10,y:b[1]-16,"text-anchor":"end",style:"fill:var(--out)"},"p′");SC.sym(pg,{x:z[0]+14,y:z[1]+6,style:"fill:var(--digital)"},"z");
-  function upd(){var K=+G("s").value,c=[b[0]+K*(z[0]-b[0]),b[1]+K*(z[1]-b[1])];ar(b,c);put(a,c);lab(ta,c,-26,24);
-    G("vD").textContent=D.toFixed(1)+" m";G("vK").textContent=K.toFixed(2);G("vA").textContent=(D*K).toFixed(1)+" m";}
+  function upd(){var sz=+G("s").value,K=SP*SP/(SP*SP+sz*sz),c=[b[0]+K*(z[0]-b[0]),b[1]+K*(z[1]-b[1])];ar(b,c);put(a,c);lab(ta,c,-26,24);
+    cz.setAttribute("r",sz*PX);lz.setAttribute("y2",z[1]-sz*PX);tz.setAttribute("y",z[1]-Math.min(sz*PX/2,90));
+    G("vZ").textContent=sz+" m";G("vK").textContent=K.toFixed(2);
+    G("calc").innerHTML="<div><b class=\"g\">"+SP+"</b> × <b class=\"g\">"+SP+"</b> ÷ ( <b class=\"g\">"+SP+"</b> × <b class=\"g\">"+SP+"</b> + <b class=\"p\">"+sz+"</b> × <b class=\"p\">"+sz+"</b> ) = <b>"+K.toFixed(2)+"</b></div>";}
   G("s").addEventListener("input",upd);upd();SC.init(19);})();
 </script>
 </body>

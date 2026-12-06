@@ -3,39 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>代わりに、残差の二乗の合計が最も小さくなる円を答えにする</title>
-<link rel="stylesheet" href="scene.css?v=1796504000">
+<title>こうすると、衛星を増やすほど、位置のずれは小さくなる</title>
+<link rel="stylesheet" href="scene.css?v=1796505000">
 </head>
 <body>
 <main>
-<header><h1>代わりに、残差の二乗の合計が最も小さくなる円を答えにする</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="代わりに、残差の二乗の合計が最も小さくなる円を答えにする">
+<header><h1>こうすると、衛星を増やすほど、位置のずれは小さくなる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="こうすると、衛星を増やすほど、位置のずれは小さくなる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">残差の二乗の合計</text><text id="vJ" class="val" x="24" y="486" style="fill:var(--gap)"></text>
-  <text x="776" y="462" text-anchor="end">合計の最小値</text><text id="vM" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+  <text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text>
+  <text x="776" y="462" text-anchor="end">位置のずれ（40回の平均）</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
-<input id="s" type="range" min="-40" max="40" step="2" value="28" aria-label="仮の円の中心">
-<div id="fx" data-tex="\Delta\rho_1\times\Delta\rho_1+\Delta\rho_2\times\Delta\rho_2+\cdots+\Delta\rho_5\times\Delta\rho_5"></div>
-<div id="fl"><ul><li>$\Delta\rho_i$：残差</li></ul></div>
-<div id="calc"></div>
+<input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
 </main>
-<script src="scene.js?v=1796504000"></script>
+<script src="scene.js?v=1796505000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),par=G("pic").parentNode,B=SC.bars(par,22,268,"残差","Δρ","var(--gap)"),n=5,rh=W.rho(0),eL=W.solve(rh,n);
-  function J(dx){return W.res([eL[0]+dx,eL[1],eL[2]],rh,n).map(function(v){return Math.round(v*W.M);});}
-  function sum(r){return r.reduce(function(a,v){return a+v*v;},0);}
-  // 左上のグラフ: 横が仮の円の中心の位置、縦が残差の二乗の合計
-  var GX=30,GY=24,GW=170,GH=96,mx=Math.max(sum(J(-40)),sum(J(40))),d="";for(var x=-40;x<=40;x+=2)d+=(d?"L":"M")+(GX+(x+40)/80*GW).toFixed(1)+","+(GY+GH-sum(J(x))/mx*GH).toFixed(1);
-  el("rect",{x:GX-10,y:GY-12,width:GW+20,height:GH+24,rx:8,fill:"var(--bg)","fill-opacity":.86},par);el("path",{d:"M"+GX+","+(GY+GH)+"h"+GW,stroke:"var(--line)"},par);
-  el("path",{d:d,class:"thin",stroke:"var(--gap)","stroke-width":1.8},par);var gd=el("circle",{r:5,fill:"var(--gap)"},par);
-  function upd(){var dx=+G("s").value,e=[eL[0]+dx,eL[1],eL[2]],r=J(dx),s=sum(r),h="";W.circles(rh,n);W.show(e,rh,n);B(r,n,4);
-    gd.setAttribute("cx",GX+(dx+40)/80*GW);gd.setAttribute("cy",GY+GH-s/mx*GH);
-    r.forEach(function(v,i){var t=(v<0?"−":"+")+Math.abs(v);h+="<div>"+W.N[i]+" <b class=\"a\">"+t+"</b> × <b class=\"a\">"+t+"</b> = <b>"+v*v+"</b></div>";});
-    G("calc").innerHTML=h+"<div>合計 <b class=\"a\">"+s+"</b></div>";G("vJ").textContent=s;G("vM").textContent=sum(J(0));}
+(function(){var G=SC.G,W=SC.sky(G("pic")),SOL={},rh=W.rho(0);
+  for(var n=3;n<=8;n++){SOL[n]=[];for(var k=0;k<40;k++)SOL[n].push(W.solve(W.rho(k),n));}
+  function upd(){var n=+G("s").value,s=SOL[n];W.circles(rh,n);W.dots(s.slice(1));W.show(s[0],rh,n);
+    G("vN").textContent=n+"機";G("vA").textContent=(s.reduce(function(a,e){return a+W.off(e);},0)/s.length).toFixed(1)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(16);})();
 </script>
 </body>

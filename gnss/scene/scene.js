@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=27,VER="1796504000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=26,VER="1796505000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -56,7 +56,7 @@ var SC=(function(){
       if(two){bB.setAttribute("d",dd(XR-bm,XB,YB));oB.setAttribute("x2",XR-bm);oB.setAttribute("stroke-dasharray",da);tB.textContent="擬似距離 "+(DB+bm)+" m";}}};}
   /* 時計誤差 [ナノ秒] と、右下の値 [m] の表示（4〜6 枚目で共通） */
   function err1d(ns,bm){G("vT").textContent=sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=sgn(bm)+Math.abs(bm)+" m";}
-  /* 平面の図（10〜13 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、
+  /* 平面の図（10〜12 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、
      仮の円（緑。中心 x,y と半径 b）と、3 つの円との残差（水色）を描く。半径 b は距離誤差と同じ橙で描く。距離誤差は 36 m に固定する */
   function plane(pg,cl,bl){var R=[330,340],S=[[120,250],[385,50],[660,170]],M=0.299792458/0.42,N=["①","②","③"],BP=36/M,
         rho=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1])+BP;});
@@ -74,7 +74,7 @@ var SC=(function(){
     var gl=S.map(function(s,i){return sym(pg,{"text-anchor":"middle",style:"fill:var(--gap)"},"Δρ",String(i+1));}),
         tc=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},cl),tb=sym(pg,{"text-anchor":"middle",style:"fill:var(--analog)"},bl);
     function m(v){var r=Math.round(v*M);return sgn(r)+Math.abs(r);}
-    // 仮の円 e での連立方程式を [m] で返す。12 枚目に出す筆算と同じ順に、出す桁に丸めながら解く。g[i], h[i]: 中心を右・上へ 1 m 動かしたときの r_i の変化量。d[i]: 残差。dx, dy, db: 解
+    // 仮の円 e での連立方程式を [m] で返す。11 枚目に出す筆算と同じ順に、出す桁に丸めながら解く。g[i], h[i]: 中心を右・上へ 1 m 動かしたときの r_i の変化量。d[i]: 残差。dx, dy, db: 解
     function lin(e){var q=step(e),r2=function(v){return Math.round(v*100)/100;},g=q.u.map(function(u){return r2(u[0]);}),h=q.u.map(function(u){return r2(-u[1]);}),d=q.d.map(function(v){return Math.round(v*M);}),
           a1=r2(g[0]-g[2]),b1=r2(h[0]-h[2]),c1=d[0]-d[2],a2=r2(g[1]-g[2]),b2=r2(h[1]-h[2]),c2=d[1]-d[2],a3=r2(a1/b1),c3=Math.round(c1/b1),a4=r2(a2/b2),c4=Math.round(c2/b2),a5=r2(a3-a4),c5=c3-c4,
           dx=Math.round(c5/a5),dy=Math.round(c3-a3*dx),db=Math.round(d[0]-g[0]*dx-h[0]*dy);
@@ -85,7 +85,7 @@ var SC=(function(){
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);
           var h=q.d[i]/2,sd=i==1?-1:1;gl[i].setAttribute("opacity",Math.abs(q.d[i])<26?0:1);gl[i].setAttribute("x",Math.max(30,Math.min(770,a[0]+q.u[i][0]*h-sd*q.u[i][1]*20)));gl[i].setAttribute("y",Math.max(20,Math.min(530,a[1]+q.u[i][1]*h+sd*q.u[i][0]*20+5)));});
         var b=Math.abs(e[2]);tc.setAttribute("x",e[0]);tc.setAttribute("y",e[1]-b-10);tb.setAttribute("text-anchor","start");tb.setAttribute("x",e[0]+b+8);tb.setAttribute("y",e[1]-4);rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+b);rb.setAttribute("y2",e[1]);return q;}};}
-  /* 平面の図に、衛星 8 機まで・擬似距離のノイズ・最小二乗法を加えたもの（14〜17 枚目）。配置と縮尺は 10〜13 枚目と同じ。
+  /* 平面の図に、衛星 8 機まで・擬似距離のノイズ・最小二乗法を加えたもの（13〜16 枚目）。配置と縮尺は 10〜12 枚目と同じ。
      ノイズは決まった乱数の列から作るので、開くたびに同じ値になる。EPS[k][i]: k 回目の測定で衛星 i に乗るノイズ [px] */
   function sky(pg){var R=[330,340],S=[[120,250],[385,50],[660,170],[720,470],[470,520],[20,90],[800,300],[560,60]],M=0.299792458/0.42,BP=36/M,N=["①","②","③","④","⑤","⑥","⑦","⑧"],SG=5/M,sd=7,EPS=[];
     function rnd(){sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;}
@@ -93,7 +93,7 @@ var SC=(function(){
     for(var k=0;k<40;k++)EPS.push(S.map(function(){return gs()*SG;}));
     function rho(k){return S.map(function(s,i){return Math.hypot(s[0]-R[0],s[1]-R[1])+BP+EPS[k][i];});}
     function res(e,rh,n){var d=[];for(var i=0;i<n;i++)d.push(rh[i]-Math.hypot(e[0]-S[i][0],e[1]-S[i][1])-e[2]);return d;}
-    // 残差の二乗の合計が最も小さい円 [x,y,b] を、13 枚目と同じ直し方のくり返しで求める
+    // 残差の二乗の合計が最も小さい円 [x,y,b] を、12 枚目と同じ直し方のくり返しで求める
     function solve(rh,n){var e=[R[0],R[1],BP];for(var it=0;it<10;it++){var A=[[0,0,0,0],[0,0,0,0],[0,0,0,0]],i,a,c;
         for(i=0;i<n;i++){var dx=e[0]-S[i][0],dy=e[1]-S[i][1],r=Math.hypot(dx,dy),g=[dx/r,dy/r,1],d=rh[i]-r-e[2];for(a=0;a<3;a++){for(c=0;c<3;c++)A[a][c]+=g[a]*g[c];A[a][3]+=g[a]*d;}}
         for(c=0;c<3;c++){var p=c,r2;for(r2=c+1;r2<3;r2++)if(Math.abs(A[r2][c])>Math.abs(A[p][c]))p=r2;var t=A[c];A[c]=A[p];A[p]=t;for(r2=0;r2<3;r2++)if(r2!==c){var f=A[r2][c]/A[c][c];for(var q=c;q<4;q++)A[r2][q]-=f*A[c][q];}}
@@ -113,7 +113,7 @@ var SC=(function(){
       dots:function(list){dg.textContent="";list.forEach(function(e){el("circle",{cx:e[0],cy:e[1],r:3.5,fill:"var(--out)","fill-opacity":.5},dg);});},
       off:function(e){return Math.hypot(e[0]-R[0],e[1]-R[1])*M;},
       fmt:function(d){return d.map(function(v,i){var r=Math.round(v*M);return N[i]+sgn(r)+Math.abs(r);}).join(" ")+" m";}};}
-  /* 衛星ごとの値を横棒で並べる欄（14〜16 枚目）。戻り値に、値 [m]・衛星の数・1 m の長さ [px] を渡す */
+  /* 衛星ごとの値を横棒で並べる欄（13〜15 枚目）。戻り値に、値 [m]・衛星の数・1 m の長さ [px] を渡す */
   function bars(par,x,y,word,sy,col){var g=el("g",{},par);el("rect",{x:x-8,y:y-20,width:206,height:200,rx:8,fill:"var(--bg)","fill-opacity":.86},g);
     var t=el("text",{x:x,y:y},g,word+" "),rows=[];el("tspan",{class:"sym"},t,sy);
     for(var i=0;i<8;i++){var r=el("g",{},g),yy=y+24+i*21;el("text",{x:x,y:yy+5,class:"val",style:"font-size:14px"},r,"①②③④⑤⑥⑦⑧".charAt(i));
