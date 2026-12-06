@@ -3,55 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>次に、自転軸からの距離 p と Z から、緯度と楕円体高を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796505000">
+<title>これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる</title>
+<link rel="stylesheet" href="scene.css?v=1796506000">
 </head>
 <body>
 <main>
-<header><h1>次に、自転軸からの距離 p と Z から、緯度と楕円体高を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="次に、自転軸からの距離 p と Z から、緯度と楕円体高を求める">
+<header><h1>これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit"><text x="24" y="462" class="sym">p</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="776" y="462" text-anchor="end" class="sym">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
+  <text x="24" y="462">時刻</text><text id="vT" class="val" x="24" y="486"></text>
+  <text x="400" y="462" text-anchor="middle">測定だけのずれ（平均）</text><text id="vZ" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text>
+  <text x="776" y="462" text-anchor="end">カルマンフィルタのずれ（平均）</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
-<input id="s" type="range" min="5" max="72" step="0.1" value="35.7" aria-label="受信機の南北の位置">
-<div id="fx" data-tex="\begin{gathered}p=(N+h)\cos\varphi,\qquad Z+e^2N\sin\varphi=(N+h)\sin\varphi\\[8pt] \tan\varphi=\dfrac{Z+e^2N\sin\varphi}{p},\qquad h=\dfrac{p}{\cos\varphi}-N\end{gathered}"></div>
-<div id="fl"><ul><li>$p=\sqrt{X^2+Y^2}$：自転軸からの距離</li><li>$\varphi$：緯度</li><li>$h$：楕円体高</li><li>$N=a/\sqrt{1-e^2\sin^2\varphi}$：法線の長さ</li><li>$a$：赤道半径</li><li>$e$：離心率</li></ul></div>
+<input id="s" type="range" min="1" max="40" step="1" value="12" aria-label="時刻">
 </main>
-<script src="scene.js?v=1796505000"></script>
+<script src="scene.js?v=1796506000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
-  function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
-  function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
-  function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit"};for(var k in o)a[k]=o[k];return el("line",a,pg);}
-  function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  var CX=230,CY=280,A=270,B=222,HP=52,EE=1-B*B/(A*A);   // A,B: 楕円の半径（つぶれ方は誇張）。HP: 高さ 76 m を何 px に描くか（誇張）。EE: 図の楕円の e²
-  function scr(x,z){return [CX+x,CY-z];}
-  var d="",k,q;for(k=-10;k<=190;k++){var c0=Math.cos(k*D),s0=Math.sin(k*D),n0=A/Math.sqrt(1-EE*s0*s0);q=scr(n0*c0,n0*(1-EE)*s0);d+=(k>-10?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
-  el("line",{x1:CX-50,y1:CY,x2:CX+A+70,y2:CY,stroke:"var(--line)",class:"hit"},pg);
-  el("line",{x1:CX,y1:CY+150,x2:CX,y2:CY-B-40,stroke:"var(--line)",class:"hit"},pg);
-  el("path",{d:d,class:"thin hit",stroke:"var(--ink)","stroke-width":1.5},pg);
-  var sN=el("line",{stroke:"var(--out)","stroke-width":2,"stroke-dasharray":"5 4",class:"hit"},pg),
-      hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
-      sp=seg("p。自転軸からの距離。直角三角形の底辺で、(N + h) cos φ に等しい"),sz=seg("Z。赤道の面からの高さ"),
-      sq=el("line",{stroke:"var(--analog)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
-      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2},pg),
-      tN=el("text",{class:"sym",style:"fill:var(--out)"},pg,"N"),tH=el("text",{class:"sym",style:"fill:var(--out)"},pg,"h"),tp=el("text",{class:"sym",style:"fill:var(--digital)","text-anchor":"middle"},pg,"p"),
-      tZ=el("text",{class:"sym",style:"fill:var(--digital)"},pg,"Z"),tQ=el("text",{class:"sym",style:"fill:var(--analog)","text-anchor":"end"},pg,"e²N sin φ"),tL=el("text",{class:"val",style:"fill:var(--out)"},pg),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
-  el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit"},pg);
-  function upd(){var la=+G("s").value,f=la*D,c=Math.cos(f),s=Math.sin(f),n=A/Math.sqrt(1-EE*s*s),s0=scr(n*c,n*(1-EE)*s),P=scr((n+HP)*c,(n*(1-EE)+HP)*s),Q=scr(0,-EE*n*s),r=44,e=ecef(la,LON,HT);
-    put(sN,Q,s0);put(hE,s0,P);put(sp,[CX,P[1]],P);put(sz,[P[0],CY],P);put(sq,[CX,CY],Q);dot.setAttribute("cx",P[0]);dot.setAttribute("cy",P[1]);
-    arc.setAttribute("d","M"+(Q[0]+r)+","+Q[1]+"A"+r+","+r+" 0 0 0 "+(Q[0]+r*c).toFixed(1)+","+(Q[1]-r*s).toFixed(1));
-    tN.setAttribute("x",(Q[0]+s0[0])/2-18*s);tN.setAttribute("y",(Q[1]+s0[1])/2-12*c);tH.setAttribute("x",(s0[0]+P[0])/2-16*s);tH.setAttribute("y",(s0[1]+P[1])/2-10*c);
-    tp.setAttribute("x",(CX+P[0])/2);tp.setAttribute("y",P[1]-10);tZ.setAttribute("x",P[0]+10);tZ.setAttribute("y",(CY+P[1])/2);tQ.setAttribute("x",CX-10);tQ.setAttribute("y",(CY+Q[1])/2+6);
-    tL.setAttribute("x",Q[0]+r+8);tL.setAttribute("y",Q[1]-6);tL.textContent="φ "+la.toFixed(1)+"°";
-    G("vA").textContent=km(Math.hypot(e[0],e[1]));G("vC").textContent=km(e[2]);}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),NT=41,SC2=1/0.55,SZ=6,sd=11,tr=[],zs=[],ks=[];
+  function rnd(){sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;}
+  function gs(){return Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());}
+  function px(p){return [40+p[0]*SC2,250-p[1]*SC2];}
+  // 正しい道筋 [m]。毎秒の測定 z は、それにばらつき 6 m のノイズを足したもの
+  for(var t=0;t<NT;t++){tr.push([10*t,40*Math.sin(t/40*Math.PI*1.3)]);zs.push([tr[t][0]+gs()*SZ,tr[t][1]+gs()*SZ]);}
+  // 軸ごとのカルマンフィルタ。状態は位置 p と速さ v。予測: p′ = p + v × T。修正: p = p′ + K × (z − p′)
+  function kf(ax){var p=zs[0][ax],v=zs[1][ax]-zs[0][ax],P=[[SZ*SZ,0],[0,100]],q=0.4,R=SZ*SZ,o=[p];
+    for(var t=1;t<NT;t++){p+=v;P=[[P[0][0]+2*P[0][1]+P[1][1]+q/3,P[0][1]+P[1][1]+q/2],[P[0][1]+P[1][1]+q/2,P[1][1]+q]];
+      var S=P[0][0]+R,K0=P[0][0]/S,K1=P[1][0]/S,y=zs[t][ax]-p;p+=K0*y;v+=K1*y;P=[[(1-K0)*P[0][0],(1-K0)*P[0][1]],[P[1][0]-K1*P[0][0],P[1][1]-K1*P[0][1]]];o.push(p);}return o;}
+  var kx=kf(0),ky=kf(1);for(t=0;t<NT;t++)ks.push([kx[t],ky[t]]);
+  function path(a,n){var d="";for(var i=0;i<=n;i++){var p=px(a[i]);d+=(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}return d;}
+  el("path",{d:path(tr,NT-1),class:"thin",stroke:"var(--ink)","stroke-width":1.4},pg);
+  var zd=zs.map(function(z){var p=px(z);return el("circle",{cx:p[0],cy:p[1],r:4,fill:"var(--digital)"},pg);}),kl=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round"},pg),kd=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)"},pg);
+  [["var(--ink)","正しい道筋"],["var(--digital)","測定だけで求めた位置"],["var(--out)","カルマンフィルタの答え"]].forEach(function(c,i){el("line",{x1:24,x2:52,y1:28+i*24,y2:28+i*24,stroke:c[0],"stroke-width":3},pg);el("text",{x:62,y:33+i*24},pg,c[1]);});
+  function err(a,n){var s=0;for(var i=1;i<=n;i++)s+=Math.hypot(a[i][0]-tr[i][0],a[i][1]-tr[i][1]);return (s/n).toFixed(1)+" m";}
+  function upd(){var n=+G("s").value,p=px(ks[n]);zd.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});kl.setAttribute("d",path(ks,n));kd.setAttribute("cx",p[0]);kd.setAttribute("cy",p[1]);
+    G("vT").textContent=n+" 秒";G("vZ").textContent=err(zs,n);G("vA").textContent=err(ks,n);}
   G("s").addEventListener("input",upd);upd();SC.init(24);})();
 </script>
 </body>

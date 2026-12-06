@@ -3,36 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796505000">
+<title>距離の変化量 Δr は Δx と Δy に係数を掛けて足したものなので、この条件から Δx・Δy・Δb の式が3本立つ</title>
+<link rel="stylesheet" href="scene.css?v=1796506000">
 </head>
 <body>
 <main>
-<header><h1>ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める">
-  <defs>
-    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
-  </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
-  <text x="776" y="462" text-anchor="end">半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
-</svg>
-<input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
+<header><h1>距離の変化量 Δr は Δx と Δy に係数を掛けて足したものなので、この条件から Δx・Δy・Δb の式が3本立つ</h1></header>
+<table class="tb"><thead><tr><th></th><th></th><th>①</th><th>②</th><th>③</th></tr></thead><tbody id="tb"></tbody></table>
+<div id="hs" class="hs"></div>
+<div id="fx" data-tex="\underbrace{g_i\times\Delta x+h_i\times\Delta y}_{\Delta r_i}+\Delta b=\Delta\rho_i"></div>
+<div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの、衛星 $i$ から中心までの距離の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li><li>$\Delta\rho_i$：残差</li></ul></div>
 </main>
-<script src="scene.js?v=1796505000"></script>
+<script src="scene.js?v=1796506000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
-  // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋。緑の矢印と破線: 次の 1 回で直す先
-  var E=[E0];for(var k=0;k<5;k++){var q0=P.step(E[k]);E.push([E[k][0]+q0.dx[0],E[k][1]+q0.dx[1],E[k][2]+q0.dx[2]]);}
-  var tr=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8},P.under),ds=E.map(function(e){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)"},P.under);});
-  var nx=el("g",{},P.top),nc=el("circle",{class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},nx),ar=SC.arrow(nx,"var(--out)",2.6);
-  function upd(){var n=+G("s").value,g=E[n],q=P.show(g),d="";for(var i=0;i<=n;i++)d+=(i?"L":"M")+E[i][0].toFixed(1)+","+E[i][1].toFixed(1);tr.setAttribute("d",d);
-    ds.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});var t=[g[0]+q.dx[0],g[1]+q.dx[1]];
-    nx.setAttribute("opacity",Math.hypot(q.dx[0],q.dx[1])<1?0:1);nc.setAttribute("cx",t[0]);nc.setAttribute("cy",t[1]);nc.setAttribute("r",Math.abs(g[2]+q.dx[2]));ar([g[0],g[1]],t);
-    B(q.d.map(function(v){return Math.round(v*M);}),3,0.4);
-    G("vA").textContent=n+"回";G("vC").textContent=Math.round(g[2]*M)+" m";}
-  G("s").addEventListener("input",upd);upd();SC.init(12);})();
+(function(){var G=SC.G,q=SC.plane(SC.el("g",{}),"","").lin([210,410,14]),g=q.g,h=q.h,d=q.d;
+  function f(v,k){return (v<0?"−":"")+Math.abs(v).toFixed(k);}
+  G("tb").innerHTML=[["右へ 1 m 動かしたときの Δr","<i class=\"sym\">g</i>",g,2,""],["上へ 1 m 動かしたときの Δr","<i class=\"sym\">h</i>",h,2,""],["残差","<i class=\"sym\">Δρ</i>",d,0,"a"]].map(function(r){
+    return "<tr><th>"+r[0]+"</th><th>"+r[1]+"</th>"+r[2].map(function(v){return "<td class=\""+r[4]+"\">"+f(v,r[3])+(r[3]?"":" m")+"</td>";}).join("")+"</tr>";}).join("");
+  SC.hs(G("hs"),[{l:"①",t:[g[0],h[0],1],r:d[0]},{l:"②",t:[g[1],h[1],1],r:d[1]},{l:"③",t:[g[2],h[2],1],r:d[2]}]);
+  SC.init(12);})();
 </script>
 </body>
 </html>

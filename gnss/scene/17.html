@@ -3,38 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する</title>
-<link rel="stylesheet" href="scene.css?v=1796505000">
+<title>しかし実際の擬似距離には衛星ごとに異なるノイズも乗るため、求めた位置が測るたびにずれる</title>
+<link rel="stylesheet" href="scene.css?v=1796506000">
 </head>
 <body>
 <main>
-<header><h1>さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する">
+<header><h1>しかし実際の擬似距離には衛星ごとに異なるノイズも乗るため、求めた位置が測るたびにずれる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="しかし実際の擬似距離には衛星ごとに異なるノイズも乗るため、求めた位置が測るたびにずれる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <text x="24" y="462">速さ <tspan class="sym">v</tspan></text><text id="vV" class="val" x="24" y="486">10 m/秒</text>
-  <text x="400" y="462" text-anchor="middle">経った時間 <tspan class="sym">T</tspan></text><text id="vT" class="val" x="400" y="486" text-anchor="middle"></text>
-  <text x="776" y="462" text-anchor="end">進む距離 <tspan class="sym">v × T</tspan></text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
-  <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
+  <text x="24" y="462">衛星までの距離 <tspan class="sym">r</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vR" class="val" x="24" y="486"></text>
+  <text x="250" y="462">距離誤差 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="250" y="486" style="fill:var(--analog)"></text>
+  <text x="420" y="462">ノイズ <tspan class="sym">ε</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vE" class="val" x="420" y="486"></text>
+  <text x="776" y="462" text-anchor="end">擬似距離 <tspan class="sym">ρ</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vP" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text>
+  <path d="M196,474v12M190,480h12M368,474v12M362,480h12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
 </svg>
-<input id="s" type="range" min="0" max="2" step="0.1" value="1" aria-label="経った時間">
-<div id="fx" data-tex="p'=p+v\times T"></div>
-<div id="fl"><ul><li>$p$：前の時刻に求めた位置</li><li>$v$：速さと向き</li><li>$T$：経った時間</li><li>$p'$：予測した今の位置</li></ul></div>
+<input id="s" type="range" min="1" max="30" step="1" value="1" aria-label="何回目の測定か">
+<div id="fx" data-tex="\rho_i=r_i+b+\varepsilon_i"></div>
+<div id="fl"><ul><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ までの距離</li><li>$b$：距離誤差</li><li>$\varepsilon_i$：衛星 $i$ の擬似距離に乗るノイズ</li></ul></div>
 </main>
-<script src="scene.js?v=1796505000"></script>
+<script src="scene.js?v=1796506000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
-  function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
-  function dot(col,r){return el("circle",{r:r||6,fill:col,filter:"url(#glow)"},pg);}
-  function ring(col){return el("circle",{r:7,class:"thin",stroke:col,"stroke-width":2,fill:"var(--bg)"},pg);}
-  function put(c,p){c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);}
-  function lab(t,p,dx,dy){t.setAttribute("x",p[0]+dx);t.setAttribute("y",p[1]+dy);}
-  var ar=SC.arrow(pg,"var(--out)",2.6),p=dot("var(--out)"),q=ring("var(--out)"),tp=SC.sym(pg,{style:"fill:var(--out)"},"p"),tq=SC.sym(pg,{style:"fill:var(--out)"},"p′"),ta=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},"v × T");
-  put(p,P0);lab(tp,P0,-8,34);
-  function upd(){var T=+G("s").value,b=at(V*T);ar(P0,b);put(q,b);lab(tq,b,14,-10);lab(ta,at(V*T/2),-16,-18);G("vT").textContent=T.toFixed(1)+" 秒";G("vD").textContent=(V*T).toFixed(0)+" m";}
+(function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"ノイズ","ε","var(--ink)"),sol=[],S3=W.S[2],R=W.R;
+  for(var k=0;k<30;k++)sol.push(W.solve(W.rho(k),3));
+  // 衛星③について: 白い線 r₃（衛星から正しい位置まで）
+  el("line",{x1:S3[0],y1:S3[1],x2:R[0],y2:R[1],stroke:"var(--ink)","stroke-width":1.2},W.under);SC.sym(W.under,{x:(S3[0]+R[0])/2+6,y:(S3[1]+R[1])/2-10},"r","3");
+  SC.sym(W.under,{x:S3[0]-385,y:S3[1]-112,style:"fill:var(--digital)"},"ρ","3");var tb=SC.sym(G("pic"),{style:"fill:var(--analog)"},"b");
+  var to=el("text",{x:24,y:34},G("pic").parentNode,"位置のずれ "),tv=el("tspan",{class:"val",style:"fill:var(--out)"},to);
+  function upd(){var k=+G("s").value-1,rh=W.rho(k),e=sol[k];W.circles(rh,3);W.dots(sol.slice(0,k));W.show(e,rh,3);tb.setAttribute("x",e[0]+e[2]+8);tb.setAttribute("y",e[1]-4);
+    var ep=W.EPS[k].slice(0,3).map(function(v){return Math.round(v*W.M);}),r3=Math.round(Math.hypot(S3[0]-R[0],S3[1]-R[1])*W.M);B(ep,3,4);
+    G("vR").textContent=r3+" m";G("vB").textContent="36 m";G("vE").textContent=(ep[2]<0?"−":"+")+Math.abs(ep[2])+" m";G("vP").textContent=(r3+36+ep[2])+" m";tv.textContent=Math.round(W.off(e))+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(17);})();
 </script>
 </body>

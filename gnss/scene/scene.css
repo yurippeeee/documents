@@ -55,3 +55,11 @@ tspan.sym{font-size:1.1em}
 #calc b.g{color:var(--out)}#calc b.p{color:var(--digital)}
 
 .sl b{flex:none;width:4.4em;text-align:right;font-weight:500;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* 筆算: 式の項を桁でそろえる */
+.hs{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;align-items:baseline;column-gap:.55em;row-gap:.5em;margin:22px auto 10px;font-size:clamp(12.5px,3.5vw,21px);color:var(--dim);font-variant-numeric:tabular-nums}
+.hs>span{white-space:nowrap;text-align:right}.hs .l{text-align:left;padding-right:.5em}.hs .res{color:var(--ink)}
+.hs .ln{grid-column:2/-1;border-top:1.5px solid var(--ink)}.hs .gp{grid-column:1/-1;height:.9em}.hs .f{grid-column:1/-1;text-align:center;white-space:normal}
+.hs b{font-weight:500;color:var(--ink)}.hs b.o{color:var(--analog)}.hs b.a{color:var(--gap)}.hs b.g{color:var(--out)}.hs b.p{color:var(--digital)}
+.tb{margin:22px auto 0;border-collapse:collapse;font-size:clamp(12.5px,3.5vw,19px);font-variant-numeric:tabular-nums;color:var(--ink)}
+.tb th{font-weight:400;color:var(--dim);text-align:left;padding:.3em .6em}.tb thead th{text-align:right}.tb td{text-align:right;padding:.3em .6em}.tb td.a{color:var(--gap)}.tb tbody tr{border-top:1px solid var(--line)}

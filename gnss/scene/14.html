@@ -3,29 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</title>
-<link rel="stylesheet" href="scene.css?v=1796505000">
+<title>次に Δy の係数を1にそろえてから引いて Δy も消し、Δx を求める</title>
+<link rel="stylesheet" href="scene.css?v=1796506000">
 </head>
 <body>
 <main>
-<header><h1>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる">
-  <defs>
-    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
-  </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text>
-  <text x="776" y="462" text-anchor="end">残差 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
-</svg>
-<input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
+<header><h1>次に Δy の係数を1にそろえてから引いて Δy も消し、Δx を求める</h1></header>
+<div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796505000"></script>
+<script src="scene.js?v=1796506000"></script>
 <script>
-(function(){var G=SC.G,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)"),rh=W.rho(0);
-  function upd(){var n=+G("s").value,e=W.solve(rh,n);W.circles(rh,n);var d=W.show(e,rh,n);B(d.map(function(v){return Math.round(v*W.M);}),n,4);
-    G("vN").textContent=n+"機";G("vA").textContent=W.fmt(d);}
-  G("s").addEventListener("input",upd);upd();SC.init(14);})();
+(function(){var G=SC.G,q=SC.plane(SC.el("g",{}),"","").lin([210,410,14]),g=q.g,h=q.h,d=q.d;
+  function p(v,k){var s=Math.abs(v).toFixed(k||0);return v<0?"(−"+s+")":s;}
+  SC.hs(G("hs"),[{l:"Ⓐ",t:[q.a1,q.b1,0],r:q.c1},{l:"Ⓒ = Ⓐ ÷ "+p(q.b1,2),t:[q.a3,1,0],r:q.c3,k:"res"},"",
+    {l:"Ⓑ",t:[q.a2,q.b2,0],r:q.c2},{l:"Ⓓ = Ⓑ ÷ "+p(q.b2,2),t:[q.a4,1,0],r:q.c4,k:"res"},"",
+    {l:"Ⓒ",t:[q.a3,1,0],r:q.c3},{l:"−）Ⓓ",t:[q.a4,1,0],r:q.c4},"-",{l:"",t:[q.a5,0,0],r:q.c5,k:"res"},"",
+    "<b class=\"g\">Δx</b> = "+p(q.c5)+" ÷ "+p(q.a5,2)+" = <b class=\"g\">"+p(q.dx)+" m</b>"]);
+  SC.init(14);})();
 </script>
 </body>
 </html>

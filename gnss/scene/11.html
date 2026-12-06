@@ -3,66 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>残差を0にする条件を Δx・Δy・Δb の式にすると3本立つので、式どうしを引いて未知数を1つずつ消して解く</title>
-<link rel="stylesheet" href="scene.css?v=1796505000">
-<style>#calc{font-size:clamp(11px,3vw,16px);white-space:nowrap}</style>
+<title>残差を0にするには、距離の変化量 Δr と半径の変化量 Δb の和を、残差 Δρ に等しくする</title>
+<link rel="stylesheet" href="scene.css?v=1796506000">
 </head>
 <body>
 <main>
-<header><h1>残差を0にする条件を Δx・Δy・Δb の式にすると3本立つので、式どうしを引いて未知数を1つずつ消して解く</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="残差を0にする条件を Δx・Δy・Δb の式にすると3本立つので、式どうしを引いて未知数を1つずつ消して解く">
+<header><h1>残差を0にするには、距離の変化量 Δr と半径の変化量 Δb の和を、残差 Δρ に等しくする</h1></header>
+<svg viewBox="0 0 800 400" role="img" aria-label="残差を0にするには、距離の変化量 Δr と半径の変化量 Δb の和を、残差 Δρ に等しくする">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
-  <text x="400" y="462" text-anchor="middle">上への移動量 <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
-  <text x="776" y="462" text-anchor="end">半径の変化量 <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
+  <g id="pic"></g>
 </svg>
-<input id="s" type="range" min="0" max="6" step="1" value="0" aria-label="計算の段">
-<div id="fx" data-tex="\underbrace{g_i\times\Delta x+h_i\times\Delta y}_{\Delta r_i}+\Delta b=\Delta\rho_i"></div>
-<div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの、衛星 $i$ から中心までの距離 $r_i$ の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li></ul></div>
-<div id="calc"></div>
+<div id="fx" data-tex="\Delta r_i+\Delta b=\Delta\rho_i"></div>
+<div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの、衛星 $i$ から中心までの距離 $r_i$ の変化量</li><li>$\Delta b$：半径の変化量</li><li>$\Delta\rho_i$：残差</li></ul></div>
+<div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796505000"></script>
+<script src="scene.js?v=1796506000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
-  function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
-  function p(v,d){var s=f(v,d);return v<0?"("+s+")":s.replace("+","");}
-  var g=q.g,h=q.h,d=q.d,a1=q.a1,b1=q.b1,c1=q.c1,a2=q.a2,b2=q.b2,c2=q.c2,a3=q.a3,c3=q.c3,a4=q.a4,c4=q.c4;
-  var X='<b class="g">Δx</b>',Y='<b class="g">Δy</b>',Bq='<b class="o">Δb</b>';
-  function row(k,s){return '<div class="st'+k+'">'+s+"</div>";}
-  var Rr='<b class="p">ρ</b>',A='<b class="a">Δρ</b>',L=[];
-  // 0 段目: 残差を 0 にする条件の導出
-  L.push(row(0,"直す前の残差　"+Rr+" − <b>r</b> − <b class=\"o\">b</b> = "+A));
-  L.push(row(0,"直した後の残差　"+Rr+" − (<b>r</b> + <b>Δr</b>) − (<b class=\"o\">b</b> + "+Bq+") = "+A+" − <b>Δr</b> − "+Bq));
-  L.push(row(0,"これを 0 にする　<b>Δr</b> + "+Bq+" = "+A));
-  // 1 段目: 距離の変化量 Δr を、係数 g・h と移動量で表す
-  N.forEach(function(n,i){L.push(row(1,n+"　<b>Δr</b> = "+f(g[i],2)+" × "+X+" + "+p(h[i],2)+" × "+Y));});
-  N.forEach(function(n,i){L.push(row(2,n+"　"+f(g[i],2)+" × "+X+" + "+p(h[i],2)+" × "+Y+" + "+Bq+" = "+f(d[i])));});
-  L.push(row(3,"Ⓐ = ① − ③　"+f(a1,2)+" × "+X+" + "+p(b1,2)+" × "+Y+" = "+f(c1)));
-  L.push(row(3,"Ⓑ = ② − ③　"+f(a2,2)+" × "+X+" + "+p(b2,2)+" × "+Y+" = "+f(c2)));
-  L.push(row(4,"Ⓒ = Ⓐ ÷ "+p(b1,2)+"　"+f(a3,2)+" × "+X+" + "+Y+" = "+f(c3)));
-  L.push(row(4,"Ⓓ = Ⓑ ÷ "+p(b2,2)+"　"+f(a4,2)+" × "+X+" + "+Y+" = "+f(c4)));
-  L.push(row(5,"Ⓒ − Ⓓ　"+f(q.a5,2)+" × "+X+" = "+f(q.c5)));
-  L.push(row(5,X+" = "+f(q.c5)+" ÷ "+p(q.a5,2)+" = <b class=\"g\">"+f(q.dx)+" m</b>"));
-  L.push(row(6,"Ⓒ から　"+Y+" = "+f(c3)+" − "+p(a3,2)+" × "+p(q.dx)+" = <b class=\"g\">"+f(q.dy)+" m</b>"));
-  L.push(row(6,"① から　"+Bq+" = "+f(d[0])+" − "+p(g[0],2)+" × "+p(q.dx)+" − "+p(h[0],2)+" × "+p(q.dy)+" = <b class=\"o\">"+f(q.db)+" m</b>"));
-  G("calc").innerHTML=L.join("");
-  // 緑の矢印: 求めた Δx、Δy。緑の破線: 直した後の円
-  var t=[E0[0]+q.dx/M,E0[1]-q.dy/M],k=[t[0],E0[1]],ax=el("g",{},P.top),ay=el("g",{},P.top),nc=el("circle",{cx:t[0],cy:t[1],r:E0[2]+q.db/M,class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},P.top);
-  SC.arrow(ax,"var(--out)",2.6)([E0[0],E0[1]],k);SC.sym(ax,{x:(E0[0]+t[0])/2,y:E0[1]+28,"text-anchor":"middle",style:"fill:var(--out)"},"Δx");
-  SC.arrow(ay,"var(--out)",2.6)(k,t);SC.sym(ay,{x:t[0]+10,y:(E0[1]+t[1])/2+6,style:"fill:var(--out)"},"Δy");
-  P.show(E0);
-  // 表: 衛星ごとの係数 g, h
-  var tg=el("g",{},G("pic").parentNode);el("rect",{x:14,y:8,width:330,height:74,rx:8,fill:"var(--bg)","fill-opacity":.86},tg);el("text",{x:24,y:52},tg,"右へ 1 m");el("text",{x:24,y:72},tg,"上へ 1 m");SC.sym(tg,{x:118,y:52},"g");SC.sym(tg,{x:118,y:72},"h");
-  N.forEach(function(n,i){var x=190+i*66;el("text",{x:x,y:30,"text-anchor":"end",class:"val",style:"font-size:14px"},tg,n);
-    el("text",{x:x,y:52,"text-anchor":"end",class:"val",style:"font-size:15px"},tg,f(g[i],2));el("text",{x:x,y:72,"text-anchor":"end",class:"val",style:"font-size:15px"},tg,f(h[i],2));});
-  function upd(){var n=+G("s").value;for(var i=0;i<=6;i++)[].forEach.call(document.querySelectorAll(".st"+i),function(e){e.style.display=i<=n?"":"none";e.style.opacity=i==n?1:.6;});
-    ax.setAttribute("display",n>=5?"":"none");ay.setAttribute("display",n>=6?"":"none");nc.setAttribute("display",n>=6?"":"none");tg.setAttribute("display",n>=1?"":"none");
-    G("vX").textContent=n>=5?f(q.dx)+" m":"？";G("vY").textContent=n>=6?f(q.dy)+" m":"？";G("vB").textContent=n>=6?f(q.db)+" m":"？";}
-  G("s").addEventListener("input",upd);upd();SC.init(11);})();
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),X0=110,K=3,RHO=199,R=131,B=10,D=58;   // 衛星①の値 [m]。10 枚目の動かす前の値。K: 1 m の長さ [px]
+  function X(m){return X0+m*K;}
+  // 1 段分: 紫の寸法線（擬似距離）、衛星、帯
+  function row(y,word){var g=el("g",{},pg);el("text",{x:24,y:y-52},g,word);SC.sat(g,X0,y+15);
+    el("path",{d:"M"+X(0)+","+(y-22)+"H"+X(RHO)+"M"+X(0)+","+(y-29)+"v14M"+X(RHO)+","+(y-29)+"v14",class:"thin",stroke:"var(--digital)","stroke-width":1.4},g);
+    var t=el("text",{x:X(RHO/2),y:y-32,"text-anchor":"middle"},g,"擬似距離 ");el("tspan",{class:"sym",style:"fill:var(--digital)"},t,"ρ");el("tspan",{class:"sym",dy:4,"font-size":11,style:"fill:var(--digital)"},t,"1");el("tspan",{dy:-4,class:"val",style:"fill:var(--digital)"},t," "+RHO+" m");
+    el("path",{d:"M"+X(RHO)+","+(y-10)+"V"+(y+78),class:"thin",stroke:"var(--digital)","stroke-dasharray":"3 4"},g);return g;}
+  function seg(g,y,col,op){return el("rect",{y:y,height:30,fill:col,"fill-opacity":op},g);}
+  function put(r,a,b){r.setAttribute("x",X(Math.min(a,b)));r.setAttribute("width",Math.abs(b-a)*K);}
+  function lab(g,y,col,base,sub){var t=SC.sym(g,{y:y,"text-anchor":"middle",style:"fill:"+col},base,sub);return function(a,b,v){t.setAttribute("x",X((a+b)/2));t.setAttribute("opacity",Math.abs(b-a)<5?0:1);};}
+  // 直す前
+  var g1=row(110,"直す前"),a=seg(g1,110,"var(--ink)",.4),b=seg(g1,110,"var(--analog)",.5),c=seg(g1,110,"var(--gap)",1);
+  put(a,0,R);put(b,R,R+B);put(c,R+B,RHO);lab(g1,165,"var(--ink)","r","1")(0,R);lab(g1,165,"var(--analog)","b")(R,R+B+6);lab(g1,165,"var(--gap)","Δρ","1")(R+B,RHO);
+  // 直した後: 距離 r₁ に Δr₁、半径 b に Δb が加わり、残りが直した後の残差
+  var g2=row(300,"直した後"),r0=seg(g2,300,"var(--ink)",.4),r1=seg(g2,300,"var(--ink)",1),b0=seg(g2,300,"var(--analog)",.5),b1=seg(g2,300,"var(--analog)",1),rs=seg(g2,300,"var(--gap)",1);
+  var lr=lab(g2,355,"var(--ink)","r","1"),ldr=lab(g2,355,"var(--ink)","Δr","1"),lb=lab(g2,355,"var(--analog)","b"),ldb=lab(g2,355,"var(--analog)","Δb"),lrs=lab(g2,355,"var(--gap)","");
+  function f(v){return (SC.sgn(v)||"")+Math.abs(v)+" m";}
+  var dr=32,db=26,x1=R+dr,x2=x1+B,x3=x2+db;   // 10 枚目で残差が 0 になるときの値 [m]
+  put(r0,0,R);put(r1,R,x1);put(b0,x1,x2);put(b1,x2,x3);put(rs,x3,RHO);lr(0,R);ldr(R,x1);lb(x1,x2+6);ldb(x2,x3);
+  var Rr='<b class="p">ρ</b>',A='<b class="a">Δρ</b>',O='<b class="o">Δb</b>';
+  SC.hs(G("hs"),["直す前の残差　"+Rr+" − <b>r</b> − <b class=\"o\">b</b> = "+A,"直した後の残差　"+Rr+" − (<b>r</b> + <b>Δr</b>) − (<b class=\"o\">b</b> + "+O+") = "+A+" − <b>Δr</b> − "+O,"これを 0 にする　"+A+" − <b>Δr</b> − "+O+" = 0","両辺に <b>Δr</b> + "+O+" を足す　<b>Δr</b> + "+O+" = "+A]);
+  SC.init(11);})();
 </script>
 </body>
 </html>

@@ -3,29 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>こうすると、衛星を増やすほど、位置のずれは小さくなる</title>
-<link rel="stylesheet" href="scene.css?v=1796505000">
+<title>ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める</title>
+<link rel="stylesheet" href="scene.css?v=1796506000">
 </head>
 <body>
 <main>
-<header><h1>こうすると、衛星を増やすほど、位置のずれは小さくなる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="こうすると、衛星を増やすほど、位置のずれは小さくなる">
+<header><h1>ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text>
-  <text x="776" y="462" text-anchor="end">位置のずれ（40回の平均）</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
+  <text x="776" y="462" text-anchor="end">半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
-<input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
+<input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
 </main>
-<script src="scene.js?v=1796505000"></script>
+<script src="scene.js?v=1796506000"></script>
 <script>
-(function(){var G=SC.G,W=SC.sky(G("pic")),SOL={},rh=W.rho(0);
-  for(var n=3;n<=8;n++){SOL[n]=[];for(var k=0;k<40;k++)SOL[n].push(W.solve(W.rho(k),n));}
-  function upd(){var n=+G("s").value,s=SOL[n];W.circles(rh,n);W.dots(s.slice(1));W.show(s[0],rh,n);
-    G("vN").textContent=n+"機";G("vA").textContent=(s.reduce(function(a,e){return a+W.off(e);},0)/s.length).toFixed(1)+" m";}
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
+  // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋。緑の矢印と破線: 次の 1 回で直す先
+  var E=[E0];for(var k=0;k<5;k++){var q0=P.step(E[k]);E.push([E[k][0]+q0.dx[0],E[k][1]+q0.dx[1],E[k][2]+q0.dx[2]]);}
+  var tr=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8},P.under),ds=E.map(function(e){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)"},P.under);});
+  var nx=el("g",{},P.top),nc=el("circle",{class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},nx),ar=SC.arrow(nx,"var(--out)",2.6);
+  function upd(){var n=+G("s").value,g=E[n],q=P.show(g),d="";for(var i=0;i<=n;i++)d+=(i?"L":"M")+E[i][0].toFixed(1)+","+E[i][1].toFixed(1);tr.setAttribute("d",d);
+    ds.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});var t=[g[0]+q.dx[0],g[1]+q.dx[1]];
+    nx.setAttribute("opacity",Math.hypot(q.dx[0],q.dx[1])<1?0:1);nc.setAttribute("cx",t[0]);nc.setAttribute("cy",t[1]);nc.setAttribute("r",Math.abs(g[2]+q.dx[2]));ar([g[0],g[1]],t);
+    B(q.d.map(function(v){return Math.round(v*M);}),3,0.4);
+    G("vA").textContent=n+"回";G("vC").textContent=Math.round(g[2]*M)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(16);})();
 </script>
 </body>
