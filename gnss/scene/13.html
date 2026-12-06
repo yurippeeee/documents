@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そこで、中心を右へ Δx、上へ Δy 動かし、半径に Δb を足して、3つの残差を同時に0にする</title>
-<link rel="stylesheet" href="scene.css?v=1796498000">
+<link rel="stylesheet" href="scene.css?v=1796499000">
 </head>
 <body>
 <main>
@@ -19,22 +19,22 @@
   <text x="400" y="462" text-anchor="middle">上へ <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
   <text x="776" y="462" text-anchor="end">半径に足す <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
-<label class="sl"><span>右へ <i class="sym">Δx</i></span><input id="s" type="range" min="-200" max="60" step="2" value="0" aria-label="中心を右へ動かす長さ"></label>
-<label class="sl"><span>上へ <i class="sym">Δy</i></span><input id="s2" type="range" min="-80" max="80" step="2" value="0" aria-label="中心を上へ動かす長さ"></label>
-<label class="sl"><span>半径 <i class="sym">Δb</i></span><input id="s3" type="range" min="-18" max="60" step="2" value="0" aria-label="半径に足す長さ"></label>
+<label class="sl"><span>右へ <i class="sym">Δx</i></span><input id="s" type="range" min="-60" max="160" step="2" value="0" aria-label="中心を右へ動かす長さ"></label>
+<label class="sl"><span>上へ <i class="sym">Δy</i></span><input id="s2" type="range" min="-60" max="120" step="2" value="0" aria-label="中心を上へ動かす長さ"></label>
+<label class="sl"><span>半径 <i class="sym">Δb</i></span><input id="s3" type="range" min="-10" max="60" step="2" value="0" aria-label="半径に足す長さ"></label>
 <div id="fl"><ul><li>$\Delta x$：中心を右へ動かす長さ</li><li>$\Delta y$：中心を上へ動かす長さ</li><li>$\Delta b$：半径に足す長さ</li></ul></div>
 </main>
-<script src="scene.js?v=1796498000"></script>
+<script src="scene.js?v=1796499000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b + Δb"),E0=P.E0,M=P.M,B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
   // 白い輪: 動かす前の中心。緑の矢印: 右へ Δx、上へ Δy
   el("circle",{cx:E0[0],cy:E0[1],r:6,class:"thin",stroke:"var(--ink)","stroke-width":1.6},P.under);
   var ax=SC.arrow(P.top,"var(--out)",2.6),ay=SC.arrow(P.top,"var(--out)",2.6),tx=SC.sym(P.top,{"text-anchor":"middle",style:"fill:var(--out)"},"Δx"),ty=SC.sym(P.top,{style:"fill:var(--out)"},"Δy");
   function f(v){return (SC.sgn(v)||"")+Math.abs(v)+" m";}
-  function upd(){var dx=+G("s").value,dy=+G("s2").value,db=+G("s3").value,e=[E0[0]+dx/M,E0[1]-dy/M,E0[2]+db/M];if(dx==-136)e[0]=330;if(db==18)e[2]=36/M;   // 答えの目盛りでは、丸める前の値にする
+  function upd(){var dx=+G("s").value,dy=+G("s2").value,db=+G("s3").value,e=[E0[0]+dx/M,E0[1]-dy/M,E0[2]+db/M];if(dx==86)e[0]=330;if(dy==50)e[1]=340;if(db==26)e[2]=36/M;   // 答えの目盛りでは、丸める前の値にする
     var q=P.show(e),k=[e[0],E0[1]];
-    ax([E0[0],E0[1]],k);ay(k,[e[0],e[1]]);tx.setAttribute("x",(E0[0]+e[0])/2);tx.setAttribute("y",E0[1]+26);tx.setAttribute("opacity",Math.abs(dx)<24?0:1);
-    ty.setAttribute("x",e[0]-(dx<0?46:-10));ty.setAttribute("y",(E0[1]+e[1])/2+6);ty.setAttribute("opacity",Math.abs(dy)<24?0:1);
+    ax([E0[0],E0[1]],k);ay(k,[e[0],e[1]]);tx.setAttribute("x",(E0[0]+e[0])/2);tx.setAttribute("y",E0[1]+28);tx.setAttribute("opacity",Math.abs(dx)<24?0:1);
+    ty.setAttribute("x",e[0]+(dx<0?-46:10));ty.setAttribute("y",(E0[1]+e[1])/2+6);ty.setAttribute("opacity",Math.abs(dy)<24?0:1);
     B(q.d.map(function(v){return Math.round(v*M);}),3,0.4);G("vX").textContent=f(dx);G("vY").textContent=f(dy);G("vB").textContent=f(db);}
   ["s","s2","s3"].forEach(function(i){G(i).addEventListener("input",upd);});upd();SC.init(13);})();
 </script>

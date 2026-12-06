@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=31,VER="1796498000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=31,VER="1796499000";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -76,10 +76,10 @@ var SC=(function(){
     function m(v){var r=Math.round(v*M);return sgn(r)+Math.abs(r);}
     // 仮の円 e での連立方程式を [m] で返す。16 枚目に出す筆算と同じ順に、出す桁に丸めながら解く。g[i], h[i]: 中心を右・上へ 1 m 動かしたときに r_i が伸びる長さ。d[i]: 残差。dx, dy, db: 解
     function lin(e){var q=step(e),r2=function(v){return Math.round(v*100)/100;},g=q.u.map(function(u){return r2(u[0]);}),h=q.u.map(function(u){return r2(-u[1]);}),d=q.d.map(function(v){return Math.round(v*M);}),
-          a1=r2(g[0]-g[1]),b1=r2(h[0]-h[1]),c1=d[0]-d[1],a2=r2(g[1]-g[2]),b2=r2(h[1]-h[2]),c2=d[1]-d[2],a3=r2(a1/b1),c3=Math.round(c1/b1),a4=r2(a2/b2),c4=Math.round(c2/b2),a5=r2(a3-a4),c5=c3-c4,
+          a1=r2(g[0]-g[2]),b1=r2(h[0]-h[2]),c1=d[0]-d[2],a2=r2(g[1]-g[2]),b2=r2(h[1]-h[2]),c2=d[1]-d[2],a3=r2(a1/b1),c3=Math.round(c1/b1),a4=r2(a2/b2),c4=Math.round(c2/b2),a5=r2(a3-a4),c5=c3-c4,
           dx=Math.round(c5/a5),dy=Math.round(c3-a3*dx),db=Math.round(d[0]-g[0]*dx-h[0]*dy);
       return {g:g,h:h,d:d,a1:a1,b1:b1,c1:c1,a2:a2,b2:b2,c2:c2,a3:a3,c3:c3,a4:a4,c4:c4,a5:a5,c5:c5,dx:dx,dy:dy,db:db};}
-    return {M:M,S:S,rho:rho,E0:[520,340,25],step:step,lin:lin,under:under,top:top,m:m,
+    return {M:M,S:S,rho:rho,E0:[210,410,14],at:function(x){return [x,340+(330-x)*7/12];},step:step,lin:lin,under:under,top:top,m:m,
       gaps:function(q){return q.d.map(function(v,i){return N[i]+(m(v)||"0");}).join(" ")+" m";},
       show:function(e){var q=step(e);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);

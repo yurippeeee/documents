@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>次に、中心を動かすと、残差どうしの差が変わるので、3つの残差がそろう位置を探す</title>
-<link rel="stylesheet" href="scene.css?v=1796498000">
+<link rel="stylesheet" href="scene.css?v=1796499000">
 </head>
 <body>
 <main>
@@ -18,16 +18,16 @@
   <text x="24" y="462">残差の変化</text><text id="vM" class="val" x="24" y="486" style="fill:var(--gap)"></text>
   <text x="776" y="462" text-anchor="end">残差の最大 − 最小</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
 </svg>
-<input id="s" type="range" min="300" max="620" step="2" value="520" aria-label="仮の円の位置">
+<input id="s" type="range" min="150" max="470" step="2" value="210" aria-label="仮の円の位置">
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b"></div>
 <div id="fl"><ul><li>$\Delta\rho_i$：残差</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li></ul></div>
 </main>
-<script src="scene.js?v=1796498000"></script>
+<script src="scene.js?v=1796499000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,N=["①","②","③"],q0=P.step(E0),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");   // q0: 動かす前の残差
   // 白い線 r: 衛星から仮の円の中心まで
   var rl=P.S.map(function(s){return el("line",{x1:s[0],y1:s[1],stroke:"var(--ink)","stroke-width":1.2},P.under);}),rt=P.S.map(function(s,i){return SC.sym(P.under,{"text-anchor":"middle"},"r",String(i+1));});
-  function upd(){var e=[+G("s").value,E0[1],E0[2]],q=P.show(e),v=q.d.map(function(x){return Math.round(x*P.M);});
+  function upd(){var e=[+G("s").value,P.at(+G("s").value)[1],E0[2]],q=P.show(e),v=q.d.map(function(x){return Math.round(x*P.M);});
     P.S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]),u=q.u[i];rl[i].setAttribute("x2",e[0]);rl[i].setAttribute("y2",e[1]);
       rt[i].setAttribute("x",s[0]+u[0]*r*0.45+u[1]*14);rt[i].setAttribute("y",s[1]+u[1]*r*0.45-u[0]*14+5);});
     B(v,3,0.4);G("vM").textContent=q.d.map(function(v,i){return N[i]+(P.m(v-q0.d[i])||"0");}).join(" ")+" m";G("vA").textContent=Math.round((Math.max.apply(0,q.d)-Math.min.apply(0,q.d))*P.M)+" m";}
