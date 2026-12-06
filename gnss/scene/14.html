@@ -3,41 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>残差は距離の変化量 Δr と半径の変化量 Δb の分だけ減るので、その和が残差に等しければ0になる</title>
-<link rel="stylesheet" href="scene.css?v=1796501000">
+<title>ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める</title>
+<link rel="stylesheet" href="scene.css?v=1796502000">
 </head>
 <body>
 <main>
-<header><h1>残差は距離の変化量 Δr と半径の変化量 Δb の分だけ減るので、その和が残差に等しければ0になる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="残差は距離の変化量 Δr と半径の変化量 Δb の分だけ減るので、その和が残差に等しければ0になる">
+<header><h1>ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="ただし中心を動かすと係数も変わるので、同じ計算をくり返して接する円を求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g id="pic"></g>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
+  <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
+  <text x="776" y="462" text-anchor="end">半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
-<div id="fx" data-tex="\Delta r_i+\Delta b=\Delta\rho_i"></div>
-<div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの、衛星 $i$ から中心までの距離 $r_i$ の変化量</li><li>$\Delta b$：半径の変化量</li><li>$\Delta\rho_i$：残差</li></ul></div>
-<div id="calc"></div>
+<input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
 </main>
-<script src="scene.js?v=1796501000"></script>
+<script src="scene.js?v=1796502000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),N=["①","②","③"],P=SC.plane(el("g",{display:"none"},pg),"",""),q=P.lin(P.E0),X0=420,K=1.6,DB=26;   // DB: 13 枚目で残差が 0 になる半径の変化量 [m]。   // K: 1 m の長さ [px]
-  function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
-  el("line",{x1:X0,x2:X0,y1:40,y2:450,stroke:"var(--line)"},pg);el("text",{x:X0,y:28,"text-anchor":"middle",class:"val",style:"font-size:14px"},pg,"0");
-  // 衛星ごとに、上の棒: 残差 Δρ。下の棒: 距離の変化量 Δr（白）と Δb（橙）をつないだもの。両端がそろう
-  N.forEach(function(n,i){var y=70+i*135,d=Math.round(q.d[i]),b=DB,r=d-b,xr=X0+r*K;
-    el("text",{x:24,y:y+50,class:"val",style:"font-size:22px"},pg,n);
-    el("rect",{x:Math.min(X0,X0+d*K),y:y,width:Math.abs(d*K),height:26,rx:3,fill:"var(--gap)"},pg);
-    var t=el("text",{x:d<0?X0+12:X0-12,y:y+19,"text-anchor":d<0?"start":"end"},pg,"残差 ");el("tspan",{class:"sym",style:"fill:var(--gap)"},t,"Δρ");el("tspan",{class:"sym",dy:4,"font-size":11,style:"fill:var(--gap)"},t,String(i+1));el("tspan",{dy:-4,class:"val",style:"fill:var(--gap)"},t," "+f(d)+" m");
-    el("rect",{x:Math.min(X0,xr),y:y+44,width:Math.abs(r*K),height:26,rx:3,fill:"var(--ink)"},pg);
-    el("rect",{x:Math.min(xr,xr+b*K),y:y+44,width:Math.max(3,Math.abs(b*K)),height:26,fill:"var(--analog)"},pg);
-    var t2=el("text",{x:d<0?X0+12:X0-12,y:y+63,"text-anchor":d<0?"start":"end"},pg,"");el("tspan",{class:"sym"},t2,"Δr");el("tspan",{class:"sym",dy:4,"font-size":11},t2,String(i+1));el("tspan",{dy:-4,class:"val"},t2," "+f(r)+" m ＋ ");
-    el("tspan",{class:"sym",style:"fill:var(--analog)"},t2,"Δb");el("tspan",{class:"val",style:"fill:var(--analog)"},t2," "+f(b)+" m");
-    el("path",{d:"M"+(X0+d*K)+","+(y-6)+"V"+(y+76),class:"thin",stroke:"var(--dim)","stroke-dasharray":"3 4"},pg);
-});
-  var R='<b class="p">ρ</b>',A='<b class="a">Δρ</b>',O='<b class="o">Δb</b>';
-  G("calc").innerHTML="<div>直す前の残差　"+R+" − <b>r</b> − <b class=\"o\">b</b> = "+A+"</div><div>直した後の残差　"+R+" − (<b>r</b> + <b>Δr</b>) − (<b class=\"o\">b</b> + "+O+") = "+A+" − <b>Δr</b> − "+O+"</div><div>これを 0 にする　"+A+" − <b>Δr</b> − "+O+" = 0　→　<b>Δr</b> + "+O+" = "+A+"</div>";SC.init(14);})();
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
+  // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋。緑の矢印と破線: 次の 1 回で直す先
+  var E=[E0];for(var k=0;k<5;k++){var q0=P.step(E[k]);E.push([E[k][0]+q0.dx[0],E[k][1]+q0.dx[1],E[k][2]+q0.dx[2]]);}
+  var tr=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8},P.under),ds=E.map(function(e){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)"},P.under);});
+  var nx=el("g",{},P.top),nc=el("circle",{class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},nx),ar=SC.arrow(nx,"var(--out)",2.6);
+  function upd(){var n=+G("s").value,g=E[n],q=P.show(g),d="";for(var i=0;i<=n;i++)d+=(i?"L":"M")+E[i][0].toFixed(1)+","+E[i][1].toFixed(1);tr.setAttribute("d",d);
+    ds.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});var t=[g[0]+q.dx[0],g[1]+q.dx[1]];
+    nx.setAttribute("opacity",Math.hypot(q.dx[0],q.dx[1])<1?0:1);nc.setAttribute("cx",t[0]);nc.setAttribute("cy",t[1]);nc.setAttribute("r",Math.abs(g[2]+q.dx[2]));ar([g[0],g[1]],t);
+    B(q.d.map(function(v){return Math.round(v*M);}),3,0.4);
+    G("vA").textContent=n+"回";G("vC").textContent=Math.round(g[2]*M)+" m";}
+  G("s").addEventListener("input",upd);upd();SC.init(14);})();
 </script>
 </body>
 </html>

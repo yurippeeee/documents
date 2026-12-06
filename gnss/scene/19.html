@@ -3,28 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</title>
-<link rel="stylesheet" href="scene.css?v=1796501000">
+<title>さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する</title>
+<link rel="stylesheet" href="scene.css?v=1796502000">
 </head>
 <body>
 <main>
-<header><h1>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる">
+<header><h1>さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">使う衛星の数</text><text id="vN" class="val" x="24" y="486"></text>
-  <text x="776" y="462" text-anchor="end">残差 <tspan class="sym">Δρ</tspan></text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">速さ <tspan class="sym">v</tspan></text><text id="vV" class="val" x="24" y="486">10 m/秒</text>
+  <text x="400" y="462" text-anchor="middle">経った時間 <tspan class="sym">T</tspan></text><text id="vT" class="val" x="400" y="486" text-anchor="middle"></text>
+  <text x="776" y="462" text-anchor="end">進む距離 <tspan class="sym">v × T</tspan></text><text id="vD" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
 </svg>
-<input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
+<input id="s" type="range" min="0" max="2" step="0.1" value="1" aria-label="経った時間">
+<div id="fx" data-tex="p'=p+v\times T"></div>
+<div id="fl"><ul><li>$p$：前の時刻に求めた位置</li><li>$v$：速さと向き</li><li>$T$：経った時間</li><li>$p'$：予測した今の位置</li></ul></div>
 </main>
-<script src="scene.js?v=1796501000"></script>
+<script src="scene.js?v=1796502000"></script>
 <script>
-(function(){var G=SC.G,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)"),rh=W.rho(0);
-  function upd(){var n=+G("s").value,e=W.solve(rh,n);W.circles(rh,n);var d=W.show(e,rh,n);B(d.map(function(v){return Math.round(v*W.M);}),n,4);
-    G("vN").textContent=n+"機";G("vA").textContent=W.fmt(d);}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
+  function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
+  function dot(col,r){return el("circle",{r:r||6,fill:col,filter:"url(#glow)"},pg);}
+  function ring(col){return el("circle",{r:7,class:"thin",stroke:col,"stroke-width":2,fill:"var(--bg)"},pg);}
+  function put(c,p){c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);}
+  function lab(t,p,dx,dy){t.setAttribute("x",p[0]+dx);t.setAttribute("y",p[1]+dy);}
+  var ar=SC.arrow(pg,"var(--out)",2.6),p=dot("var(--out)"),q=ring("var(--out)"),tp=SC.sym(pg,{style:"fill:var(--out)"},"p"),tq=SC.sym(pg,{style:"fill:var(--out)"},"p′"),ta=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},"v × T");
+  put(p,P0);lab(tp,P0,-8,34);
+  function upd(){var T=+G("s").value,b=at(V*T);ar(P0,b);put(q,b);lab(tq,b,14,-10);lab(ta,at(V*T/2),-16,-18);G("vT").textContent=T.toFixed(1)+" 秒";G("vD").textContent=(V*T).toFixed(0)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(19);})();
 </script>
 </body>

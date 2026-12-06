@@ -3,25 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される</title>
-<link rel="stylesheet" href="scene.css?v=1796501000">
+<title>最後に、楕円体高からジオイド高を引いて、地図の標高に直す</title>
+<link rel="stylesheet" href="scene.css?v=1796502000">
 </head>
 <body>
 <main>
-<header><h1>こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される">
+<header><h1>最後に、楕円体高からジオイド高を引いて、地図の標高に直す</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="最後に、楕円体高からジオイド高を引いて、地図の標高に直す">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
+  <g class="hit"><text x="24" y="462">楕円体高 <tspan class="sym">h</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
+  <g class="hit"><text x="400" y="462" text-anchor="middle">ジオイド高 <tspan class="sym">N</tspan><tspan class="sym" dy="4" font-size="11">g</tspan></text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
+  <path d="M226,474h14M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <g class="hit"><text x="776" y="462" text-anchor="end">標高 <tspan class="sym">H</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
 </svg>
-<input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置">
+<input id="s" type="range" min="80" max="720" step="2" value="400" aria-label="受信機の地点">
+<div id="fx" data-tex="H=h-N_g"></div>
+<div id="fl"><ul><li>$H$：標高</li><li>$h$：楕円体高</li><li>$N_g$：ジオイド高</li><li>76 − 36 = 40 m</li></ul></div>
 </main>
-<script src="scene.js?v=1796501000"></script>
+<script src="scene.js?v=1796502000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
@@ -29,19 +32,23 @@
   function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
   function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit"};for(var k in o)a[k]=o[k];return el("line",a,pg);}
   function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  var CX=400,CY=262,K=165/6371,C=110*D,T=22*D,L=8200;
-  function pr(p){var r=-p[0]*Math.sin(C)+p[1]*Math.cos(C),d=p[0]*Math.cos(C)+p[1]*Math.sin(C);return [CX+r*K,CY-(p[2]*Math.cos(T)-d*Math.sin(T))*K];}
-  function ax(v,name,tip){var a=pr([-v[0]*L,-v[1]*L,-v[2]*L]),b=pr([v[0]*L,v[1]*L,v[2]*L]),l=el("line",{stroke:"var(--line)",class:"hit"},pg);put(l,a,b);el("text",{x:b[0]+(b[0]<CX?-16:8),y:b[1]+(b[1]<CY-40?-6:16),class:"val"},pg,name);}
-  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)"},pg);
-  var eq="",k,q;for(k=0;k<=72;k++){q=pr([6371*Math.cos(k*5*D),6371*Math.sin(k*5*D),0]);eq+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
-  el("path",{d:eq,class:"thin hit",stroke:"var(--dim)"},pg);
-  ax([1,0,0],"X","X 軸。地球の中心から、赤道上の経度 0° の点へ向かう");ax([0,1,0],"Y","Y 軸。地球の中心から、赤道上の東経 90° の点へ向かう");ax([0,0,1],"Z","Z 軸。地球の自転軸で、地球の中心から北極へ向かう");
-  var sx=seg("X の長さ"),sy=seg("Y の長さ"),sz=seg("Z の長さ"),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
-  el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit"},pg);
-  function upd(){var p=ecef(LAT,+G("s").value,HT),o=pr([0,0,0]),a=pr([p[0],0,0]),b=pr([p[0],p[1],0]),c=pr(p);
-    put(sx,o,a);put(sy,a,b);put(sz,b,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
-    G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=km(p[2]);}
+  var Y0=400,KP=2.3;   // Y0: 楕円体の面を描く高さ。KP: 1 m を何 px に描くか
+  function sea(x){return 36+8*Math.sin((x-400)/95);}        // 海面の基準（ジオイド）が楕円体より高い量 [m]。例の値
+  function gnd(x){return 40+24*Math.sin((x-400)/62)+6*Math.sin((x-400)/23);}   // 標高 [m]。例の値
+  var a="",b="",x;for(x=40;x<=760;x+=4){a+=(x>40?"L":"M")+x+","+(Y0-sea(x)*KP).toFixed(1);b+=(x>40?"L":"M")+x+","+(Y0-(sea(x)+gnd(x))*KP).toFixed(1);}
+  el("line",{x1:40,y1:Y0,x2:760,y2:Y0,stroke:"var(--ink)","stroke-width":1.5,class:"hit"},pg);
+  el("path",{d:a,class:"thin hit",stroke:"var(--digital)","stroke-dasharray":"5 4"},pg);
+  el("path",{d:b,class:"thin hit",stroke:"var(--dim)","stroke-width":1.5},pg);
+  el("text",{x:44,y:Y0+20},pg,"楕円体");el("text",{x:44,y:Y0-sea(40)*KP-8},pg,"ジオイド");el("text",{x:44,y:Y0-(sea(40)+gnd(40))*KP-8},pg,"地表");
+  var hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
+      hN=el("line",{stroke:"var(--digital)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
+      hH=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
+      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg),
+      th=SC.sym(pg,{"text-anchor":"end",style:"fill:var(--out)"},"h"),tn=SC.sym(pg,{style:"fill:var(--digital)"},"N","g"),tH=SC.sym(pg,{style:"fill:var(--out)"},"H");
+  function upd(){var x=+G("s").value,n=Math.round(sea(x)),h=Math.round(gnd(x)),yN=Y0-n*KP,yP=Y0-(n+h)*KP;
+    put(hE,[x-9,Y0],[x-9,yP]);put(hN,[x+9,Y0],[x+9,yN]);put(hH,[x+9,yN],[x+9,yP]);dot.setAttribute("cx",x);dot.setAttribute("cy",yP);
+    th.setAttribute("x",x-20);th.setAttribute("y",(Y0+yP)/2+5);tn.setAttribute("x",x+20);tn.setAttribute("y",(Y0+yN)/2+5);tH.setAttribute("x",x+20);tH.setAttribute("y",(yN+yP)/2+5);
+    G("vA").textContent=(n+h)+" m";G("vB").textContent=n+" m";G("vC").textContent=h+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(27);})();
 </script>
 </body>

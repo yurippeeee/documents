@@ -3,35 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>次に中心を動かすと、残差どうしの差が変わるので、3つの残差がそろう位置を探す</title>
-<link rel="stylesheet" href="scene.css?v=1796501000">
+<title>このうち距離の変化量 Δr は、中心を右へ1 m動かすと g、上へ1 m動かすと h だけ変わるので、g × Δx + h × Δy で求まる</title>
+<link rel="stylesheet" href="scene.css?v=1796502000">
 </head>
 <body>
 <main>
-<header><h1>次に中心を動かすと、残差どうしの差が変わるので、3つの残差がそろう位置を探す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="次に中心を動かすと、残差どうしの差が変わるので、3つの残差がそろう位置を探す">
+<header><h1>このうち距離の変化量 Δr は、中心を右へ1 m動かすと g、上へ1 m動かすと h だけ変わるので、g × Δx + h × Δy で求まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="このうち距離の変化量 Δr は、中心を右へ1 m動かすと g、上へ1 m動かすと h だけ変わるので、g × Δx + h × Δy で求まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">残差の変化</text><text id="vM" class="val" x="24" y="486" style="fill:var(--gap)"></text>
-  <text x="776" y="462" text-anchor="end">残差の最大 − 最小</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+  <g id="pic"></g>
+  <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
+  <text x="400" y="462" text-anchor="middle">上への移動量 <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
+  <text x="776" y="462" text-anchor="end">距離の変化量 <tspan class="sym">Δr</tspan></text><text id="vR" class="val" x="776" y="486" text-anchor="end"></text>
 </svg>
-<input id="s" type="range" min="150" max="470" step="2" value="210" aria-label="仮の円の位置">
-<div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b"></div>
-<div id="fl"><ul><li>$\Delta\rho_i$：残差</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$b$：仮の円の半径</li></ul></div>
+<label class="sl"><span>右へ <i class="sym">Δx</i></span><input id="s" type="range" min="-10" max="10" step="1" value="8" aria-label="中心の右への移動量"></label>
+<label class="sl"><span>上へ <i class="sym">Δy</i></span><input id="s2" type="range" min="-10" max="10" step="1" value="0" aria-label="中心の上への移動量"></label>
+<div id="fx" data-tex="\Delta r_i=g_i\times\Delta x+h_i\times\Delta y"></div>
+<div id="fl"><ul><li>$\Delta r_i$：衛星 $i$ から中心までの距離の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li></ul></div>
+<div id="calc"></div>
 </main>
-<script src="scene.js?v=1796501000"></script>
+<script src="scene.js?v=1796502000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,N=["①","②","③"],q0=P.step(E0),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");   // q0: 動かす前の残差
-  // 白い線 r: 衛星から仮の円の中心まで
-  var rl=P.S.map(function(s){return el("line",{x1:s[0],y1:s[1],stroke:"var(--ink)","stroke-width":1.2},P.under);}),rt=P.S.map(function(s,i){return SC.sym(P.under,{"text-anchor":"middle"},"r",String(i+1));});
-  function upd(){var e=[+G("s").value,P.at(+G("s").value)[1],E0[2]],q=P.show(e),v=q.d.map(function(x){return Math.round(x*P.M);});
-    P.S.forEach(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]),u=q.u[i];rl[i].setAttribute("x2",e[0]);rl[i].setAttribute("y2",e[1]);
-      rt[i].setAttribute("x",s[0]+u[0]*r*0.45+u[1]*14);rt[i].setAttribute("y",s[1]+u[1]*r*0.45-u[0]*14+5);});
-    B(v,3,0.4);G("vM").textContent=q.d.map(function(v,i){return N[i]+(P.m(v-q0.d[i])||"0");}).join(" ")+" m";G("vA").textContent=Math.round((Math.max.apply(0,q.d)-Math.min.apply(0,q.d))*P.M)+" m";}
-  G("s").addEventListener("input",upd);upd();SC.init(12);})();
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),N=["①","②","③"],C=[400,290],K=14,S=[[120,250],[385,50],[660,170]],E0=[210,410];   // K: 1 m の長さ [px]。中心のまわりを拡大した図
+  // u[i]: 衛星 i から中心へ向かう向き。g = 右へ 1 m 動かしたときの距離の変化量、h = 上へ 1 m 動かしたときの距離の変化量
+  var U=S.map(function(s){var r=Math.hypot(E0[0]-s[0],E0[1]-s[1]);return [(E0[0]-s[0])/r,(E0[1]-s[1])/r];}),g=U.map(function(u){return +u[0].toFixed(2);}),h=U.map(function(u){return +(-u[1]).toFixed(2);});
+  U.forEach(function(u,i){var L=[190,170,200][i],a=[C[0]-u[0]*L,C[1]-u[1]*L];
+    el("line",{x1:a[0],y1:a[1],x2:C[0]+u[0]*170,y2:C[1]+u[1]*170,stroke:"var(--line)","stroke-width":1.2},pg);SC.sat(pg,a[0],a[1]);
+    el("text",{x:a[0]+(i==2?24:-24),y:a[1]-12,"text-anchor":i==2?"start":"end",class:"val"},pg,N[i]);});
+  // 表: 衛星ごとの係数 g, h
+  var tg=el("g",{},pg);el("text",{x:24,y:34},tg,"右へ 1 m");el("text",{x:24,y:54},tg,"上へ 1 m");SC.sym(tg,{x:118,y:34},"g");SC.sym(tg,{x:118,y:54},"h");
+  N.forEach(function(n,i){var x=178+i*62;el("text",{x:x,y:12,"text-anchor":"end",class:"val",style:"font-size:14px"},tg,n);
+    el("text",{x:x,y:34,"text-anchor":"end",class:"val",style:"font-size:15px"},tg,(SC.sgn(g[i])||"")+Math.abs(g[i]).toFixed(2));el("text",{x:x,y:54,"text-anchor":"end",class:"val",style:"font-size:15px"},tg,(SC.sgn(h[i])||"")+Math.abs(h[i]).toFixed(2));});
+  var pp=U.map(function(){return el("line",{stroke:"var(--ink)","stroke-opacity":.5,"stroke-dasharray":"3 4"},pg);}),pl=U.map(function(){return el("line",{stroke:"var(--ink)","stroke-width":5,"stroke-linecap":"round"},pg);}),
+      pt=U.map(function(u,i){return SC.sym(pg,{"text-anchor":"middle"},"Δr",String(i+1));});
+  el("circle",{cx:C[0],cy:C[1],r:6,class:"thin",stroke:"var(--ink)","stroke-width":1.6},pg);el("text",{x:C[0]-14,y:C[1]+26,"text-anchor":"end"},pg,"動かす前の中心");el("text",{x:776,y:34,"text-anchor":"end"},pg,"中心のまわりの拡大図");
+  var tn=el("text",{},pg,"動かした後の中心");
+  var ax=SC.arrow(pg,"var(--out)",2.6),ay=SC.arrow(pg,"var(--out)",2.6),dot=el("circle",{r:5,fill:"var(--out)",filter:"url(#glow)"},pg),
+      tx=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},"Δx"),ty=SC.sym(pg,{style:"fill:var(--out)"},"Δy");
+  function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
+  function upd(){var dx=+G("s").value,dy=+G("s2").value,t=[C[0]+dx*K,C[1]-dy*K],k=[t[0],C[1]],hh="",vr=[];
+    ax(C,k);ay(k,t);dot.setAttribute("cx",t[0]);dot.setAttribute("cy",t[1]);tn.setAttribute("x",t[0]+14);tn.setAttribute("y",t[1]+(dy<0?24:-12));tn.setAttribute("opacity",Math.abs(dx)+Math.abs(dy)<2?0:1);tx.setAttribute("x",(C[0]+t[0])/2);tx.setAttribute("y",C[1]+(dy>0?24:-12));tx.setAttribute("opacity",Math.abs(dx)<3?0:1);
+    ty.setAttribute("x",t[0]+(dx<0?-44:10));ty.setAttribute("y",(C[1]+t[1])/2+6);ty.setAttribute("opacity",Math.abs(dy)<3?0:1);
+    U.forEach(function(u,i){var p=g[i]*dx+h[i]*dy,ft=[C[0]+u[0]*p*K,C[1]+u[1]*p*K];
+      pp[i].setAttribute("x1",t[0]);pp[i].setAttribute("y1",t[1]);pp[i].setAttribute("x2",ft[0]);pp[i].setAttribute("y2",ft[1]);
+      pl[i].setAttribute("x1",C[0]);pl[i].setAttribute("y1",C[1]);pl[i].setAttribute("x2",ft[0]);pl[i].setAttribute("y2",ft[1]);
+      var sd=(i==1?1:-1);pt[i].setAttribute("x",C[0]+u[0]*p*K*0.6+u[1]*20*sd);pt[i].setAttribute("y",C[1]+u[1]*p*K*0.6-u[0]*20*sd+6);pt[i].setAttribute("opacity",Math.abs(p)<1.5?0:1);
+      vr.push(N[i]+(f(p,1)));
+      hh+="<div>"+N[i]+" "+f(g[i],2)+" × <b class=\"g\">("+f(dx)+")</b> + ("+f(h[i],2)+") × <b class=\"g\">("+f(dy)+")</b> = <b>"+f(p,1)+"</b> m</div>";});
+    G("calc").innerHTML=hh;G("vX").textContent=f(dx)+" m";G("vY").textContent=f(dy)+" m";G("vR").textContent=vr.join(" ")+" m";}
+  ["s","s2"].forEach(function(i){G(i).addEventListener("input",upd);});upd();SC.init(12);})();
 </script>
 </body>
 </html>

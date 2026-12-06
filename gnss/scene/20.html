@@ -3,39 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>代わりに、残差の二乗の合計が最も小さくなる円を答えにする</title>
-<link rel="stylesheet" href="scene.css?v=1796501000">
+<title>そして、予測に、今回の擬似距離から求めた位置との差を一部だけ足して答えにする</title>
+<link rel="stylesheet" href="scene.css?v=1796502000">
 </head>
 <body>
 <main>
-<header><h1>代わりに、残差の二乗の合計が最も小さくなる円を答えにする</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="代わりに、残差の二乗の合計が最も小さくなる円を答えにする">
+<header><h1>そして、予測に、今回の擬似距離から求めた位置との差を一部だけ足して答えにする</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="そして、予測に、今回の擬似距離から求めた位置との差を一部だけ足して答えにする">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">残差の二乗の合計</text><text id="vJ" class="val" x="24" y="486" style="fill:var(--gap)"></text>
-  <text x="776" y="462" text-anchor="end">合計の最小値</text><text id="vM" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">予測との差 <tspan class="sym">z − p′</tspan></text><text id="vD" class="val" x="24" y="486" style="fill:var(--digital)"></text>
+  <text x="400" y="462" text-anchor="middle">足す割合 <tspan class="sym">K</tspan></text><text id="vK" class="val" x="400" y="486" text-anchor="middle"></text>
+  <text x="776" y="462" text-anchor="end">足す量</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
 </svg>
-<input id="s" type="range" min="-40" max="40" step="2" value="28" aria-label="仮の円の中心">
-<div id="fx" data-tex="\Delta\rho_1\times\Delta\rho_1+\Delta\rho_2\times\Delta\rho_2+\cdots+\Delta\rho_5\times\Delta\rho_5"></div>
-<div id="fl"><ul><li>$\Delta\rho_i$：残差</li></ul></div>
-<div id="calc"></div>
+<input id="s" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="足す割合">
+<div id="fx" data-tex="p=p'+K\times(z-p')"></div>
+<div id="fl"><ul><li>$p'$：予測した位置</li><li>$z$：今回の擬似距離から求めた位置</li><li>$K$：足す割合</li><li>$p$：答えの位置</li></ul></div>
 </main>
-<script src="scene.js?v=1796501000"></script>
+<script src="scene.js?v=1796502000"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),par=G("pic").parentNode,B=SC.bars(par,22,268,"残差","Δρ","var(--gap)"),n=5,rh=W.rho(0),eL=W.solve(rh,n);
-  function J(dx){return W.res([eL[0]+dx,eL[1],eL[2]],rh,n).map(function(v){return Math.round(v*W.M);});}
-  function sum(r){return r.reduce(function(a,v){return a+v*v;},0);}
-  // 左上のグラフ: 横が仮の円の中心の位置、縦が残差の二乗の合計
-  var GX=30,GY=24,GW=170,GH=96,mx=Math.max(sum(J(-40)),sum(J(40))),d="";for(var x=-40;x<=40;x+=2)d+=(d?"L":"M")+(GX+(x+40)/80*GW).toFixed(1)+","+(GY+GH-sum(J(x))/mx*GH).toFixed(1);
-  el("rect",{x:GX-10,y:GY-12,width:GW+20,height:GH+24,rx:8,fill:"var(--bg)","fill-opacity":.86},par);el("path",{d:"M"+GX+","+(GY+GH)+"h"+GW,stroke:"var(--line)"},par);
-  el("path",{d:d,class:"thin",stroke:"var(--gap)","stroke-width":1.8},par);var gd=el("circle",{r:5,fill:"var(--gap)"},par);
-  function upd(){var dx=+G("s").value,e=[eL[0]+dx,eL[1],eL[2]],r=J(dx),s=sum(r),h="";W.circles(rh,n);W.show(e,rh,n);B(r,n,4);
-    gd.setAttribute("cx",GX+(dx+40)/80*GW);gd.setAttribute("cy",GY+GH-s/mx*GH);
-    r.forEach(function(v,i){var t=(v<0?"−":"+")+Math.abs(v);h+="<div>"+W.N[i]+" <b class=\"a\">"+t+"</b> × <b class=\"a\">"+t+"</b> = <b>"+v*v+"</b></div>";});
-    G("calc").innerHTML=h+"<div>合計 <b class=\"a\">"+s+"</b></div>";G("vJ").textContent=s;G("vM").textContent=sum(J(0));}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
+  function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
+  function dot(col,r){return el("circle",{r:r||6,fill:col,filter:"url(#glow)"},pg);}
+  function ring(col){return el("circle",{r:7,class:"thin",stroke:col,"stroke-width":2,fill:"var(--bg)"},pg);}
+  function put(c,p){c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);}
+  function lab(t,p,dx,dy){t.setAttribute("x",p[0]+dx);t.setAttribute("y",p[1]+dy);}
+  var b=at(V),z=[b[0]+170,b[1]+90],D=Math.hypot(z[0]-b[0],z[1]-b[1])/PX;
+  SC.arrow(pg,"var(--line)",1.6,"4 4")(P0,b);el("line",{x1:b[0],y1:b[1],x2:z[0],y2:z[1],stroke:"var(--digital)","stroke-dasharray":"3 4"},pg);
+  var ar=SC.arrow(pg,"var(--out)",3),q=ring("var(--out)"),zz=dot("var(--digital)"),a=dot("var(--out)"),ta=SC.sym(pg,{style:"fill:var(--out)"},"p");
+  put(q,b);put(zz,z);SC.sym(pg,{x:b[0]-10,y:b[1]-16,"text-anchor":"end",style:"fill:var(--out)"},"p′");SC.sym(pg,{x:z[0]+14,y:z[1]+6,style:"fill:var(--digital)"},"z");
+  function upd(){var K=+G("s").value,c=[b[0]+K*(z[0]-b[0]),b[1]+K*(z[1]-b[1])];ar(b,c);put(a,c);lab(ta,c,-26,24);
+    G("vD").textContent=D.toFixed(1)+" m";G("vK").textContent=K.toFixed(2);G("vA").textContent=(D*K).toFixed(1)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(20);})();
 </script>
 </body>
