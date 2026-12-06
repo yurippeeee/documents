@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>衛星4機の電波から緯度・経度・高さを求める</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="150" max="650" step="2" value="400" aria-label="受信機の位置">
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),S=[[130,96],[310,40],[520,48],[680,110]],R=[400,236];
   // 地表の線。受信機はこの線の上を動く
@@ -28,9 +28,9 @@
   var d="";for(var x=40;x<=760;x+=6)d+=(x>40?"L":"M")+x+","+gy(x).toFixed(1);
   el("path",{d:d,class:"thin hit",stroke:"var(--ink)"},pg);
   var ln=S.map(function(s){return el("line",{x1:s[0],y1:s[1],stroke:"var(--analog)","stroke-opacity":.3},pg);}),dg=el("g",{filter:"url(#glow)"},pg);
-  S.forEach(function(s){SC.sat(pg,s[0],s[1]);SC.flow(dg,s,function(){return R;});});
-  var rc=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
-  function upd(){var x=+G("s").value;R=[x,gy(x)-8];rc.setAttribute("cx",R[0]);rc.setAttribute("cy",R[1]);ln.forEach(function(l){l.setAttribute("x2",R[0]);l.setAttribute("y2",R[1]);});
+  S.forEach(function(s,i){SC.sat(pg,s[0],s[1],null,i==0?"衛星":"","end");SC.flow(dg,s,function(){return R;});});
+  var rc=el("circle",{r:7,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg),rt=el("text",{"text-anchor":"middle",class:"bl"},pg,"受信機");el("text",{x:752,y:gy(752)-12,"text-anchor":"end"},pg,"地表");el("text",{x:178,y:150,"text-anchor":"end",style:"fill:var(--analog)"},pg,"電波");
+  function upd(){var x=+G("s").value;R=[x,gy(x)-8];rc.setAttribute("cx",R[0]);rc.setAttribute("cy",R[1]);rt.setAttribute("x",R[0]);rt.setAttribute("y",R[1]+38);ln.forEach(function(l){l.setAttribute("x2",R[0]);l.setAttribute("y2",R[1]);});
     G("vA").textContent="北緯 35.7°";G("vB").textContent="東経 "+(139.8+(x-400)/400).toFixed(1)+"°";G("vC").textContent=Math.round(76+(gy(400)-gy(x))*2)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(1);})();
 </script>

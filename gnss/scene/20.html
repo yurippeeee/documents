@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>最後に、求めた Δx を式に代入すると、交点までの上への移動量 Δy と、半径の変化量 Δb が求まる</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 <style>#calc{font-size:clamp(11px,3vw,16px);white-space:nowrap}</style>
 </head>
 <body>
@@ -22,9 +22,9 @@
 </svg>
 <div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"仮の円","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
   function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
   function p(v,d){var s=f(v,d);return v<0?"("+s+")":s.replace("+","");}
   var g=q.g,h=q.h,d=q.d,a1=q.a1,b1=q.b1,c1=q.c1,a2=q.a2,b2=q.b2,c2=q.c2,a3=q.a3,c3=q.c3,a4=q.a4,c4=q.c4;
@@ -36,7 +36,7 @@
   var t=[E0[0]+q.dx/M,E0[1]-q.dy/M],k=[t[0],E0[1]],ax=el("g",{},P.top),ay=el("g",{},P.top),nc=el("circle",{cx:t[0],cy:t[1],r:E0[2]+q.db/M,class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},P.top);
   SC.arrow(ax,"var(--out)",2.6)([E0[0],E0[1]],k);SC.sym(ax,{x:(E0[0]+t[0])/2,y:E0[1]+26,"text-anchor":"middle",style:"fill:var(--out)"},"Δx");
   SC.arrow(ay,"var(--out)",2.6)(k,t);SC.sym(ay,{x:t[0]+10,y:(E0[1]+t[1])/2+8,style:"fill:var(--out)"},"Δy");
-  P.dim(.4);P.lines(P.under)(E0);P.show(E0);
+  P.dim(.4);var W=P.lines(P.under)(E0);P.show(E0);var rr=E0[2]+q.db/M,F=[t[0]+W[0].u[0]*rr,t[1]+W[0].u[1]*rr];el("line",{x1:t[0],y1:t[1],x2:F[0],y2:F[1],stroke:"var(--analog)","stroke-width":2.6},P.top);SC.sym(P.top,{x:(t[0]+F[0])/2+12,y:(t[1]+F[1])/2-6,style:"fill:var(--analog)"},"b + Δb");el("circle",{cx:t[0],cy:t[1],r:5,fill:"var(--out)"},P.top);el("text",{x:t[0],y:t[1]-rr-10,"text-anchor":"middle",class:"bl"},P.top,"作図した円");
   G("vX").textContent=f(q.dx)+" m";G("vY").textContent=f(q.dy)+" m";G("vB").textContent=f(q.db)+" m";SC.init(20);})();
 </script>
 </body>

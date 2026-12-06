@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>空間では、未知数が高さの分だけ増えて4つになるので、衛星を4機以上使い、円を球に替えて同じ計算をする</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -22,7 +22,7 @@
 <div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b,\qquad \Delta r_i+\Delta b=\Delta\rho_i"></div>
 <div id="fl"><ul><li>$\Delta\rho_i$：残差</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から球の中心までの距離</li><li>$b$：球の半径</li><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>$\Delta b$：半径の変化量</li></ul></div>
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
   // 受信機を原点に置く。視線方向（方位角・仰角）
@@ -42,7 +42,7 @@
   U.forEach(function(u,i){var s=el("g",{class:"hit"},g);
     el("circle",{r:18,fill:"transparent"},s);el("rect",{x:-7,y:-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},s);
     el("line",{x1:-19,y1:0,x2:-7,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);el("line",{x1:7,y1:0,x2:19,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);sats.push(s);});
-  var tr=el("text",{y:CY+5,class:"sym","text-anchor":"end",style:"fill:var(--analog)"},g);
+  var tr=el("text",{y:CY+5,class:"sym","text-anchor":"end",style:"fill:var(--analog)"},g);el("text",{x:24,y:-12},sats[3],"衛星");var wS=el("text",{class:"tl"},g,"擬似距離の球"),wG=el("text",{x:CX,"text-anchor":"middle",class:"bl"},g,"接する球"),wR=el("text",{x:CX,"text-anchor":"middle",class:"bl"},g,"中心が受信機の位置");
   var t1=SC.sym(g,{"text-anchor":"middle"},"r","1"),t2=SC.sym(g,{"text-anchor":"middle",style:"fill:var(--digital)"},"ρ","1");
   function draw(){var d="",j;
     for(j=0;j<=48;j++){var a=j/48*2*Math.PI,p=pr([150*Math.cos(a),150*Math.sin(a),0]);d+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}ground.setAttribute("d",d+"Z");
@@ -51,11 +51,11 @@
       caps[i].setAttribute("d",dd+"Z");var ps=pr(S);sil[i].setAttribute("cx",ps[0]);sil[i].setAttribute("cy",ps[1]);sil[i].setAttribute("r",r);var ps=pr(S),pt=pr(mul(u,-k));   // 擬似距離の球は、受信機から衛星と反対の向きに k だけふくらむ
       rays[i].setAttribute("x1",ps[0]);rays[i].setAttribute("y1",ps[1]);rays[i].setAttribute("x2",CX);rays[i].setAttribute("y2",CY);
       gaps[i].setAttribute("x2",pt[0]);gaps[i].setAttribute("y2",pt[1]);
-      if(i==3){t1.setAttribute("x",(ps[0]+CX)/2+16);t1.setAttribute("y",(ps[1]+CY)/2);t2.setAttribute("x",ps[0]+r*0.71+14);t2.setAttribute("y",ps[1]+r*0.71+14);}
+      if(i==3){t1.setAttribute("x",(ps[0]+CX)/2+16);t1.setAttribute("y",(ps[1]+CY)/2);t2.setAttribute("x",ps[0]+r*0.71+14);t2.setAttribute("y",ps[1]+r*0.71+14);wS.setAttribute("x",ps[0]+r*0.71+34);wS.setAttribute("y",ps[1]+r*0.71+14);}
       sats[i].setAttribute("transform","translate("+ps[0].toFixed(1)+","+ps[1].toFixed(1)+")");});}
   SC.tick(function(t){if(last!=null)th+=(t-last)/1000*0.2;last=t;draw();});
   function upd(){var ns=+G("s").value,r=Math.round(ns*0.299792458),a=Math.round(r/0.299792458/5)*5;k=ns*PX;var rr=Math.abs(k);
-    gs.setAttribute("r",rr);gs.setAttribute("stroke-dasharray",k>=0?"":"5 4");ge.setAttribute("rx",rr);ge.setAttribute("ry",rr*Math.sin(TILT));
+    gs.setAttribute("r",rr);wG.setAttribute("y",CY-rr-10);wR.setAttribute("y",CY+rr+24);gs.setAttribute("stroke-dasharray",k>=0?"":"5 4");ge.setAttribute("rx",rr);ge.setAttribute("ry",rr*Math.sin(TILT));
     tr.setAttribute("x",CX-rr-12);tr.textContent="b = "+(r<0?"−":"")+Math.abs(r)+" m";
     G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ナノ秒 = "+(r<0?"−":"")+Math.abs(Math.round(r))+" m";draw();}
   G("s").addEventListener("input",upd);upd();SC.init(29);})();

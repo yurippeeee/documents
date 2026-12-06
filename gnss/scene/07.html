@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>次に平面で考えると、時計誤差がなければ、衛星までの距離を半径とする円が、衛星3機で1点に交わる</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数">
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
   var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];
@@ -31,10 +31,10 @@
     SC.flow(G("dots"),s,R,function(){return i<n;});});
   // 円 1 と円 2 のもう 1 つの交点（S1-S2 の線について R を折り返した点）
   var ax=S[1][0]-S[0][0],ay=S[1][1]-S[0][1],t=((R[0]-S[0][0])*ax+(R[1]-S[0][1])*ay)/(ax*ax+ay*ay),M=[2*(S[0][0]+t*ax)-R[0],2*(S[0][1]+t*ay)-R[1]];
-  var cRing=el("circle",{cx:S[0][0],cy:S[0][1],r:d[0],fill:"none",stroke:"var(--out)","stroke-width":2.2,"stroke-dasharray":"2 7"},G("cand"));
+  var mid=[(S[0][0]+R[0])/2,(S[0][1]+R[1])/2];el("text",{x:mid[0],y:mid[1]+24,"text-anchor":"middle",style:"fill:var(--analog)"},G("rays"),"衛星までの距離");var tRc=el("text",{x:R[0]+14,y:R[1]-12,class:"bl"},G("cand"),"受信機の位置");var cRing=el("circle",{cx:S[0][0],cy:S[0][1],r:d[0],fill:"none",stroke:"var(--out)","stroke-width":2.2,"stroke-dasharray":"2 7"},G("cand"));
   var cM=el("circle",{cx:M[0],cy:M[1],r:6,fill:"var(--out)"},G("cand")),cR=el("circle",{cx:R[0],cy:R[1],r:6,fill:"var(--out)"},G("cand"));
   function upd(){n=+G("s").value;rings.forEach(function(c,i){c.setAttribute("opacity",i<n?1:0.12);rays[i].setAttribute("opacity",i<n?1:0);});
-    cRing.setAttribute("opacity",n===1?1:0);cM.setAttribute("opacity",n===2?1:0);cR.setAttribute("opacity",n>=2?1:0);cR.setAttribute("r",n===3?8:6);
+    cRing.setAttribute("opacity",n===1?1:0);cM.setAttribute("opacity",n===2?1:0);cR.setAttribute("opacity",n>=2?1:0);cR.setAttribute("r",n===3?8:6);tRc.setAttribute("opacity",n===3?1:0);
     G("vN").textContent=n+"機";G("vC").textContent=["円周上のすべての点","2点","1点"][n-1];}
   G("s").addEventListener("input",upd);upd();SC.init(7);})();
 </script>

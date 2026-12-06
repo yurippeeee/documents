@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>さらに、受信機の速さは急には変わらないので、1つ前の時刻の位置と速さから今の位置を予測する</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -24,7 +24,7 @@
 <div id="fx" data-tex="p'=p+v\times T"></div>
 <div id="fl"><ul><li>$p$：前の時刻に求めた位置</li><li>$v$：速さと向き</li><li>$T$：経った時間</li><li>$p'$：予測した今の位置</li></ul></div>
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
   function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
@@ -33,8 +33,8 @@
   function put(c,p){c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);}
   function lab(t,p,dx,dy){t.setAttribute("x",p[0]+dx);t.setAttribute("y",p[1]+dy);}
   var ar=SC.arrow(pg,"var(--out)",2.6),p=dot("var(--out)"),q=ring("var(--out)"),tp=SC.sym(pg,{style:"fill:var(--out)"},"p"),tq=SC.sym(pg,{style:"fill:var(--out)"},"p′"),ta=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},"v × T");
-  put(p,P0);lab(tp,P0,-8,34);
-  function upd(){var T=+G("s").value,b=at(V*T);ar(P0,b);put(q,b);lab(tq,b,14,-10);lab(ta,at(V*T/2),-16,-18);G("vT").textContent=T.toFixed(1)+" 秒";G("vD").textContent=(V*T).toFixed(0)+" m";}
+  put(p,P0);lab(tp,P0,-8,34);el("text",{x:P0[0]+10,y:P0[1]+34,class:"bl"},pg,"1つ前の時刻の位置");var wq=el("text",{class:"bl"},pg,"予測した今の位置"),wa=el("text",{class:"bl"},pg,"進む距離");
+  function upd(){var T=+G("s").value,b=at(V*T);ar(P0,b);put(q,b);lab(tq,b,14,-10);lab(ta,at(V*T/2),-16,-18);lab(wq,b,34,-10);lab(wa,at(V*T/2),6,30);G("vT").textContent=T.toFixed(1)+" 秒";G("vD").textContent=(V*T).toFixed(0)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(25);})();
 </script>
 </body>

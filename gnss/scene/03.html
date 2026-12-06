@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まず、電波が届くまでの時間に電波の速さを掛けて、衛星までの距離を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -25,19 +25,19 @@
 <div id="fx" data-tex="r=c\,(t_r-t_s),\qquad c=299\,792\,458\ \mathrm{m/s}"></div>
 <div id="fl"><ul><li>$r$：衛星までの距離</li><li>$c$：電波の速さ</li><li>$t_r$：受信時刻</li><li>$t_s$：送信時刻</li></ul></div>
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),XR=690,Y=210,K=0.022,C=299.792458,d=22000,t0=null,SPD=7;   // K: 1 km を何 px に描くか。SPD: 1 秒に進める時間 [ms]
   el("line",{x1:60,y1:Y,x2:XR,y2:Y,stroke:"var(--line)"},g);
   var bar=el("line",{y1:Y+62,y2:Y+62,x2:0,stroke:"var(--out)","stroke-width":3,"stroke-linecap":"round",class:"hit"},g);
-  var sat=SC.sat(g,0,0);
-  var rx=el("g",{class:"hit"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:7,class:"thin",stroke:"var(--ink)",fill:"var(--bg)"},rx);
+  var sat=SC.sat(g,0,0);el("text",{x:0,y:32,"text-anchor":"middle"},sat,"衛星");
+  var rx=el("g",{class:"hit"},g);el("circle",{cx:XR,cy:Y,r:16,fill:"transparent"},rx);el("circle",{cx:XR,cy:Y,r:7,class:"thin",stroke:"var(--ink)",fill:"var(--bg)"},rx);el("text",{x:XR+16,y:Y+5},rx,"受信機");
   function clock(x,tip){var c=el("g",{class:"hit"},g);el("rect",{x:x-92,y:Y+18,width:184,height:24,rx:5,fill:"var(--bg)",stroke:"var(--digital)"},c);
     return [c,el("text",{x:x,y:Y+35,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none"},c)];}
   SC.sym(g,{x:XR-100,y:Y+35,"text-anchor":"end"},"t","r");var tro=SC.sym(g,{y:Y+56,"text-anchor":"middle",style:"fill:var(--out)"},"r");
   var cr=clock(XR,"受信機の時計が示す時刻。電波が届いた瞬間の値が、受信時刻である");
   var stamp=el("g",{class:"hit"},g);el("rect",{width:184,height:22,rx:4,y:-44,x:-92,fill:"var(--bg)",stroke:"var(--digital)"},stamp);
-  SC.sym(stamp,{x:-100,y:-27,"text-anchor":"end"},"t","s");
+  SC.sym(stamp,{x:-100,y:-27,"text-anchor":"end"},"t","s");el("text",{x:0,y:-54,"text-anchor":"middle",style:"fill:var(--analog)"},stamp,"電波");
   var st=el("text",{y:-27,"text-anchor":"middle",class:"val",style:"font-size:14px;stroke:none;fill:var(--digital)"},stamp);function hms(ms){return "12時0分"+(ms/1000).toFixed(3)+"秒";}
   var dot=el("circle",{r:5,fill:"var(--analog)",filter:"url(#glow)"},g);
   // 10 ms（約 3000 km）ごとの目盛。点が同じ調子で通り過ぎるので、速さが一定だと分かる

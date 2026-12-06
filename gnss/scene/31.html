@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>これを緯度・経度・高さに変換するために、まず、北極の上から見た図で、X と Y から経度を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
 <div id="fx" data-tex="\lambda=\operatorname{atan2}(Y,\,X)"></div>
 <div id="fl"><ul><li>$\lambda$：経度</li><li>atan2(3 347, −3 961) = 139.8°</li></ul></div>
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
@@ -40,8 +40,9 @@
   var rad=el("line",{stroke:"var(--out)","stroke-opacity":.6,"stroke-dasharray":"4 4"},pg),sx=seg("X の長さ"),sy=seg("Y の長さ"),
       arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2},pg),
       dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg),tl=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},"λ");
+  var wd=el("text",{class:"bl"},pg,"受信機");
   function upd(){var lo=+G("s").value,p=ecef(LAT,lo,HT),o=pr([0,0]),a=pr([p[0],0]),c=pr(p),r=46;
-    put(sx,o,a);put(sy,a,c);put(rad,o,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
+    put(sx,o,a);put(sy,a,c);put(rad,o,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);wd.setAttribute("x",c[0]+(c[0]<CX?-12:12));wd.setAttribute("y",c[1]-10);wd.setAttribute("text-anchor",c[0]<CX?"end":"start");
     arc.setAttribute("d","M"+(CX+r)+","+CY+"A"+r+","+r+" 0 "+(Math.abs(lo)>180?1:0)+" "+(lo>=0?0:1)+" "+(CX+r*Math.cos(lo*D)).toFixed(1)+","+(CY-r*Math.sin(lo*D)).toFixed(1));
     tl.setAttribute("x",CX+(r+16)*Math.cos(lo*D/2));tl.setAttribute("y",CY-(r+16)*Math.sin(lo*D/2)+6);
     G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=(lo>=0?"東経 ":"西経 ")+Math.abs(lo).toFixed(1)+"°";}

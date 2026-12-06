@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>なお、衛星が4機以上見える時間の割合は、軌道を回る衛星の総数で決まる</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -22,7 +22,10 @@
     <circle cx="590" cy="215" r="150" class="thin hit" stroke="var(--ink)"/>
     <circle cx="590" cy="215" r="100" class="thin" stroke="var(--line)"/><circle cx="590" cy="215" r="50" class="thin" stroke="var(--line)"/>
     <g id="svs" filter="url(#glow)"></g>
-    <text id="cnt" class="val" x="590" y="222" text-anchor="middle" style="font-size:30px"></text>
+    <text id="cnt" class="val" x="590" y="222" text-anchor="middle" style="font-size:30px"></text><text x="590" y="244" text-anchor="middle" style="font-size:12px">見える衛星の数</text>
+    <text x="590" y="384" text-anchor="middle" style="font-size:12px">外側の円：地平線　中心：真上</text>
+    <text x="215" y="394" text-anchor="middle" style="font-size:12px"><tspan style="fill:var(--analog)">●</tspan> 見える衛星　<tspan style="fill:var(--dim)">●</tspan> 見えない衛星　<tspan style="fill:var(--out)">●</tspan> 受信機</text>
+    <text x="400" y="441" text-anchor="middle" style="font-size:12px">1日のうち、4機以上見える時間（緑）</text>
   </g>
   <g id="strip" class="hit"></g><line id="cur" y1="400" y2="428" stroke="var(--ink)" stroke-width="1.5"/>
   <g class="hit"><text x="24" y="462">衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
@@ -30,7 +33,7 @@
 </svg>
 <input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数">
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[590,215],RR=150,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
   var OC=[215,215],OK=165/26560,CAM=-50*D,TL=24*D,og=G("orb");
@@ -42,7 +45,7 @@
   var lines=[],od=[];for(var i0=0;i0<30;i0++)lines.push(el("line",{stroke:"var(--analog)","stroke-opacity":.55},og));
   el("circle",{cx:OC[0],cy:OC[1],r:RE*OK,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.2,class:"hit"},og);
   for(i0=0;i0<30;i0++)od.push(el("circle",{class:"hit"},og));
-  var rd=el("circle",{r:4,fill:"var(--out)",class:"hit"},og);
+  el("text",{x:OC[0],y:OC[1]+5,"text-anchor":"middle",style:"font-size:12px"},og,"地球");var rd=el("circle",{r:4,fill:"var(--out)",class:"hit"},og);
   var rx=[RE*Math.cos(LAT)*Math.cos(LON),RE*Math.cos(LAT)*Math.sin(LON),RE*Math.sin(LAT)];
   function elaz(s,t){var u=s.u0+W*t,O=s.O-WE*t,x=A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),y=A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),z=A*Math.sin(u)*Math.sin(INC);
     var dx=x-rx[0],dy=y-rx[1],dz=z-rx[2],e=-Math.sin(LON)*dx+Math.cos(LON)*dy,n=-Math.sin(LAT)*Math.cos(LON)*dx-Math.sin(LAT)*Math.sin(LON)*dy+Math.cos(LAT)*dz,

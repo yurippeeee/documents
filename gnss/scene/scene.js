@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=34,VER="1796551674";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=34,VER="1796552742";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -46,14 +46,14 @@ var SC=(function(){
     function dim(){return el("path",{fill:"none",stroke:"var(--digital)","stroke-width":1.6},g);}
     function err(y){return el("line",{y1:y+oy,y2:y+oy,x1:XR,stroke:"var(--analog)","stroke-width":5},g);}
     function dd(a,b,y){return "M"+a+","+y+"H"+b+"M"+a+","+(y-6)+"v12M"+b+","+(y-6)+"v12";}
-    el("line",{x1:XA,y1:Y,x2:XB,y2:Y,stroke:"var(--line)"},g);sat(g,XA,Y);if(two)sat(g,XB,Y);
+    el("line",{x1:XA,y1:Y,x2:XB,y2:Y,stroke:"var(--line)"},g);sat(g,XA,Y,null,"衛星","end");if(two)sat(g,XB,Y,null,"衛星");el("text",{x:XR,y:Y-18,"text-anchor":"middle"},g,"受信機");
     var dg=el("g",{filter:"url(#glow)"},g);flow(dg,[XA,Y],[XR,Y]);if(two)flow(dg,[XB,Y],[XR,Y]);
     el("circle",{cx:XR,cy:Y,r:7,class:"thin",stroke:"var(--ink)",fill:"var(--bg)"},g);
     el("line",{x1:XR,y1:Y+8,x2:XR,y2:two?234:YA+Math.max(oy,0)+8,stroke:"var(--ink)","stroke-dasharray":"2 4"},g);
-    var bA=dim(),oA=err(YA),tA=el("text",{x:XA-12,y:YA+5,class:"val","text-anchor":"end",style:"font-size:15px;fill:var(--digital)"},g),bB=two?dim():null,oB=two?err(YB):null,tB=two?el("text",{x:XB+12,y:YB+5,class:"val",style:"font-size:15px;fill:var(--digital)"},g):null;
+    var bA=dim(),oA=err(YA),tA=el("text",{x:XA-12,y:YA+5,class:"val","text-anchor":"end",style:"font-size:15px;fill:var(--digital)"},g),bB=two?dim():null,oB=two?err(YB):null,tB=two?el("text",{x:XB+12,y:YB+5,class:"val",style:"font-size:15px;fill:var(--digital)"},g):null,eA=two?el("text",{y:YA+oy+5,style:"fill:var(--analog)"},g,"距離誤差"):null,eB=two?el("text",{y:YB+oy+5,"text-anchor":"end",style:"fill:var(--analog)"},g,"距離誤差"):null;
     return {XA:XA,XB:XB,XR:XR,Y:Y,L:L,DA:DA,DB:DB,tA:tA,set:function(bm){var da=bm>=0?"":"4 3";
       bA.setAttribute("d",dd(XA,XR+bm,YA));oA.setAttribute("x2",XR+bm);oA.setAttribute("stroke-dasharray",da);tA.textContent="擬似距離 "+(DA+bm)+" m";
-      if(two){bB.setAttribute("d",dd(XR-bm,XB,YB));oB.setAttribute("x2",XR-bm);oB.setAttribute("stroke-dasharray",da);tB.textContent="擬似距離 "+(DB+bm)+" m";}}};}
+      if(two){eA.setAttribute("x",XR+Math.max(bm,0)+12);eB.setAttribute("x",XR-Math.max(bm,0)-12);bB.setAttribute("d",dd(XR-bm,XB,YB));oB.setAttribute("x2",XR-bm);oB.setAttribute("stroke-dasharray",da);tB.textContent="擬似距離 "+(DB+bm)+" m";}}};}
   /* 時計誤差 [ナノ秒] と、右下の値 [m] の表示（4〜6 枚目で共通） */
   function err1d(ns,bm){G("vT").textContent=sgn(ns)+Math.abs(ns)+" ナノ秒";G("vD").textContent=sgn(bm)+Math.abs(bm)+" m";}
   /* 平面の図（10〜20 枚目）の共通の部品。8 枚目と同じ配置で、衛星 3 機と擬似距離の円（紫）を描き、
@@ -69,12 +69,12 @@ var SC=(function(){
     var cs=S.map(function(s,i){return el("circle",{cx:s[0],cy:s[1],r:rho[i],class:"thin",stroke:"var(--digital)","stroke-width":1.5},pg);});
     var under=el("g",{},pg),gc=el("circle",{fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2},pg),
         og=S.map(function(){return el("line",{stroke:"var(--gap)","stroke-width":3.5,"stroke-linecap":"round"},pg);});
-    S.forEach(function(s,i){sat(pg,s[0],s[1]);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg,N[i]);});
+    S.forEach(function(s,i){sat(pg,s[0],s[1]);el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg,"衛星 "+N[i]);});
     var dot=el("circle",{r:5,fill:"var(--out)",filter:"url(#glow)"},pg),top=el("g",{},pg);
     // 数式の記号: 残差 Δρ、仮の円の中心（cl）と半径（bl）
     var rb=el("line",{stroke:"var(--analog)","stroke-width":2.5},pg);
     var gl=S.map(function(s,i){return sym(pg,{"text-anchor":"middle",style:"fill:var(--gap)"},"Δρ",String(i+1));}),
-        tc=sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},cl),tb=sym(pg,{"text-anchor":"middle",style:"fill:var(--analog)"},bl);
+        tc=el("text",{class:"bl"},pg,cl),tcl=el("line",{stroke:"var(--out)","stroke-opacity":.7},pg),tb=sym(pg,{"text-anchor":"middle",style:"fill:var(--analog)"},bl);
     function m(v){var r=Math.round(v*M);return sgn(r)+Math.abs(r);}
     // 仮の円 e での連立方程式を [m] で返す。17〜20 枚目に出す筆算と同じ順に、出す桁に丸めながら解く。g[i], h[i]: 中心を右・上へ 1 m 動かしたときの r_i の変化量。d[i]: 残差。dx, dy, db: 解
     function lin(e){var q=step(e),r2=function(v){return Math.round(v*100)/100;},g=q.u.map(function(u){return r2(u[0]);}),h=q.u.map(function(u){return r2(-u[1]);}),d=q.d.map(function(v){return Math.round(v*M);}),
@@ -92,7 +92,7 @@ var SC=(function(){
       show:function(e){var q=step(e);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);
           var h=q.d[i]/2,sd=i==1?-1:1;gl[i].setAttribute("opacity",Math.abs(q.d[i])<26?0:1);gl[i].setAttribute("x",Math.max(30,Math.min(770,a[0]+q.u[i][0]*h-sd*q.u[i][1]*20)));gl[i].setAttribute("y",Math.max(20,Math.min(530,a[1]+q.u[i][1]*h+sd*q.u[i][0]*20+5)));});
-        var b=Math.abs(e[2]);tc.setAttribute("x",e[0]);tc.setAttribute("y",e[1]-b-10);tb.setAttribute("text-anchor","start");tb.setAttribute("x",e[0]+b+8);tb.setAttribute("y",e[1]-4);rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+b);rb.setAttribute("y2",e[1]);return q;}};}
+        var b=Math.abs(e[2]);if(b>60){tc.setAttribute("text-anchor","middle");tc.setAttribute("x",e[0]);tc.setAttribute("y",e[1]-b+24);tcl.setAttribute("display","none");}else{tc.setAttribute("text-anchor","end");tc.setAttribute("x",e[0]-b-34);tc.setAttribute("y",e[1]-12);tcl.setAttribute("display",cl?"":"none");tcl.setAttribute("x1",e[0]-b-30);tcl.setAttribute("y1",e[1]-16);tcl.setAttribute("x2",e[0]-b*0.96);tcl.setAttribute("y2",e[1]-b*0.28);}tb.setAttribute("text-anchor","start");tb.setAttribute("x",e[0]+b+8);tb.setAttribute("y",e[1]-4);rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+b);rb.setAttribute("y2",e[1]);return q;}};}
   /* 平面の図に、衛星 8 機まで・擬似距離のノイズ・最小二乗法を加えたもの（21〜24 枚目）。配置と縮尺は 10〜20 枚目と同じ。
      ノイズは決まった乱数の列から作るので、開くたびに同じ値になる。EPS[k][i]: k 回目の測定で衛星 i に乗るノイズ [px] */
   function sky(pg){var R=[330,340],S=[[120,250],[385,50],[660,170],[720,470],[470,520],[20,90],[800,300],[560,60]],M=0.299792458/0.42,BP=36/M,N=["①","②","③","④","⑤","⑥","⑦","⑧"],SG=5/M,sd=7,EPS=[];
@@ -109,13 +109,14 @@ var SC=(function(){
     var cs=S.map(function(s){return el("circle",{cx:s[0],cy:s[1],class:"thin",stroke:"var(--digital)","stroke-width":1.5},pg);}),under=el("g",{},pg),dg=el("g",{},pg),
         gc=el("circle",{fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2},pg),rb=el("line",{stroke:"var(--analog)","stroke-width":2.5},pg),
         og=S.map(function(){return el("line",{stroke:"var(--gap)","stroke-width":3.5,"stroke-linecap":"round"},pg);}),
-        sg=S.map(function(s,i){var g=el("g",{},pg),L=(i==2||i==3||i==6);sat(g,s[0],s[1]);el("text",{x:s[0]+(L?-26:26),y:s[1]-12,"text-anchor":L?"end":"start",class:"val"},g,N[i]);return g;});
+        sg=S.map(function(s,i){var g=el("g",{},pg),L=(i==2||i==3||i==6);sat(g,s[0],s[1]);el("text",{x:s[0]+(L?-26:26),y:s[1]-12,"text-anchor":L?"end":"start",class:"val"},g,"衛星 "+N[i]);return g;});
     el("circle",{cx:R[0],cy:R[1],r:6,class:"thin",stroke:"var(--ink)","stroke-width":1.6},pg);   // 白い輪: 正しい位置
-    var dot=el("circle",{r:5,fill:"var(--out)",filter:"url(#glow)"},pg);
+    var dot=el("circle",{r:5,fill:"var(--out)",filter:"url(#glow)"},pg),tg=el("text",{"text-anchor":"end",class:"bl",style:"font-size:21px"},pg,"求めた円"),lg=el("g",{},pg.parentNode);
+    el("rect",{x:596,y:8,width:196,height:56,rx:8,fill:"var(--bg)","fill-opacity":.86},lg);el("circle",{cx:612,cy:24,r:5,class:"thin",stroke:"var(--ink)","stroke-width":1.6},lg);el("text",{x:626,y:29},lg,"受信機の位置");el("circle",{cx:612,cy:48,r:4.5,fill:"var(--out)"},lg);el("text",{x:626,y:53},lg,"擬似距離から求めた位置");
     return {S:S,R:R,M:M,N:N,EPS:EPS,rho:rho,res:res,solve:solve,under:under,
       circles:function(rh,n){cs.forEach(function(c,i){c.setAttribute("r",rh[i]);c.setAttribute("display",i<n?"":"none");sg[i].setAttribute("display",i<n?"":"none");});},
       show:function(e,rh,n){var d=res(e,rh,n);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
-        rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+e[2]);rb.setAttribute("y2",e[1]);
+        tg.setAttribute("x",e[0]-Math.abs(e[2])*0.75-6);tg.setAttribute("y",e[1]-Math.abs(e[2])*0.75-4);rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+e[2]);rb.setAttribute("y2",e[1]);
         og.forEach(function(l,i){l.setAttribute("display",i<n?"":"none");if(i<n){var r=Math.hypot(e[0]-S[i][0],e[1]-S[i][1]),u=[(e[0]-S[i][0])/r,(e[1]-S[i][1])/r],a=[e[0]+u[0]*e[2],e[1]+u[1]*e[2]];
           l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+u[0]*d[i]);l.setAttribute("y2",a[1]+u[1]*d[i]);}});return d;},
       dots:function(list){dg.textContent="";list.forEach(function(e){el("circle",{cx:e[0],cy:e[1],r:3.5,fill:"var(--out)","fill-opacity":.5},dg);});},

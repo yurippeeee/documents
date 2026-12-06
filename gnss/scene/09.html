@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>すると3つの円は1点で交わらなくなるが、3つの円すべてに接する円を描くと、その中心が受信機の位置、半径が距離誤差になる</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],pg=G("pic"),
       d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});
@@ -30,9 +30,9 @@
       tv=S.map(function(s,i){SC.sat(pg,s[0],s[1]);return el("text",{x:s[0]+(i===2?-26:26),y:s[1]-12,"text-anchor":i===2?"end":"start",class:"val"},pg);}),
       gc=el("circle",{cx:R[0],cy:R[1],class:"hit",fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2},pg);
   el("circle",{cx:R[0],cy:R[1],r:5,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
-  var tr=el("text",{y:R[1]+5,class:"val hit","text-anchor":"end",style:"fill:var(--analog)"},pg);
+  var tg=el("text",{x:R[0],"text-anchor":"middle",class:"bl"},pg,"接する円"),tp=el("text",{y:R[1]-8,class:"bl"},pg,"受信機の位置");var tr=el("text",{y:R[1]+5,class:"val hit","text-anchor":"end",style:"fill:var(--analog)"},pg);
   function upd(){var ns=+G("s").value,r=Math.round(ns*0.299792458),rp=r/M;
-    rg.forEach(function(c,i){c.setAttribute("r",d0[i]+rp);tv[i].textContent=N[i]+" "+(dm[i]+r)+" m";});
+    rg.forEach(function(c,i){c.setAttribute("r",d0[i]+rp);tv[i].textContent=N[i]+" 擬似距離 "+(dm[i]+r)+" m";});tg.setAttribute("y",R[1]-Math.abs(rp)-10);tp.setAttribute("x",R[0]+Math.abs(rp)+10);
     // 受信機から衛星と反対の向きに、擬似距離の円まで、距離誤差の線を描く
     gp.forEach(function(l,i){var ux=(R[0]-S[i][0])/d0[i],uy=(R[1]-S[i][1])/d0[i];l.setAttribute("x2",R[0]+ux*rp);l.setAttribute("y2",R[1]+uy*rp);});
     gc.setAttribute("r",Math.abs(rp));gc.setAttribute("stroke-dasharray",r>=0?"":"5 4");

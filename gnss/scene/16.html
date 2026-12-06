@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>この Δr は、中心を右へ 1 m 動かしたときの変化量 g と、上へ 1 m 動かしたときの変化量 h を使うと、g × Δx + h × Δy で求まる</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -24,9 +24,9 @@
 <div id="fx" data-tex="\Delta r_i=g_i\times\Delta x+h_i\times\Delta y"></div>
 <div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li><li>$\Delta x$、$\Delta y$：右への移動量、上への移動量</li></ul></div>
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),st=P.step(E0),q=P.lin(E0),g=q.g,h=q.h,d=q.d,t=[E0[0]+st.dx[0],E0[1]+st.dx[1]],rb=E0[2]+st.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"仮の円","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),st=P.step(E0),q=P.lin(E0),g=q.g,h=q.h,d=q.d,t=[E0[0]+st.dx[0],E0[1]+st.dx[1]],rb=E0[2]+st.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);
   // X(i,j): 接線 i と接線 j の交点。bis: その交点と作図した円の中心 t を通る、角の二等分線
   function X(i,j){var a=W[i],b=W[j],d1=[-a.u[1],a.u[0]],d2=[-b.u[1],b.u[0]],den=d1[0]*d2[1]-d1[1]*d2[0],k=((b.T[0]-a.T[0])*d2[1]-(b.T[1]-a.T[1])*d2[0])/den;return [a.T[0]+d1[0]*k,a.T[1]+d1[1]*k];}
   function bis(i,j,word,far){var x=X(i,j),dd=[t[0]-x[0],t[1]-x[1]],n=Math.hypot(dd[0],dd[1]),gg=el("g",{},P.top);
@@ -34,14 +34,14 @@
     el("text",{x:t[0]+dd[0]/n*far,y:t[1]+dd[1]/n*far+6,"text-anchor":i==0?"start":"end",class:"bl"},gg,word);return gg;}
   // 選んだ衛星の接線について。緑の矢印: 中心を右へ 10 m、上へ 10 m 動かす。白い太線: そのときの距離の変化量（接線に直角な向きの分）
   var T=10/M,ar=SC.arrow(P.top,"var(--out)",2.4),au=SC.arrow(P.top,"var(--out)",2.4),pr=[0,1].map(function(){return el("line",{stroke:"var(--ink)","stroke-width":5,"stroke-linecap":"round"},P.top);}),
-      cn=[0,1].map(function(){return el("line",{stroke:"var(--ink)","stroke-opacity":.6,"stroke-dasharray":"3 3"},P.top);});
+      cn=[0,1].map(function(){return el("line",{stroke:"var(--ink)","stroke-opacity":.6,"stroke-dasharray":"3 3"},P.top);}),pt=[0,1].map(function(){return SC.sym(P.top,{"text-anchor":"middle"},"Δr");});
   el("text",{x:E0[0]+T+8,y:E0[1]+24,class:"bl"},P.top,"右へ 10 m");el("text",{x:E0[0],y:E0[1]-T-10,"text-anchor":"middle",class:"bl"},P.top,"上へ 10 m");
   ar([E0[0],E0[1]],[E0[0]+T,E0[1]]);au([E0[0],E0[1]],[E0[0],E0[1]-T]);
   function fm(v){var r=Math.round(v*10)/10;return (r<0?"−":"+")+Math.abs(r).toFixed(1)+" m";}
   function upd(){var i=+G("s").value-1,u=W[i].u;P.only(i);G("oS").textContent=N[i];
     [[T,0,g[i]],[0,-T,h[i]]].forEach(function(m,k){var p=m[2]*T,e=[E0[0]+u[0]*p,E0[1]+u[1]*p];pr[k].setAttribute("x1",E0[0]);pr[k].setAttribute("y1",E0[1]);pr[k].setAttribute("x2",e[0]);pr[k].setAttribute("y2",e[1]);
-      cn[k].setAttribute("x1",E0[0]+m[0]);cn[k].setAttribute("y1",E0[1]+m[1]);cn[k].setAttribute("x2",e[0]);cn[k].setAttribute("y2",e[1]);});
-    G("vG").textContent=fm(g[i]*10)+" ÷ 10 = "+g[i].toFixed(2).replace("-","−");G("vH").textContent=fm(h[i]*10)+" ÷ 10 = "+h[i].toFixed(2).replace("-","−");}
+      var sg=(p<0?-1:1),nn=k?-1:1;pt[k].setAttribute("x",e[0]+u[0]*sg*18-u[1]*nn*12);pt[k].setAttribute("y",e[1]+u[1]*sg*18+u[0]*nn*12+6);cn[k].setAttribute("x1",E0[0]+m[0]);cn[k].setAttribute("y1",E0[1]+m[1]);cn[k].setAttribute("x2",e[0]);cn[k].setAttribute("y2",e[1]);});
+    G("vG").textContent=fm(g[i]*10)+"　g = "+fm(g[i]*10).replace(" m","")+" ÷ 10 = "+g[i].toFixed(2).replace("-","−");G("vH").textContent=fm(h[i]*10)+"　h = "+fm(h[i]*10).replace(" m","")+" ÷ 10 = "+h[i].toFixed(2).replace("-","−");}
   G("s").addEventListener("input",upd);upd();
   function f(v,k){return (v<0?"−":"")+Math.abs(v).toFixed(k);}
   G("tb").innerHTML=[["右へ 1 m 動かしたときの Δr","<i class=\"sym\">g</i>",g,2,""],["上へ 1 m 動かしたときの Δr","<i class=\"sym\">h</i>",h,2,""]].map(function(r){

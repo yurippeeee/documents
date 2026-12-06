@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>次に、動かした中心から接線までの距離が、作図した円の半径に等しいことを式に書くと、Δr + Δb = Δρ になる</title>
-<link rel="stylesheet" href="scene.css?v=1796551674">
+<link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
@@ -25,9 +25,9 @@
 <div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>$\Delta b$：半径の変化量</li><li>$\Delta\rho_i$：残差</li></ul></div>
 <div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796551674"></script>
+<script src="scene.js?v=1796552742"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),q=P.step(E0),l=P.lin(E0),t=[E0[0]+q.dx[0],E0[1]+q.dx[1]],rb=E0[2]+q.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"仮の円","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),q=P.step(E0),l=P.lin(E0),t=[E0[0]+q.dx[0],E0[1]+q.dx[1]],rb=E0[2]+q.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);el("text",{x:t[0],y:t[1]-rb-10,"text-anchor":"middle",class:"bl"},P.top,"作図した円");
   // 緑の破線: 作図した円。白い輪: 動かす前の中心。緑の矢印: 中心の移動
   el("circle",{cx:t[0],cy:t[1],r:rb,class:"thin",stroke:"var(--out)","stroke-width":1.8,"stroke-dasharray":"7 5"},P.top);SC.arrow(P.top,"var(--out)",2.2)([E0[0],E0[1]],t);el("circle",{cx:t[0],cy:t[1],r:5,fill:"var(--out)"},P.top);
   // 選んだ衛星について。白い太線 Δr: 中心の移動のうち、接線に直角な向きの分。橙 b + Δb: 作図した円の中心から接線まで。橙 b: 動かす前の半径
