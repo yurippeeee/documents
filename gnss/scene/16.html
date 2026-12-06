@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>この3本は、式どうしを引いて未知数を1つずつ消すと、Δx・Δy・Δb の順に解ける</title>
-<link rel="stylesheet" href="scene.css?v=1796500000">
+<title>これを入れると Δx・Δy・Δb の式が3本立ち、式どうしを引いて未知数を1つずつ消すと解ける</title>
+<link rel="stylesheet" href="scene.css?v=1796501000">
 <style>#calc{font-size:clamp(11px,3vw,16px);white-space:nowrap}</style>
 </head>
 <body>
 <main>
-<header><h1>この3本は、式どうしを引いて未知数を1つずつ消すと、Δx・Δy・Δb の順に解ける</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="この3本は、式どうしを引いて未知数を1つずつ消すと、Δx・Δy・Δb の順に解ける">
+<header><h1>これを入れると Δx・Δy・Δb の式が3本立ち、式どうしを引いて未知数を1つずつ消すと解ける</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="これを入れると Δx・Δy・Δb の式が3本立ち、式どうしを引いて未知数を1つずつ消すと解ける">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -21,9 +21,10 @@
   <text x="776" y="462" text-anchor="end">半径の変化量 <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
 <input id="s" type="range" min="1" max="5" step="1" value="1" aria-label="計算の段">
+<div id="fx" data-tex="\underbrace{g_i\times\Delta x+h_i\times\Delta y}_{\Delta r_i}+\Delta b=\Delta\rho_i"></div>
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796500000"></script>
+<script src="scene.js?v=1796501000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
   function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
