@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</title>
-<link rel="stylesheet" href="scene.css?v=1796551386">
+<title>ノイズの影響を減らすために衛星を4機以上使うと、今度は、すべての残差を0にする円がなくなる</title>
+<link rel="stylesheet" href="scene.css?v=1796551674">
 </head>
 <body>
 <main>
-<header><h1>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる">
+<header><h1>ノイズの影響を減らすために衛星を4機以上使うと、今度は、すべての残差を0にする円がなくなる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="ノイズの影響を減らすために衛星を4機以上使うと、今度は、すべての残差を0にする円がなくなる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
 </main>
-<script src="scene.js?v=1796551386"></script>
+<script src="scene.js?v=1796551674"></script>
 <script>
 (function(){var G=SC.G,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)"),rh=W.rho(0);
   function upd(){var n=+G("s").value,e=W.solve(rh,n);W.circles(rh,n);var d=W.show(e,rh,n);B(d.map(function(v){return Math.round(v*W.M);}),n,4);

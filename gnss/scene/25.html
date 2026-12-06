@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する</title>
-<link rel="stylesheet" href="scene.css?v=1796551386">
+<title>さらに、受信機の速さは急には変わらないので、1つ前の時刻の位置と速さから今の位置を予測する</title>
+<link rel="stylesheet" href="scene.css?v=1796551674">
 </head>
 <body>
 <main>
-<header><h1>さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="さらに、物の動きは急には変わらないので、前の位置と速さから今の位置を予測する">
+<header><h1>さらに、受信機の速さは急には変わらないので、1つ前の時刻の位置と速さから今の位置を予測する</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="さらに、受信機の速さは急には変わらないので、1つ前の時刻の位置と速さから今の位置を予測する">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -24,7 +24,7 @@
 <div id="fx" data-tex="p'=p+v\times T"></div>
 <div id="fl"><ul><li>$p$：前の時刻に求めた位置</li><li>$v$：速さと向き</li><li>$T$：経った時間</li><li>$p'$：予測した今の位置</li></ul></div>
 </main>
-<script src="scene.js?v=1796551386"></script>
+<script src="scene.js?v=1796551674"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
   function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}

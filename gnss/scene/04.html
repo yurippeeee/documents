@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>しかし受信機に時計誤差があると、距離誤差が出て位置もずれる</title>
-<link rel="stylesheet" href="scene.css?v=1796551386">
+<title>しかし、受信機の時計に誤差があると、測った距離に距離誤差が加わり、求めた位置もずれる</title>
+<link rel="stylesheet" href="scene.css?v=1796551674">
 </head>
 <body>
 <main>
-<header><h1>しかし受信機に時計誤差があると、距離誤差が出て位置もずれる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="しかし受信機に時計誤差があると、距離誤差が出て位置もずれる">
+<header><h1>しかし、受信機の時計に誤差があると、測った距離に距離誤差が加わり、求めた位置もずれる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="しかし、受信機の時計に誤差があると、測った距離に距離誤差が加わり、求めた位置もずれる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
@@ -24,7 +24,7 @@
 <div id="fx" data-tex="\rho=c\,(t_r-t_s)=r+b"></div>
 <div id="fl"><ul><li>$\rho$：擬似距離</li><li>$t_r$：受信機の時計が示す受信時刻</li><li>$t_s$：送信時刻</li><li>$c$：電波の速さ</li><li>$r$：衛星までの距離</li><li>$b$：距離誤差</li></ul></div>
 </main>
-<script src="scene.js?v=1796551386"></script>
+<script src="scene.js?v=1796551674"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=SC.line1d(g,false,31);
   // 緑: 受信機が計算した位置。測った距離をそのまま信じた位置

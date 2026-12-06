@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>こうすると、衛星を増やすほど、位置のずれは小さくなる</title>
-<link rel="stylesheet" href="scene.css?v=1796551386">
+<title>こうすると、使う衛星を増やすほど、位置のずれは小さくなる</title>
+<link rel="stylesheet" href="scene.css?v=1796551674">
 </head>
 <body>
 <main>
-<header><h1>こうすると、衛星を増やすほど、位置のずれは小さくなる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="こうすると、衛星を増やすほど、位置のずれは小さくなる">
+<header><h1>こうすると、使う衛星を増やすほど、位置のずれは小さくなる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="こうすると、使う衛星を増やすほど、位置のずれは小さくなる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
 </main>
-<script src="scene.js?v=1796551386"></script>
+<script src="scene.js?v=1796551674"></script>
 <script>
 (function(){var G=SC.G,W=SC.sky(G("pic")),SOL={},rh=W.rho(0);
   for(var n=3;n<=8;n++){SOL[n]=[];for(var k=0;k<40;k++)SOL[n].push(W.solve(W.rho(k),n));}

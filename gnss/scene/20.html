@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>最後に Δx を式に戻すと、交点までの Δy と、交点から接線までの距離にあたる半径の Δb が求まる</title>
-<link rel="stylesheet" href="scene.css?v=1796551386">
+<title>最後に、求めた Δx を式に代入すると、交点までの上への移動量 Δy と、半径の変化量 Δb が求まる</title>
+<link rel="stylesheet" href="scene.css?v=1796551674">
 <style>#calc{font-size:clamp(11px,3vw,16px);white-space:nowrap}</style>
 </head>
 <body>
 <main>
-<header><h1>最後に Δx を式に戻すと、交点までの Δy と、交点から接線までの距離にあたる半径の Δb が求まる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="最後に Δx を式に戻すと、交点までの Δy と、交点から接線までの距離にあたる半径の Δb が求まる">
+<header><h1>最後に、求めた Δx を式に代入すると、交点までの上への移動量 Δy と、半径の変化量 Δb が求まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="最後に、求めた Δx を式に代入すると、交点までの上への移動量 Δy と、半径の変化量 Δb が求まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -22,7 +22,7 @@
 </svg>
 <div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796551386"></script>
+<script src="scene.js?v=1796551674"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
   function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
@@ -30,8 +30,8 @@
   var g=q.g,h=q.h,d=q.d,a1=q.a1,b1=q.b1,c1=q.c1,a2=q.a2,b2=q.b2,c2=q.c2,a3=q.a3,c3=q.c3,a4=q.a4,c4=q.c4;
   var X='<b class="g">Δx</b>',Y='<b class="g">Δy</b>',Bq='<b class="o">Δb</b>';
   function row(k,s){return '<div class="st'+k+'">'+s+"</div>";}
-  SC.hs(G("hs"),[{l:"Ⓒ",t:[q.a3,1,0],r:q.c3},X+" = "+p(q.dx)+" を入れる",Y+" = "+p(q.c3)+" − "+p(q.a3,2)+" × "+p(q.dx)+" = <b class=\"g\">"+p(q.dy)+" m</b>","",
-    {l:"①",t:[g[0],h[0],1],r:d[0]},X+" = "+p(q.dx)+"、"+Y+" = "+p(q.dy)+" を入れる",Bq+" = "+p(d[0])+" − "+p(g[0],2)+" × "+p(q.dx)+" − "+p(h[0],2)+" × "+p(q.dy)+" = <b class=\"o\">"+p(q.db)+" m</b>"]);
+  SC.hs(G("hs"),[{l:"Ⓒ",t:[q.a3,1,0],r:q.c3},X+" = "+p(q.dx)+" を代入する",Y+" = "+p(q.c3)+" − "+p(q.a3,2)+" × "+p(q.dx)+" = <b class=\"g\">"+p(q.dy)+" m</b>","",
+    {l:"①",t:[g[0],h[0],1],r:d[0]},X+" = "+p(q.dx)+"、"+Y+" = "+p(q.dy)+" を代入する",Bq+" = "+p(d[0])+" − "+p(g[0],2)+" × "+p(q.dx)+" − "+p(h[0],2)+" × "+p(q.dy)+" = <b class=\"o\">"+p(q.db)+" m</b>"]);
   // 緑の矢印: 求めた Δx、Δy。緑の破線: 直した後の円
   var t=[E0[0]+q.dx/M,E0[1]-q.dy/M],k=[t[0],E0[1]],ax=el("g",{},P.top),ay=el("g",{},P.top),nc=el("circle",{cx:t[0],cy:t[1],r:E0[2]+q.db/M,class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},P.top);
   SC.arrow(ax,"var(--out)",2.6)([E0[0],E0[1]],k);SC.sym(ax,{x:(E0[0]+t[0])/2,y:E0[1]+26,"text-anchor":"middle",style:"fill:var(--out)"},"Δx");

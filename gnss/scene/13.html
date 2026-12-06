@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>この円は接線には接するが、元の円には接しないので、新しい仮の円にして同じ作図をくり返す</title>
-<link rel="stylesheet" href="scene.css?v=1796551386">
+<title>作図した円は、接線には接するが元の3つの円には接しないので、これを新しい仮の円にして同じ作図をくり返す</title>
+<link rel="stylesheet" href="scene.css?v=1796551674">
 </head>
 <body>
 <main>
-<header><h1>この円は接線には接するが、元の円には接しないので、新しい仮の円にして同じ作図をくり返す</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="この円は接線には接するが、元の円には接しないので、新しい仮の円にして同じ作図をくり返す">
+<header><h1>作図した円は、接線には接するが元の3つの円には接しないので、これを新しい仮の円にして同じ作図をくり返す</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="作図した円は、接線には接するが元の3つの円には接しないので、これを新しい仮の円にして同じ作図をくり返す">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
 </main>
-<script src="scene.js?v=1796551386"></script>
+<script src="scene.js?v=1796551674"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
   // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋。紫の直線: 今の仮の円での接線。緑の矢印と破線: 接線に接する円
