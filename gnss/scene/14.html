@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>この作図を計算でするために、まず、中心を動かしたときの、衛星から中心までの距離 r の変化量を Δr とする</title>
+<title>中心を動かしたときの距離の変化量を Δr とおく</title>
 <link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
-<header><h1>この作図を計算でするために、まず、中心を動かしたときの、衛星から中心までの距離 r の変化量を Δr とする</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="この作図を計算でするために、まず、中心を動かしたときの、衛星から中心までの距離 r の変化量を Δr とする">
+<header><div class="hd"><span class="chap">3. 平面で解く（計算） 1/7</span><h1>中心を動かしたときの距離の変化量を Δr とおく</h1></div></header>
+<p class="lead">ここからは、前章の「接線に接する円の作図」を数式で計算します。まず、仮の円の中心を動かしたときの衛星までの距離の変化量を Δr とします。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="中心を動かしたときの距離の変化量を Δr とおく">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -20,7 +21,7 @@
   <text x="776" y="462" text-anchor="end">距離の変化量 <tspan class="sym">Δr</tspan><tspan id="vN2" class="sym" dy="4" font-size="11"></tspan></text><text id="vR" class="val" x="776" y="486" text-anchor="end"></text>
 </svg>
 <label class="sl"><span>衛星</span><input id="s" type="range" min="1" max="3" step="1" value="2" aria-label="衛星"><b id="oS"></b></label>
-<div id="fl"><ul><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>接線に置き換えたので、中心の移動のうち、衛星 $i$ と中心を結ぶ直線に沿った分だけが $\Delta r_i$ になる</li></ul></div>
+<div id="fl"><ul><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>接線で近似しているため、中心の移動のうち「衛星と中心を結ぶ線に沿った成分」だけが $\Delta r_i$ になります</li></ul></div>
 </main>
 <script src="scene.js?v=1796552742"></script>
 <script>

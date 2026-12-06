@@ -3,44 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>予測して差の一部を足すことを毎秒くり返すカルマンフィルタを使うと、測定だけで求めるより位置のずれが小さくなる</title>
+<title>残差の二乗和が最小になる円を選ぶ（最小二乗法）</title>
 <link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
-<header><h1>予測して差の一部を足すことを毎秒くり返すカルマンフィルタを使うと、測定だけで求めるより位置のずれが小さくなる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="予測して差の一部を足すことを毎秒くり返すカルマンフィルタを使うと、測定だけで求めるより位置のずれが小さくなる">
+<header><div class="hd"><span class="chap">5. ノイズ対策（最小二乗法） 3/4</span><h1>残差の二乗和が最小になる円を選ぶ（最小二乗法）</h1></div></header>
+<p class="lead">すべての残差を0にできないときは、各衛星の残差を二乗して足した値が最も小さくなる円を答えにします。これが最小二乗法です。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="残差の二乗和が最小になる円を選ぶ（最小二乗法）">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <text x="24" y="462">時刻</text><text id="vT" class="val" x="24" y="486"></text>
-  <text x="400" y="462" text-anchor="middle">測定だけのずれ（平均）</text><text id="vZ" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text>
-  <text x="776" y="462" text-anchor="end">カルマンフィルタのずれ（平均）</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
+  <text x="24" y="462">残差の二乗の合計</text><text id="vJ" class="val" x="24" y="486" style="fill:var(--gap)"></text>
+  <text x="776" y="462" text-anchor="end">合計の最小値</text><text id="vM" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
 </svg>
-<input id="s" type="range" min="1" max="40" step="1" value="12" aria-label="時刻">
+<input id="s" type="range" min="-40" max="40" step="2" value="28" aria-label="仮の円の中心">
+<div id="fx" data-tex="\Delta\rho_1\times\Delta\rho_1+\Delta\rho_2\times\Delta\rho_2+\cdots+\Delta\rho_5\times\Delta\rho_5"></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：残差</li></ul></div>
+<div id="calc"></div>
 </main>
 <script src="scene.js?v=1796552742"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),NT=41,SC2=1/0.55,SZ=6,sd=11,tr=[],zs=[],ks=[];
-  function rnd(){sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;}
-  function gs(){return Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());}
-  function px(p){return [40+p[0]*SC2,250-p[1]*SC2];}
-  // 実際の経路 [m]。毎秒の測定 z は、それにばらつき 6 m のノイズを足したもの
-  for(var t=0;t<NT;t++){tr.push([10*t,40*Math.sin(t/40*Math.PI*1.3)]);zs.push([tr[t][0]+gs()*SZ,tr[t][1]+gs()*SZ]);}
-  // 軸ごとのカルマンフィルタ。状態は位置 p と速さ v。予測: p′ = p + v × T。修正: p = p′ + K × (z − p′)
-  function kf(ax){var p=zs[0][ax],v=zs[1][ax]-zs[0][ax],P=[[SZ*SZ,0],[0,100]],q=0.4,R=SZ*SZ,o=[p];
-    for(var t=1;t<NT;t++){p+=v;P=[[P[0][0]+2*P[0][1]+P[1][1]+q/3,P[0][1]+P[1][1]+q/2],[P[0][1]+P[1][1]+q/2,P[1][1]+q]];
-      var S=P[0][0]+R,K0=P[0][0]/S,K1=P[1][0]/S,y=zs[t][ax]-p;p+=K0*y;v+=K1*y;P=[[(1-K0)*P[0][0],(1-K0)*P[0][1]],[P[1][0]-K1*P[0][0],P[1][1]-K1*P[0][1]]];o.push(p);}return o;}
-  var kx=kf(0),ky=kf(1);for(t=0;t<NT;t++)ks.push([kx[t],ky[t]]);
-  function path(a,n){var d="";for(var i=0;i<=n;i++){var p=px(a[i]);d+=(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}return d;}
-  el("path",{d:path(tr,NT-1),class:"thin",stroke:"var(--ink)","stroke-width":1.4},pg);
-  var zd=zs.map(function(z){var p=px(z);return el("circle",{cx:p[0],cy:p[1],r:4,fill:"var(--digital)"},pg);}),kl=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round"},pg),kd=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)"},pg);
-  [["var(--ink)","実際の経路"],["var(--digital)","測定だけで求めた位置"],["var(--out)","カルマンフィルタの答え"]].forEach(function(c,i){el("line",{x1:24,x2:52,y1:28+i*24,y2:28+i*24,stroke:c[0],"stroke-width":3},pg);el("text",{x:62,y:33+i*24},pg,c[1]);});
-  function err(a,n){var s=0;for(var i=1;i<=n;i++)s+=Math.hypot(a[i][0]-tr[i][0],a[i][1]-tr[i][1]);return (s/n).toFixed(1)+" m";}
-  function upd(){var n=+G("s").value,p=px(ks[n]);zd.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});kl.setAttribute("d",path(ks,n));kd.setAttribute("cx",p[0]);kd.setAttribute("cy",p[1]);
-    G("vT").textContent=n+" 秒";G("vZ").textContent=err(zs,n);G("vA").textContent=err(ks,n);}
+(function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),par=G("pic").parentNode,B=SC.bars(par,22,268,"残差","Δρ","var(--gap)"),n=5,rh=W.rho(0),eL=W.solve(rh,n);
+  function J(dx){return W.res([eL[0]+dx,eL[1],eL[2]],rh,n).map(function(v){return Math.round(v*W.M);});}
+  function sum(r){return r.reduce(function(a,v){return a+v*v;},0);}
+  // 左上のグラフ: 横が仮の円の中心の位置、縦が残差の二乗の合計
+  var GX=30,GY=24,GW=170,GH=96,mx=Math.max(sum(J(-40)),sum(J(40))),d="";for(var x=-40;x<=40;x+=2)d+=(d?"L":"M")+(GX+(x+40)/80*GW).toFixed(1)+","+(GY+GH-sum(J(x))/mx*GH).toFixed(1);
+  el("rect",{x:GX-10,y:GY-12,width:GW+20,height:GH+40,rx:8,fill:"var(--bg)","fill-opacity":.86},par);el("text",{x:GX+GW/2,y:GY+2,"text-anchor":"middle",style:"font-size:12px;fill:var(--gap)"},par,"残差の二乗の合計");el("text",{x:GX+GW/2,y:GY+GH+16,"text-anchor":"middle",style:"font-size:12px"},par,"円の中心の位置（左 ← → 右）");el("path",{d:"M"+GX+","+(GY+GH)+"h"+GW,stroke:"var(--line)"},par);
+  el("path",{d:d,class:"thin",stroke:"var(--gap)","stroke-width":1.8},par);var gd=el("circle",{r:5,fill:"var(--gap)"},par);
+  function upd(){var dx=+G("s").value,e=[eL[0]+dx,eL[1],eL[2]],r=J(dx),s=sum(r),h="";W.circles(rh,n);W.show(e,rh,n);B(r,n,4);
+    gd.setAttribute("cx",GX+(dx+40)/80*GW);gd.setAttribute("cy",GY+GH-s/mx*GH);
+    r.forEach(function(v,i){var t=(v<0?"−":"+")+Math.abs(v);h+="<div>"+W.N[i]+" <b class=\"a\">"+t+"</b> × <b class=\"a\">"+t+"</b> = <b>"+v*v+"</b></div>";});
+    G("calc").innerHTML=h+"<div>合計 <b class=\"a\">"+s+"</b></div>";G("vJ").textContent=s;G("vM").textContent=sum(J(0));}
   G("s").addEventListener("input",upd);upd();SC.init(28);})();
 </script>
 </body>

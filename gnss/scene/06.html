@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そのため直線の上では、衛星が2機あれば、擬似距離の和から衛星間の距離を引いて2で割ると、距離誤差が求まる</title>
+<title>直線上なら、衛星2機で距離誤差を切り離せる</title>
 <link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
-<header><h1>そのため直線の上では、衛星が2機あれば、擬似距離の和から衛星間の距離を引いて2で割ると、距離誤差が求まる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そのため直線の上では、衛星が2機あれば、擬似距離の和から衛星間の距離を引いて2で割ると、距離誤差が求まる">
+<header><div class="hd"><span class="chap">1. 距離と時計誤差 4/4</span><h1>直線上なら、衛星2機で距離誤差を切り離せる</h1></div></header>
+<p class="lead">2機の擬似距離を足すと、衛星間の距離に加えて「距離誤差が2回ぶん」含まれます。衛星間の距離を引いて2で割れば、距離誤差が求まります。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="直線上なら、衛星2機で距離誤差を切り離せる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>

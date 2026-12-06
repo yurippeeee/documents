@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>しかし、受信機の時計に誤差があると、測った距離に距離誤差が加わり、求めた位置もずれる</title>
+<title>受信機の時計がずれると、距離にも誤差が乗る</title>
 <link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
-<header><h1>しかし、受信機の時計に誤差があると、測った距離に距離誤差が加わり、求めた位置もずれる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="しかし、受信機の時計に誤差があると、測った距離に距離誤差が加わり、求めた位置もずれる">
+<header><div class="hd"><span class="chap">1. 距離と時計誤差 2/4</span><h1>受信機の時計がずれると、距離にも誤差が乗る</h1></div></header>
+<p class="lead">受信機の時計は衛星ほど正確ではないため、測った距離には「時計のずれ × 光速」ぶんの誤差が含まれます。この誤差込みの距離を擬似距離と呼びます。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="受信機の時計がずれると、距離にも誤差が乗る">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>

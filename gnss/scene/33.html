@@ -3,53 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>最後に、楕円体高からジオイド高を引いて、地図で使う標高を求める</title>
+<title>予測と修正を毎秒くり返すと、軌跡がなめらかになる</title>
 <link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
-<header><h1>最後に、楕円体高からジオイド高を引いて、地図で使う標高を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="最後に、楕円体高からジオイド高を引いて、地図で使う標高を求める">
+<header><div class="hd"><span class="chap">6. ノイズ対策（カルマンフィルタ） 4/4</span><h1>予測と修正を毎秒くり返すと、軌跡がなめらかになる</h1></div></header>
+<p class="lead">この「予測 → 修正」を毎秒くり返す仕組みがカルマンフィルタです。測定値だけを並べるより、誤差が大幅に小さくなります。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="予測と修正を毎秒くり返すと、軌跡がなめらかになる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit"><text x="24" y="462">楕円体高 <tspan class="sym">h</tspan></text><text id="vA" class="val" x="24" y="486" style="fill:var(--out)"></text></g>
-  <g class="hit"><text x="400" y="462" text-anchor="middle">ジオイド高 <tspan class="sym">N</tspan><tspan class="sym" dy="4" font-size="11">g</tspan></text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <path d="M226,474h14M560,470h14M560,478h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
-  <g class="hit"><text x="776" y="462" text-anchor="end">標高 <tspan class="sym">H</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <text x="24" y="462">時刻</text><text id="vT" class="val" x="24" y="486"></text>
+  <text x="400" y="462" text-anchor="middle">測定のみの平均誤差</text><text id="vZ" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text>
+  <text x="776" y="462" text-anchor="end">カルマンフィルタの平均誤差</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
-<input id="s" type="range" min="80" max="720" step="2" value="400" aria-label="受信機の地点">
-<div id="fx" data-tex="H=h-N_g"></div>
-<div id="fl"><ul><li>$H$：標高</li><li>$h$：楕円体高</li><li>$N_g$：ジオイド高</li><li>76 − 36 = 40 m</li></ul></div>
+<input id="s" type="range" min="1" max="40" step="1" value="12" aria-label="時刻">
 </main>
 <script src="scene.js?v=1796552742"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
-  function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
-  function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
-  function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit"};for(var k in o)a[k]=o[k];return el("line",a,pg);}
-  function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  var Y0=400,KP=2.3;   // Y0: 楕円体の面を描く高さ。KP: 1 m を何 px に描くか
-  function sea(x){return 36+8*Math.sin((x-400)/95);}        // 海面の基準（ジオイド）が楕円体より高い量 [m]。例の値
-  function gnd(x){return 40+24*Math.sin((x-400)/62)+6*Math.sin((x-400)/23);}   // 標高 [m]。例の値
-  var a="",b="",x;for(x=40;x<=760;x+=4){a+=(x>40?"L":"M")+x+","+(Y0-sea(x)*KP).toFixed(1);b+=(x>40?"L":"M")+x+","+(Y0-(sea(x)+gnd(x))*KP).toFixed(1);}
-  el("line",{x1:40,y1:Y0,x2:760,y2:Y0,stroke:"var(--ink)","stroke-width":1.5,class:"hit"},pg);
-  el("path",{d:a,class:"thin hit",stroke:"var(--digital)","stroke-dasharray":"5 4"},pg);
-  el("path",{d:b,class:"thin hit",stroke:"var(--dim)","stroke-width":1.5},pg);
-  el("text",{x:44,y:Y0+20},pg,"楕円体");el("text",{x:44,y:Y0-sea(40)*KP-8},pg,"ジオイド");el("text",{x:44,y:Y0-(sea(40)+gnd(40))*KP-8},pg,"地表");
-  var hE=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
-      hN=el("line",{stroke:"var(--digital)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
-      hH=el("line",{stroke:"var(--out)","stroke-width":4,"stroke-linecap":"round",class:"hit"},pg),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg),
-      th=SC.sym(pg,{"text-anchor":"end",style:"fill:var(--out)"},"h"),tn=SC.sym(pg,{style:"fill:var(--digital)"},"N","g"),tH=SC.sym(pg,{style:"fill:var(--out)"},"H");
-  var wd=el("text",{"text-anchor":"middle",class:"bl"},pg,"受信機");
-  function upd(){var x=+G("s").value,n=Math.round(sea(x)),h=Math.round(gnd(x)),yN=Y0-n*KP,yP=Y0-(n+h)*KP;
-    put(hE,[x-9,Y0],[x-9,yP]);put(hN,[x+9,Y0],[x+9,yN]);put(hH,[x+9,yN],[x+9,yP]);dot.setAttribute("cx",x);dot.setAttribute("cy",yP);wd.setAttribute("x",x);wd.setAttribute("y",yP-14);
-    th.setAttribute("x",x-20);th.setAttribute("y",(Y0+yP)/2+5);tn.setAttribute("x",x+20);tn.setAttribute("y",(Y0+yN)/2+5);tH.setAttribute("x",x+20);tH.setAttribute("y",(yN+yP)/2+5);
-    G("vA").textContent=(n+h)+" m";G("vB").textContent=n+" m";G("vC").textContent=h+" m";}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),NT=41,SC2=1/0.55,SZ=6,sd=11,tr=[],zs=[],ks=[];
+  function rnd(){sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;}
+  function gs(){return Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());}
+  function px(p){return [40+p[0]*SC2,250-p[1]*SC2];}
+  // 実際の経路 [m]。毎秒の測定 z は、それにばらつき 6 m のノイズを足したもの
+  for(var t=0;t<NT;t++){tr.push([10*t,40*Math.sin(t/40*Math.PI*1.3)]);zs.push([tr[t][0]+gs()*SZ,tr[t][1]+gs()*SZ]);}
+  // 軸ごとのカルマンフィルタ。状態は位置 p と速さ v。予測: p′ = p + v × T。修正: p = p′ + K × (z − p′)
+  function kf(ax){var p=zs[0][ax],v=zs[1][ax]-zs[0][ax],P=[[SZ*SZ,0],[0,100]],q=0.4,R=SZ*SZ,o=[p];
+    for(var t=1;t<NT;t++){p+=v;P=[[P[0][0]+2*P[0][1]+P[1][1]+q/3,P[0][1]+P[1][1]+q/2],[P[0][1]+P[1][1]+q/2,P[1][1]+q]];
+      var S=P[0][0]+R,K0=P[0][0]/S,K1=P[1][0]/S,y=zs[t][ax]-p;p+=K0*y;v+=K1*y;P=[[(1-K0)*P[0][0],(1-K0)*P[0][1]],[P[1][0]-K1*P[0][0],P[1][1]-K1*P[0][1]]];o.push(p);}return o;}
+  var kx=kf(0),ky=kf(1);for(t=0;t<NT;t++)ks.push([kx[t],ky[t]]);
+  function path(a,n){var d="";for(var i=0;i<=n;i++){var p=px(a[i]);d+=(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}return d;}
+  el("path",{d:path(tr,NT-1),class:"thin",stroke:"var(--ink)","stroke-width":1.4},pg);
+  var zd=zs.map(function(z){var p=px(z);return el("circle",{cx:p[0],cy:p[1],r:4,fill:"var(--digital)"},pg);}),kl=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round"},pg),kd=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)"},pg);
+  [["var(--ink)","実際の経路"],["var(--digital)","測定のみ"],["var(--out)","カルマンフィルタ"]].forEach(function(c,i){el("line",{x1:24,x2:52,y1:28+i*24,y2:28+i*24,stroke:c[0],"stroke-width":3},pg);el("text",{x:62,y:33+i*24},pg,c[1]);});
+  function err(a,n){var s=0;for(var i=1;i<=n;i++)s+=Math.hypot(a[i][0]-tr[i][0],a[i][1]-tr[i][1]);return (s/n).toFixed(1)+" m";}
+  function upd(){var n=+G("s").value,p=px(ks[n]);zd.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});kl.setAttribute("d",path(ks,n));kd.setAttribute("cx",p[0]);kd.setAttribute("cy",p[1]);
+    G("vT").textContent=n+" 秒";G("vZ").textContent=err(zs,n);G("vA").textContent=err(ks,n);}
   G("s").addEventListener("input",upd);upd();SC.init(33);})();
 </script>
 </body>

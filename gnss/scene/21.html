@@ -3,39 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>しかし、実際の擬似距離には衛星ごとに異なるノイズも加わるので、求めた位置は測るたびにずれる</title>
+<title>空間では円が球になり、衛星が4機必要になる</title>
 <link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
-<header><h1>しかし、実際の擬似距離には衛星ごとに異なるノイズも加わるので、求めた位置は測るたびにずれる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="しかし、実際の擬似距離には衛星ごとに異なるノイズも加わるので、求めた位置は測るたびにずれる">
+<header><div class="hd"><span class="chap">4. 3次元と緯度・経度・標高 1/5</span><h1>空間では円が球になり、衛星が4機必要になる</h1></div></header>
+<p class="lead">実際の3次元空間では、未知数が「高さ」のぶん増えて4つ（X・Y・Z・時計誤差）になります。円を球に置き換え、衛星4機以上で同じ計算を行います。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="空間では円が球になり、衛星が4機必要になる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
   </defs>
-  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">衛星までの距離 <tspan class="sym">r</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vR" class="val" x="24" y="486"></text>
-  <text x="250" y="462">距離誤差 <tspan class="sym">b</tspan></text><text id="vB" class="val" x="250" y="486" style="fill:var(--analog)"></text>
-  <text x="420" y="462">ノイズ <tspan class="sym">ε</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vE" class="val" x="420" y="486"></text>
-  <text x="776" y="462" text-anchor="end">擬似距離 <tspan class="sym">ρ</tspan><tspan class="sym" dy="4" font-size="11">3</tspan></text><text id="vP" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text>
-  <path d="M196,474v12M190,480h12M368,474v12M362,480h12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+
+  <g id="sc" clip-path="url(#cp)"></g>
+  <g class="hit"><text x="24" y="462">時計誤差</text><text id="vT" class="val" x="24" y="486"></text></g>
 </svg>
-<input id="s" type="range" min="1" max="30" step="1" value="1" aria-label="何回目の測定か">
-<div id="fx" data-tex="\rho_i=r_i+b+\varepsilon_i"></div>
-<div id="fl"><ul><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ までの距離</li><li>$b$：距離誤差</li><li>$\varepsilon_i$：衛星 $i$ の擬似距離に加わるノイズ</li></ul></div>
+<input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
+<div id="fx" data-tex="\Delta\rho_i=\rho_i-r_i-b,\qquad \Delta r_i+\Delta b=\Delta\rho_i"></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：残差</li><li>$\rho_i$：擬似距離</li><li>$r_i$：衛星 $i$ から球の中心までの距離</li><li>$b$：球の半径</li><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>$\Delta b$：半径の変化量</li></ul></div>
 </main>
 <script src="scene.js?v=1796552742"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"ノイズ","ε","var(--ink)"),sol=[],S3=W.S[2],R=W.R;
-  for(var k=0;k<30;k++)sol.push(W.solve(W.rho(k),3));
-  // 衛星③について: 白い線 r₃（衛星から正しい位置まで）
-  el("line",{x1:S3[0],y1:S3[1],x2:R[0],y2:R[1],stroke:"var(--ink)","stroke-width":1.2},W.under);SC.sym(W.under,{x:(S3[0]+R[0])/2+6,y:(S3[1]+R[1])/2-10},"r","3");
-  SC.sym(W.under,{x:S3[0]-385,y:S3[1]-112,style:"fill:var(--digital)"},"ρ","3");var tb=SC.sym(G("pic"),{style:"fill:var(--analog)"},"b");
-  var to=el("text",{x:24,y:34},G("pic").parentNode,"位置のずれ "),tv=el("tspan",{class:"val",style:"fill:var(--out)"},to);
-  function upd(){var k=+G("s").value-1,rh=W.rho(k),e=sol[k];W.circles(rh,3);W.dots(sol.slice(0,k));W.show(e,rh,3);tb.setAttribute("x",e[0]+e[2]+8);tb.setAttribute("y",e[1]-4);
-    var ep=W.EPS[k].slice(0,3).map(function(v){return Math.round(v*W.M);}),r3=Math.round(Math.hypot(S3[0]-R[0],S3[1]-R[1])*W.M);B(ep,3,4);
-    G("vR").textContent=r3+" m";G("vB").textContent="36 m";G("vE").textContent=(ep[2]<0?"−":"+")+Math.abs(ep[2])+" m";G("vP").textContent=(r3+36+ep[2])+" m";tv.textContent=Math.round(W.off(e))+" m";}
+(function(){var G=SC.G,el=SC.el,g=G("sc"),D=Math.PI/180,DIST=170,PX=0.3,CX=400,CY=255,TILT=28*D,th=0.6,last=null,k=0;
+  // 受信機を原点に置く。視線方向（方位角・仰角）
+  var U=[[30,25],[150,25],[270,25],[0,90]].map(function(q){var a=q[0]*D,e=q[1]*D;return [Math.cos(e)*Math.sin(a),Math.cos(e)*Math.cos(a),Math.sin(e)];});
+  function pr(p){var c=Math.cos(th),s=Math.sin(th),x=p[0]*c-p[1]*s,y=p[0]*s+p[1]*c;return [CX+x,CY-(p[2]*Math.cos(TILT)+y*Math.sin(TILT))];}
+  function mul(u,m){return [u[0]*m,u[1]*m,u[2]*m];}
+  function cross(a,c){return [a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]];}
+  function norm(a){var n=Math.hypot(a[0],a[1],a[2]);return mul(a,1/n);}
+  var ground=el("path",{class:"thin",stroke:"var(--line)"},g),caps=[],rays=[],gaps=[],sats=[],sil=[];
+  U.forEach(function(){sil.push(el("circle",{class:"thin hit",stroke:"var(--digital)","stroke-opacity":.5},g));});
+  U.forEach(function(u,i){rays.push(el("line",{stroke:"var(--digital)","stroke-opacity":.45},g));
+    caps.push(el("path",{fill:"rgba(180,140,255,.1)",stroke:"var(--digital)","stroke-width":1.4,class:"hit"},g));});
+  var gs=el("circle",{cx:CX,cy:CY,fill:"rgba(75,224,138,.08)",stroke:"var(--out)","stroke-width":2,class:"hit"},g),
+      ge=el("ellipse",{cx:CX,cy:CY,class:"thin",stroke:"var(--out)","stroke-opacity":.45},g);
+  U.forEach(function(){gaps.push(el("line",{x1:CX,y1:CY,stroke:"var(--analog)","stroke-width":2.5,"stroke-linecap":"round",class:"hit"},g));});
+  el("circle",{cx:CX,cy:CY,r:5,fill:"var(--out)",filter:"url(#glow)",class:"hit"},g);
+  U.forEach(function(u,i){var s=el("g",{class:"hit"},g);
+    el("circle",{r:18,fill:"transparent"},s);el("rect",{x:-7,y:-5,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},s);
+    el("line",{x1:-19,y1:0,x2:-7,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);el("line",{x1:7,y1:0,x2:19,y2:0,stroke:"var(--ink)","stroke-width":1.2},s);sats.push(s);});
+  var tr=el("text",{y:CY+5,class:"sym","text-anchor":"end",style:"fill:var(--analog)"},g);el("text",{x:24,y:-12},sats[3],"衛星");var wS=el("text",{class:"tl"},g,"擬似距離の球"),wG=el("text",{x:CX,"text-anchor":"middle",class:"bl"},g,"接する球"),wR=el("text",{x:CX,"text-anchor":"middle",class:"bl"},g,"中心が受信機の位置");
+  var t1=SC.sym(g,{"text-anchor":"middle"},"r","1"),t2=SC.sym(g,{"text-anchor":"middle",style:"fill:var(--digital)"},"ρ","1");
+  function draw(){var d="",j;
+    for(j=0;j<=48;j++){var a=j/48*2*Math.PI,p=pr([150*Math.cos(a),150*Math.sin(a),0]);d+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}ground.setAttribute("d",d+"Z");
+    U.forEach(function(u,i){var S=mul(u,DIST),r=DIST+k,al=48/r,e1=norm(cross(u,[0.3,0.2,1])),e2=cross(u,e1),dd="";
+      for(j=0;j<=36;j++){var f=j/36*2*Math.PI,q=[0,1,2].map(function(m){return S[m]+r*(-u[m]*Math.cos(al)+(e1[m]*Math.cos(f)+e2[m]*Math.sin(f))*Math.sin(al));}),p=pr(q);dd+=(j?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
+      caps[i].setAttribute("d",dd+"Z");var ps=pr(S);sil[i].setAttribute("cx",ps[0]);sil[i].setAttribute("cy",ps[1]);sil[i].setAttribute("r",r);var ps=pr(S),pt=pr(mul(u,-k));   // 擬似距離の球は、受信機から衛星と反対の向きに k だけふくらむ
+      rays[i].setAttribute("x1",ps[0]);rays[i].setAttribute("y1",ps[1]);rays[i].setAttribute("x2",CX);rays[i].setAttribute("y2",CY);
+      gaps[i].setAttribute("x2",pt[0]);gaps[i].setAttribute("y2",pt[1]);
+      if(i==3){t1.setAttribute("x",(ps[0]+CX)/2+16);t1.setAttribute("y",(ps[1]+CY)/2);t2.setAttribute("x",ps[0]+r*0.71+14);t2.setAttribute("y",ps[1]+r*0.71+14);wS.setAttribute("x",ps[0]+r*0.71+34);wS.setAttribute("y",ps[1]+r*0.71+14);}
+      sats[i].setAttribute("transform","translate("+ps[0].toFixed(1)+","+ps[1].toFixed(1)+")");});}
+  SC.tick(function(t){if(last!=null)th+=(t-last)/1000*0.2;last=t;draw();});
+  function upd(){var ns=+G("s").value,r=Math.round(ns*0.299792458),a=Math.round(r/0.299792458/5)*5;k=ns*PX;var rr=Math.abs(k);
+    gs.setAttribute("r",rr);wG.setAttribute("y",CY-rr-10);wR.setAttribute("y",CY+rr+24);gs.setAttribute("stroke-dasharray",k>=0?"":"5 4");ge.setAttribute("rx",rr);ge.setAttribute("ry",rr*Math.sin(TILT));
+    tr.setAttribute("x",CX-rr-12);tr.textContent="b = "+(r<0?"−":"")+Math.abs(r)+" m";
+    G("vT").textContent=SC.sgn(ns)+Math.abs(ns)+" ナノ秒 = "+(r<0?"−":"")+Math.abs(Math.round(r))+" m";draw();}
   G("s").addEventListener("input",upd);upd();SC.init(21);})();
 </script>
 </body>

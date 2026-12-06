@@ -3,49 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>これを緯度・経度・高さに変換するために、まず、北極の上から見た図で、X と Y から経度を求める</title>
+<title>予測位置を、測定位置のほうへ少し寄せる</title>
 <link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
-<header><h1>これを緯度・経度・高さに変換するために、まず、北極の上から見た図で、X と Y から経度を求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="これを緯度・経度・高さに変換するために、まず、北極の上から見た図で、X と Y から経度を求める">
+<header><div class="hd"><span class="chap">6. ノイズ対策（カルマンフィルタ） 2/4</span><h1>予測位置を、測定位置のほうへ少し寄せる</h1></div></header>
+<p class="lead">測定位置にはノイズが含まれるため、そのまま信じず「予測」と「測定」の間をとります。どれだけ寄せるかを割合 K で決めます。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="予測位置を、測定位置のほうへ少し寄せる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit"><text x="24" y="462" class="sym">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="400" y="462" text-anchor="middle" class="sym">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="776" y="462" text-anchor="end">経度 <tspan class="sym">λ</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text></g>
+  <text x="24" y="462">測定との差 <tspan class="sym">z − p′</tspan></text><text id="vD" class="val" x="24" y="486" style="fill:var(--digital)"></text>
+  <text x="400" y="462" text-anchor="middle">寄せる割合 <tspan class="sym">K</tspan></text><text id="vK" class="val" x="400" y="486" text-anchor="middle"></text>
+  <text x="776" y="462" text-anchor="end">修正量</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
 </svg>
-<input id="s" type="range" min="-179.8" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置">
-<div id="fx" data-tex="\lambda=\operatorname{atan2}(Y,\,X)"></div>
-<div id="fl"><ul><li>$\lambda$：経度</li><li>atan2(3 347, −3 961) = 139.8°</li></ul></div>
+<input id="s" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="寄せる割合">
+<div id="fx" data-tex="p=p'+K\times(z-p')"></div>
+<div id="fl"><ul><li>$p'$：予測位置</li><li>$z$：今回の測定位置</li><li>$K$：測定側へ寄せる割合（カルマンゲイン）</li><li>$p$：今回の推定位置</li></ul></div>
 </main>
 <script src="scene.js?v=1796552742"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
-  function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
-  function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
-  function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit"};for(var k in o)a[k]=o[k];return el("line",a,pg);}
-  function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  var CX=400,CY=232,K=180/6371;
-  function pr(p){return [CX+p[0]*K,CY-p[1]*K];}
-  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)"},pg);
-  el("line",{x1:CX-225,y1:CY,x2:CX+225,y2:CY,stroke:"var(--line)",class:"hit"},pg);
-  el("line",{x1:CX,y1:CY+200,x2:CX,y2:CY-200,stroke:"var(--line)",class:"hit"},pg);
-  el("text",{x:CX+232,y:CY+6,class:"sym"},pg,"X");el("text",{x:CX+8,y:CY-190,class:"sym"},pg,"Y");el("text",{x:CX-8,y:CY+20,"text-anchor":"end"},pg,"北極");
-  var rad=el("line",{stroke:"var(--out)","stroke-opacity":.6,"stroke-dasharray":"4 4"},pg),sx=seg("X の長さ"),sy=seg("Y の長さ"),
-      arc=el("path",{class:"thin hit",stroke:"var(--out)","stroke-width":2.2},pg),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg),tl=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--out)"},"λ");
-  var wd=el("text",{class:"bl"},pg,"受信機");
-  function upd(){var lo=+G("s").value,p=ecef(LAT,lo,HT),o=pr([0,0]),a=pr([p[0],0]),c=pr(p),r=46;
-    put(sx,o,a);put(sy,a,c);put(rad,o,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);wd.setAttribute("x",c[0]+(c[0]<CX?-12:12));wd.setAttribute("y",c[1]-10);wd.setAttribute("text-anchor",c[0]<CX?"end":"start");
-    arc.setAttribute("d","M"+(CX+r)+","+CY+"A"+r+","+r+" 0 "+(Math.abs(lo)>180?1:0)+" "+(lo>=0?0:1)+" "+(CX+r*Math.cos(lo*D)).toFixed(1)+","+(CY-r*Math.sin(lo*D)).toFixed(1));
-    tl.setAttribute("x",CX+(r+16)*Math.cos(lo*D/2));tl.setAttribute("y",CY-(r+16)*Math.sin(lo*D/2)+6);
-    G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=(lo>=0?"東経 ":"西経 ")+Math.abs(lo).toFixed(1)+"°";}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
+  function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
+  function dot(col,r){return el("circle",{r:r||6,fill:col,filter:"url(#glow)"},pg);}
+  function ring(col){return el("circle",{r:7,class:"thin",stroke:col,"stroke-width":2,fill:"var(--bg)"},pg);}
+  function put(c,p){c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);}
+  function lab(t,p,dx,dy){t.setAttribute("x",p[0]+dx);t.setAttribute("y",p[1]+dy);}
+  var b=at(V),z=[b[0]+170,b[1]+90],D=Math.hypot(z[0]-b[0],z[1]-b[1])/PX;
+  SC.arrow(pg,"var(--line)",1.6,"4 4")(P0,b);el("line",{x1:b[0],y1:b[1],x2:z[0],y2:z[1],stroke:"var(--digital)","stroke-dasharray":"3 4"},pg);
+  var ar=SC.arrow(pg,"var(--out)",3),q=ring("var(--out)"),zz=dot("var(--digital)"),a=dot("var(--out)"),ta=SC.sym(pg,{style:"fill:var(--out)"},"p");
+  put(q,b);put(zz,z);SC.sym(pg,{x:b[0]-10,y:b[1]-16,"text-anchor":"end",style:"fill:var(--out)"},"p′");SC.sym(pg,{x:z[0]+14,y:z[1]+6,style:"fill:var(--digital)"},"z");
+  el("text",{x:b[0]-34,y:b[1]-16,"text-anchor":"end",class:"bl"},pg,"予測位置");el("text",{x:z[0]+30,y:z[1]+6,class:"tl"},pg,"測定位置");el("text",{x:(b[0]+z[0])/2-14,y:(b[1]+z[1])/2+26,"text-anchor":"end",class:"tl"},pg,"差");var wp=el("text",{"text-anchor":"end",class:"bl"},pg,"推定位置"),wk=el("text",{class:"bl"},pg,"修正量");
+  function upd(){var K=+G("s").value,c=[b[0]+K*(z[0]-b[0]),b[1]+K*(z[1]-b[1])];ar(b,c);put(a,c);lab(ta,c,-26,24);lab(wp,c,-36,24);lab(wk,[(b[0]+c[0])/2,(b[1]+c[1])/2],12,-12);
+    G("vD").textContent=D.toFixed(1)+" m";G("vK").textContent=K.toFixed(2);G("vA").textContent=(D*K).toFixed(1)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(31);})();
 </script>
 </body>

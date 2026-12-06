@@ -93,7 +93,7 @@ var SC=(function(){
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);
           var h=q.d[i]/2,sd=i==1?-1:1;gl[i].setAttribute("opacity",Math.abs(q.d[i])<26?0:1);gl[i].setAttribute("x",Math.max(30,Math.min(770,a[0]+q.u[i][0]*h-sd*q.u[i][1]*20)));gl[i].setAttribute("y",Math.max(20,Math.min(530,a[1]+q.u[i][1]*h+sd*q.u[i][0]*20+5)));});
         var b=Math.abs(e[2]);if(b>60){tc.setAttribute("text-anchor","middle");tc.setAttribute("x",e[0]);tc.setAttribute("y",e[1]-b+24);tcl.setAttribute("display","none");}else{tc.setAttribute("text-anchor","end");tc.setAttribute("x",e[0]-b-34);tc.setAttribute("y",e[1]-12);tcl.setAttribute("display",cl?"":"none");tcl.setAttribute("x1",e[0]-b-30);tcl.setAttribute("y1",e[1]-16);tcl.setAttribute("x2",e[0]-b*0.96);tcl.setAttribute("y2",e[1]-b*0.28);}tb.setAttribute("text-anchor","start");tb.setAttribute("x",e[0]+b+8);tb.setAttribute("y",e[1]-4);rb.setAttribute("x1",e[0]);rb.setAttribute("y1",e[1]);rb.setAttribute("x2",e[0]+b);rb.setAttribute("y2",e[1]);return q;}};}
-  /* 平面の図に、衛星 8 機まで・擬似距離のノイズ・最小二乗法を加えたもの（21〜24 枚目）。配置と縮尺は 10〜20 枚目と同じ。
+  /* 平面の図に、衛星 8 機まで・擬似距離のノイズ・最小二乗法を加えたもの（26〜29 枚目）。配置と縮尺は 10〜20 枚目と同じ。
      ノイズは決まった乱数の列から作るので、開くたびに同じ値になる。EPS[k][i]: k 回目の測定で衛星 i に乗るノイズ [px] */
   function sky(pg){var R=[330,340],S=[[120,250],[385,50],[660,170],[720,470],[470,520],[20,90],[800,300],[560,60]],M=0.299792458/0.42,BP=36/M,N=["①","②","③","④","⑤","⑥","⑦","⑧"],SG=5/M,sd=7,EPS=[];
     function rnd(){sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;}
@@ -122,7 +122,7 @@ var SC=(function(){
       dots:function(list){dg.textContent="";list.forEach(function(e){el("circle",{cx:e[0],cy:e[1],r:3.5,fill:"var(--out)","fill-opacity":.5},dg);});},
       off:function(e){return Math.hypot(e[0]-R[0],e[1]-R[1])*M;},
       fmt:function(d){return d.map(function(v,i){var r=Math.round(v*M);return N[i]+sgn(r)+Math.abs(r);}).join(" ")+" m";}};}
-  /* 衛星ごとの値を横棒で並べる欄（21〜23 枚目）。戻り値に、値 [m]・衛星の数・1 m の長さ [px] を渡す */
+  /* 衛星ごとの値を横棒で並べる欄（26〜28 枚目）。戻り値に、値 [m]・衛星の数・1 m の長さ [px] を渡す */
   function bars(par,x,y,word,sy,col){var g=el("g",{},par);el("rect",{x:x-8,y:y-20,width:206,height:200,rx:8,fill:"var(--bg)","fill-opacity":.86},g);
     var t=el("text",{x:x,y:y},g,word+" "),rows=[];el("tspan",{class:"sym"},t,sy);
     for(var i=0;i<8;i++){var r=el("g",{},g),yy=y+24+i*21;el("text",{x:x,y:yy+5,class:"val",style:"font-size:14px"},r,"①②③④⑤⑥⑦⑧".charAt(i));

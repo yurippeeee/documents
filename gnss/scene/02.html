@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>電波が届くまでの時間を測り、3つの計算で緯度・経度・高さを求める</title>
+<title>3つのステップで、緯度・経度・高さを求める</title>
 <link rel="stylesheet" href="scene.css?v=1796552742">
 </head>
 <body>
 <main>
-<header><h1>電波が届くまでの時間を測り、3つの計算で緯度・経度・高さを求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="電波が届くまでの時間を測り、3つの計算で緯度・経度・高さを求める">
+<header><div class="hd"><span class="chap">はじめに 2/2</span><h1>3つのステップで、緯度・経度・高さを求める</h1></div></header>
+<p class="lead">位置が求まるまでの流れは大きく3段階です。それぞれの箱や矢印を押すと、対応する解説へ移動できます。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="3つのステップで、緯度・経度・高さを求める">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>
@@ -26,12 +27,12 @@
   var BX=[
    ["届く時間","",3,function(g){el("line",{x1:-44,y1:-12,x2:44,y2:12,stroke:"var(--ink)","stroke-width":1.2},g);el("rect",{x:-52,y:-17,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);el("circle",{cx:0,cy:0,r:4,fill:"var(--analog)"},g);el("circle",{cx:44,cy:12,r:4,fill:"var(--out)"},g);}],
    ["衛星までの距離","",4,function(g){el("line",{x1:-44,y1:0,x2:44,y2:0,stroke:"var(--digital)","stroke-width":2},g);el("path",{d:"M-44,-8v16M44,-8v16",class:"thin",stroke:"var(--digital)","stroke-width":2},g);}],
-   ["受信機の位置","",30,function(g){[[-19,9,23],[17,12,21],[2,-17,22]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],class:"thin",stroke:"var(--digital)","stroke-opacity":.8},g);});el("circle",{cx:0,cy:2,r:4,fill:"var(--out)"},g);}],
+   ["受信機の位置","",22,function(g){[[-19,9,23],[17,12,21],[2,-17,22]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],class:"thin",stroke:"var(--digital)","stroke-opacity":.8},g);});el("circle",{cx:0,cy:2,r:4,fill:"var(--out)"},g);}],
    ["緯度・経度・高さ","",1,function(g){el("ellipse",{cx:0,cy:4,rx:36,ry:26,class:"thin",stroke:"var(--ink)"},g);el("path",{d:"M-36,4H36M0,-22V30",class:"thin",stroke:"var(--line)"},g);el("line",{x1:4,y1:6,x2:30,y2:-24,stroke:"var(--out)","stroke-width":2},g);el("circle",{cx:30,cy:-24,r:4,fill:"var(--out)"},g);}]],
   // 箱と箱の間の処理: [名前, 説明, 移動先の図]
    AR=[["速さを掛ける","",3],
-       ["4機で解く","",5],
-       ["変換する","",31]],
+       ["4機で解く","",7],
+       ["変換する","",23]],
    bx=[],tx=[],ic=[],at=[],al=[],dg=el("g",{filter:"url(#glow)"},pg);
   X=[24,222,430,618];XW=[112,138,124,158];
   BX.forEach(function(b,i){var a=el("a",{href:go(b[2]),class:"hit"},pg),cx=X[i]+XW[i]/2,g=el("g",{transform:"translate("+cx+","+(Y-80)+")"},a);
