@@ -3,45 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される</title>
-<link rel="stylesheet" href="scene.css?v=1796511000">
+<title>これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる</title>
+<link rel="stylesheet" href="scene.css?v=1796541110">
 </head>
 <body>
 <main>
-<header><h1>こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="こうして求めた位置は、地球の中心を原点とする X・Y・Z で表される">
+<header><h1>これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="これを毎秒くり返すカルマンフィルタで、測るたびの位置のばらつきがならされる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="436"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <g class="hit"><text x="24" y="462">X</text><text id="vA" class="val" x="24" y="486" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="400" y="462" text-anchor="middle">Y</text><text id="vB" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text></g>
-  <g class="hit"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
+  <text x="24" y="462">時刻</text><text id="vT" class="val" x="24" y="486"></text>
+  <text x="400" y="462" text-anchor="middle">測定だけのずれ（平均）</text><text id="vZ" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--digital)"></text>
+  <text x="776" y="462" text-anchor="end">カルマンフィルタのずれ（平均）</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
 </svg>
-<input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置">
+<input id="s" type="range" min="1" max="40" step="1" value="12" aria-label="時刻">
 </main>
-<script src="scene.js?v=1796511000"></script>
+<script src="scene.js?v=1796541110"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
-  // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
-  function ecef(la,lo,h){var s=Math.sin(la*D),c=Math.cos(la*D),n=EA/Math.sqrt(1-E2*s*s),hk=h/1000;return [(n+hk)*c*Math.cos(lo*D),(n+hk)*c*Math.sin(lo*D),(n*(1-E2)+hk)*s];}
-  function km(v){var r=Math.round(v);return (r<0?"−":"")+Math.abs(r).toLocaleString("ja-JP").replace(/,/g," ")+" km";}
-  function seg(tip,o){var a={stroke:"var(--digital)","stroke-width":2.6,"stroke-linecap":"round",class:"hit"};for(var k in o)a[k]=o[k];return el("line",a,pg);}
-  function put(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
-  var CX=400,CY=262,K=165/6371,C=110*D,T=22*D,L=8200;
-  function pr(p){var r=-p[0]*Math.sin(C)+p[1]*Math.cos(C),d=p[0]*Math.cos(C)+p[1]*Math.sin(C);return [CX+r*K,CY-(p[2]*Math.cos(T)-d*Math.sin(T))*K];}
-  function ax(v,name,tip){var a=pr([-v[0]*L,-v[1]*L,-v[2]*L]),b=pr([v[0]*L,v[1]*L,v[2]*L]),l=el("line",{stroke:"var(--line)",class:"hit"},pg);put(l,a,b);el("text",{x:b[0]+(b[0]<CX?-16:8),y:b[1]+(b[1]<CY-40?-6:16),class:"val"},pg,name);}
-  el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)"},pg);
-  var eq="",k,q;for(k=0;k<=72;k++){q=pr([6371*Math.cos(k*5*D),6371*Math.sin(k*5*D),0]);eq+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
-  el("path",{d:eq,class:"thin hit",stroke:"var(--dim)"},pg);
-  ax([1,0,0],"X","X 軸。地球の中心から、赤道上の経度 0° の点へ向かう");ax([0,1,0],"Y","Y 軸。地球の中心から、赤道上の東経 90° の点へ向かう");ax([0,0,1],"Z","Z 軸。地球の自転軸で、地球の中心から北極へ向かう");
-  var sx=seg("X の長さ"),sy=seg("Y の長さ"),sz=seg("Z の長さ"),
-      dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);
-  el("circle",{cx:CX,cy:CY,r:3,fill:"var(--ink)",class:"hit"},pg);
-  function upd(){var p=ecef(LAT,+G("s").value,HT),o=pr([0,0,0]),a=pr([p[0],0,0]),b=pr([p[0],p[1],0]),c=pr(p);
-    put(sx,o,a);put(sy,a,b);put(sz,b,c);dot.setAttribute("cx",c[0]);dot.setAttribute("cy",c[1]);
-    G("vA").textContent=km(p[0]);G("vB").textContent=km(p[1]);G("vC").textContent=km(p[2]);}
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),NT=41,SC2=1/0.55,SZ=6,sd=11,tr=[],zs=[],ks=[];
+  function rnd(){sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;}
+  function gs(){return Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());}
+  function px(p){return [40+p[0]*SC2,250-p[1]*SC2];}
+  // 正しい道筋 [m]。毎秒の測定 z は、それにばらつき 6 m のノイズを足したもの
+  for(var t=0;t<NT;t++){tr.push([10*t,40*Math.sin(t/40*Math.PI*1.3)]);zs.push([tr[t][0]+gs()*SZ,tr[t][1]+gs()*SZ]);}
+  // 軸ごとのカルマンフィルタ。状態は位置 p と速さ v。予測: p′ = p + v × T。修正: p = p′ + K × (z − p′)
+  function kf(ax){var p=zs[0][ax],v=zs[1][ax]-zs[0][ax],P=[[SZ*SZ,0],[0,100]],q=0.4,R=SZ*SZ,o=[p];
+    for(var t=1;t<NT;t++){p+=v;P=[[P[0][0]+2*P[0][1]+P[1][1]+q/3,P[0][1]+P[1][1]+q/2],[P[0][1]+P[1][1]+q/2,P[1][1]+q]];
+      var S=P[0][0]+R,K0=P[0][0]/S,K1=P[1][0]/S,y=zs[t][ax]-p;p+=K0*y;v+=K1*y;P=[[(1-K0)*P[0][0],(1-K0)*P[0][1]],[P[1][0]-K1*P[0][0],P[1][1]-K1*P[0][1]]];o.push(p);}return o;}
+  var kx=kf(0),ky=kf(1);for(t=0;t<NT;t++)ks.push([kx[t],ky[t]]);
+  function path(a,n){var d="";for(var i=0;i<=n;i++){var p=px(a[i]);d+=(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}return d;}
+  el("path",{d:path(tr,NT-1),class:"thin",stroke:"var(--ink)","stroke-width":1.4},pg);
+  var zd=zs.map(function(z){var p=px(z);return el("circle",{cx:p[0],cy:p[1],r:4,fill:"var(--digital)"},pg);}),kl=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2.6,"stroke-linejoin":"round"},pg),kd=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)"},pg);
+  [["var(--ink)","正しい道筋"],["var(--digital)","測定だけで求めた位置"],["var(--out)","カルマンフィルタの答え"]].forEach(function(c,i){el("line",{x1:24,x2:52,y1:28+i*24,y2:28+i*24,stroke:c[0],"stroke-width":3},pg);el("text",{x:62,y:33+i*24},pg,c[1]);});
+  function err(a,n){var s=0;for(var i=1;i<=n;i++)s+=Math.hypot(a[i][0]-tr[i][0],a[i][1]-tr[i][1]);return (s/n).toFixed(1)+" m";}
+  function upd(){var n=+G("s").value,p=px(ks[n]);zd.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});kl.setAttribute("d",path(ks,n));kd.setAttribute("cx",p[0]);kd.setAttribute("cy",p[1]);
+    G("vT").textContent=n+" 秒";G("vZ").textContent=err(zs,n);G("vA").textContent=err(ks,n);}
   G("s").addEventListener("input",upd);upd();SC.init(28);})();
 </script>
 </body>

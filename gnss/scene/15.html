@@ -3,51 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>作図した円が3本の接線に接する条件を、Δx・Δy・Δb で書くと、接線ごとに1本、合わせて3本の式になる</title>
-<link rel="stylesheet" href="scene.css?v=1796511000">
+<title>次に、中心から接線までの距離は Δr だけ縮み、作図した円ではこれが半径 b + Δb に等しいことから、Δr + Δb = Δρ が成り立つ</title>
+<link rel="stylesheet" href="scene.css?v=1796541110">
 </head>
 <body>
 <main>
-<header><h1>作図した円が3本の接線に接する条件を、Δx・Δy・Δb で書くと、接線ごとに1本、合わせて3本の式になる</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="作図した円が3本の接線に接する条件を、Δx・Δy・Δb で書くと、接線ごとに1本、合わせて3本の式になる">
+<header><h1>次に、中心から接線までの距離は Δr だけ縮み、作図した円ではこれが半径 b + Δb に等しいことから、Δr + Δb = Δρ が成り立つ</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="次に、中心から接線までの距離は Δr だけ縮み、作図した円ではこれが半径 b + Δb に等しいことから、Δr + Δb = Δρ が成り立つ">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic"></g></g>
-  <text x="24" y="462">右へ 10 m 動かしたときの <tspan class="sym">Δr</tspan></text><text id="vG" class="val" x="24" y="486"></text>
-  <text x="776" y="462" text-anchor="end">上へ 10 m 動かしたときの <tspan class="sym">Δr</tspan></text><text id="vH" class="val" x="776" y="486" text-anchor="end"></text>
+  <text x="24" y="462">動かす前の、中心から接線までの距離 <tspan class="sym">b</tspan> + <tspan class="sym">Δρ</tspan></text><text id="vD" class="val" x="24" y="486"></text>
+  <text x="500" y="462" text-anchor="middle">距離の変化量 <tspan class="sym">Δr</tspan></text><text id="vR" class="val" x="500" y="486" text-anchor="middle"></text>
+  <path d="M400,480h14M590,476h14M590,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
+  <text x="776" y="462" text-anchor="end">作図した円の半径 <tspan class="sym">b</tspan> + <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
-<label class="sl"><span>衛星</span><input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="衛星"><b id="oS"></b></label>
-<table class="tb"><thead><tr><th></th><th></th><th>①</th><th>②</th><th>③</th></tr></thead><tbody id="tb"></tbody></table>
+<label class="sl"><span>衛星</span><input id="s" type="range" min="1" max="3" step="1" value="2" aria-label="衛星"><b id="oS"></b></label>
+<div id="fx" data-tex="\Delta r_i+\Delta b=\Delta\rho_i"></div>
+<div id="fl"><ul><li>$\Delta r_i$：距離の変化量。中心の移動のうち、衛星 $i$ から遠ざかる向きの分</li><li>$\Delta b$：半径の変化量</li><li>$\Delta\rho_i$：残差</li></ul></div>
 <div id="hs" class="hs"></div>
-<div id="fx" data-tex="\underbrace{g_i\times\Delta x+h_i\times\Delta y}_{\Delta r_i}+\Delta b=\Delta\rho_i"></div>
-<div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの、衛星 $i$ から中心までの距離の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li><li>$\Delta\rho_i$：残差</li></ul></div>
 </main>
-<script src="scene.js?v=1796511000"></script>
+<script src="scene.js?v=1796541110"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),st=P.step(E0),q=P.lin(E0),g=q.g,h=q.h,d=q.d,t=[E0[0]+st.dx[0],E0[1]+st.dx[1]],rb=E0[2]+st.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);
-  // X(i,j): 接線 i と接線 j の交点。bis: その交点と作図した円の中心 t を通る、角の二等分線
-  function X(i,j){var a=W[i],b=W[j],d1=[-a.u[1],a.u[0]],d2=[-b.u[1],b.u[0]],den=d1[0]*d2[1]-d1[1]*d2[0],k=((b.T[0]-a.T[0])*d2[1]-(b.T[1]-a.T[1])*d2[0])/den;return [a.T[0]+d1[0]*k,a.T[1]+d1[1]*k];}
-  function bis(i,j,word,far){var x=X(i,j),dd=[t[0]-x[0],t[1]-x[1]],n=Math.hypot(dd[0],dd[1]),gg=el("g",{},P.top);
-    el("line",{x1:x[0]-dd[0]/n*60,y1:x[1]-dd[1]/n*60,x2:t[0]+dd[0]/n*260,y2:t[1]+dd[1]/n*260,stroke:"var(--out)","stroke-width":1.8,"stroke-dasharray":"7 5"},gg);el("circle",{cx:x[0],cy:x[1],r:4.5,fill:"var(--out)"},gg);
-    el("text",{x:t[0]+dd[0]/n*far,y:t[1]+dd[1]/n*far+6,"text-anchor":i==0?"start":"end",class:"bl"},gg,word);return gg;}
-  // 選んだ衛星の接線について。緑の矢印: 中心を右へ 10 m、上へ 10 m 動かす。白い太線: そのときの距離の変化量（接線に直角な向きの分）
-  var T=10/M,ar=SC.arrow(P.top,"var(--out)",2.4),au=SC.arrow(P.top,"var(--out)",2.4),pr=[0,1].map(function(){return el("line",{stroke:"var(--ink)","stroke-width":5,"stroke-linecap":"round"},P.top);}),
-      cn=[0,1].map(function(){return el("line",{stroke:"var(--ink)","stroke-opacity":.6,"stroke-dasharray":"3 3"},P.top);});
-  el("text",{x:E0[0]+T+8,y:E0[1]+24,class:"bl"},P.top,"右へ 10 m");el("text",{x:E0[0],y:E0[1]-T-10,"text-anchor":"middle",class:"bl"},P.top,"上へ 10 m");
-  ar([E0[0],E0[1]],[E0[0]+T,E0[1]]);au([E0[0],E0[1]],[E0[0],E0[1]-T]);
-  function fm(v){var r=Math.round(v*10)/10;return (r<0?"−":"+")+Math.abs(r).toFixed(1)+" m";}
-  function upd(){var i=+G("s").value-1,u=W[i].u;P.only(i);G("oS").textContent=N[i];
-    [[T,0,g[i]],[0,-T,h[i]]].forEach(function(m,k){var p=m[2]*T,e=[E0[0]+u[0]*p,E0[1]+u[1]*p];pr[k].setAttribute("x1",E0[0]);pr[k].setAttribute("y1",E0[1]);pr[k].setAttribute("x2",e[0]);pr[k].setAttribute("y2",e[1]);
-      cn[k].setAttribute("x1",E0[0]+m[0]);cn[k].setAttribute("y1",E0[1]+m[1]);cn[k].setAttribute("x2",e[0]);cn[k].setAttribute("y2",e[1]);});
-    G("vG").textContent=g[i].toFixed(2).replace("-","−")+" × 10 = "+fm(g[i]*10);G("vH").textContent=h[i].toFixed(2).replace("-","−")+" × 10 = "+fm(h[i]*10);}
-  G("s").addEventListener("input",upd);upd();
-  function f(v,k){return (v<0?"−":"")+Math.abs(v).toFixed(k);}
-  G("tb").innerHTML=[["右へ 1 m 動かしたときの Δr","<i class=\"sym\">g</i>",g,2,""],["上へ 1 m 動かしたときの Δr","<i class=\"sym\">h</i>",h,2,""],["残差","<i class=\"sym\">Δρ</i>",d,0,"a"]].map(function(r){
-    return "<tr><th>"+r[0]+"</th><th>"+r[1]+"</th>"+r[2].map(function(v){return "<td class=\""+r[4]+"\">"+f(v,r[3])+(r[3]?"":" m")+"</td>";}).join("")+"</tr>";}).join("");
-  SC.hs(G("hs"),[{l:"①",t:[g[0],h[0],1],r:d[0]},{l:"②",t:[g[1],h[1],1],r:d[1]},{l:"③",t:[g[2],h[2],1],r:d[2]}]);
-  SC.init(15);})();
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),q=P.step(E0),l=P.lin(E0),t=[E0[0]+q.dx[0],E0[1]+q.dx[1]],rb=E0[2]+q.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);
+  // 緑の破線: 作図した円。白い輪: 動かす前の中心。緑の矢印: 中心の移動
+  el("circle",{cx:t[0],cy:t[1],r:rb,class:"thin",stroke:"var(--out)","stroke-width":1.8,"stroke-dasharray":"7 5"},P.top);SC.arrow(P.top,"var(--out)",2.2)([E0[0],E0[1]],t);el("circle",{cx:t[0],cy:t[1],r:5,fill:"var(--out)"},P.top);
+  // 選んだ衛星について。白い太線 Δr: 中心の移動のうち、接線に直角な向きの分。橙 b + Δb: 作図した円の中心から接線まで。橙 b: 動かす前の半径
+  var g=el("g",{},P.top),cn=el("line",{stroke:"var(--ink)","stroke-opacity":.6,"stroke-dasharray":"3 3","stroke-width":1},g),ob=el("line",{stroke:"var(--analog)","stroke-width":2.6},g),nr=el("line",{stroke:"var(--analog)","stroke-width":2.6},g),
+      dr=el("line",{stroke:"var(--ink)","stroke-width":5,"stroke-linecap":"round"},g),tr=SC.sym(g,{"text-anchor":"middle"},"Δr"),tn=SC.sym(g,{"text-anchor":"middle",style:"fill:var(--analog)"},"b + Δb");
+  function f(v){return (SC.sgn(v)||"")+Math.abs(v)+" m";}
+  function upd(){var i=+G("s").value-1,u=W[i].u,n=[-u[1],u[0]],p=u[0]*q.dx[0]+u[1]*q.dx[1],k=[E0[0]+u[0]*p,E0[1]+u[1]*p],F=[t[0]+u[0]*rb,t[1]+u[1]*rb],sd=i==0?1:-1;P.only(i);G("oS").textContent=N[i];
+    dr.setAttribute("x1",E0[0]);dr.setAttribute("y1",E0[1]);dr.setAttribute("x2",k[0]);dr.setAttribute("y2",k[1]);cn.setAttribute("x1",k[0]);cn.setAttribute("y1",k[1]);cn.setAttribute("x2",t[0]);cn.setAttribute("y2",t[1]);
+    ob.setAttribute("x1",E0[0]);ob.setAttribute("y1",E0[1]);ob.setAttribute("x2",E0[0]+u[0]*E0[2]);ob.setAttribute("y2",E0[1]+u[1]*E0[2]);
+    nr.setAttribute("x1",t[0]);nr.setAttribute("y1",t[1]);nr.setAttribute("x2",F[0]);nr.setAttribute("y2",F[1]);
+    tr.setAttribute("x",(E0[0]+k[0])/2+n[0]*20*sd);tr.setAttribute("y",(E0[1]+k[1])/2+n[1]*20*sd+6);tn.setAttribute("x",t[0]*0.3+F[0]*0.7-n[0]*22*sd);tn.setAttribute("y",t[1]*0.3+F[1]*0.7-n[1]*22*sd+6);tn.setAttribute("text-anchor",n[0]*sd>0?"end":"start");
+    var d0=10+l.d[i],r=Math.round(l.g[i]*l.dx+l.h[i]*l.dy),nb=10+l.db;G("vD").textContent=d0+" m";G("vR").textContent=f(r);G("vB").textContent=nb+" m";}
+  var A='<b class="a">Δρ</b>',O='<b class="o">Δb</b>',Bb='<b class="o">b</b>';
+  SC.hs(G("hs"),["動かす前の、中心から接線までの距離　"+Bb+" + "+A,"中心を動かした後の距離　"+Bb+" + "+A+" − <b>Δr</b>","これが作図した円の半径に等しい　"+Bb+" + "+A+" − <b>Δr</b> = "+Bb+" + "+O,"両辺から "+Bb+" を引き、<b>Δr</b> を右辺へ移す　"+A+" = <b>Δr</b> + "+O]);
+  G("s").addEventListener("input",upd);upd();SC.init(15);})();
 </script>
 </body>
 </html>
