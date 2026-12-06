@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>この3本は、式どうしを引いて未知数を1つずつ消すと、Δx・Δy・Δb の順に解ける</title>
-<link rel="stylesheet" href="scene.css?v=1796499000">
+<link rel="stylesheet" href="scene.css?v=1796500000">
 <style>#calc{font-size:clamp(11px,3vw,16px);white-space:nowrap}</style>
 </head>
 <body>
@@ -16,14 +16,14 @@
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">右へ <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
-  <text x="400" y="462" text-anchor="middle">上へ <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
-  <text x="776" y="462" text-anchor="end">半径に足す <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
+  <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
+  <text x="400" y="462" text-anchor="middle">上への移動量 <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
+  <text x="776" y="462" text-anchor="end">半径の変化量 <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
 <input id="s" type="range" min="1" max="5" step="1" value="1" aria-label="計算の段">
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796499000"></script>
+<script src="scene.js?v=1796500000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b"),E0=P.E0,M=P.M,q=P.lin(E0),N=["①","②","③"];
   function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}

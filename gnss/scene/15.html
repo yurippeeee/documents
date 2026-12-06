@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>残差を0にするには、距離が伸びる長さと Δb の和を残差に等しくすればよいので、式が3本立つ</title>
-<link rel="stylesheet" href="scene.css?v=1796499000">
+<title>残差を0にするには、距離の変化量と半径の変化量の和を残差に等しくすればよいので、式が3本立つ</title>
+<link rel="stylesheet" href="scene.css?v=1796500000">
 </head>
 <body>
 <main>
-<header><h1>残差を0にするには、距離が伸びる長さと Δb の和を残差に等しくすればよいので、式が3本立つ</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="残差を0にするには、距離が伸びる長さと Δb の和を残差に等しくすればよいので、式が3本立つ">
+<header><h1>残差を0にするには、距離の変化量と半径の変化量の和を残差に等しくすればよいので、式が3本立つ</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="残差を0にするには、距離の変化量と半径の変化量の和を残差に等しくすればよいので、式が3本立つ">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
@@ -17,15 +17,15 @@
   <g id="pic"></g>
 </svg>
 <div id="fx" data-tex="g_i\times\Delta x+h_i\times\Delta y+\Delta b=\Delta\rho_i"></div>
-<div id="fl"><ul><li>$g_i\times\Delta x+h_i\times\Delta y$：衛星 $i$ から中心までの距離が伸びる長さ $\Delta r_i$</li><li>$\Delta b$：半径に足す長さ</li><li>$\Delta\rho_i$：残差</li></ul></div>
+<div id="fl"><ul><li>$g_i\times\Delta x+h_i\times\Delta y$：衛星 $i$ から中心までの距離の変化量 $\Delta r_i$</li><li>$\Delta b$：半径の変化量</li><li>$\Delta\rho_i$：残差</li></ul></div>
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796499000"></script>
+<script src="scene.js?v=1796500000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),N=["①","②","③"],P=SC.plane(el("g",{display:"none"},pg),"",""),q=P.lin(P.E0),X0=420,K=1.6,hh="";   // K: 1 m の長さ [px]
   function f(v,d){var r=+v.toFixed(d||0);return (SC.sgn(r)||"")+Math.abs(r).toFixed(d||0);}
   el("line",{x1:X0,x2:X0,y1:40,y2:450,stroke:"var(--line)"},pg);el("text",{x:X0,y:28,"text-anchor":"middle",class:"val",style:"font-size:14px"},pg,"0");
-  // 衛星ごとに、上の棒: 残差 Δρ。下の棒: 距離が伸びる長さ Δr（白）と Δb（橙）をつないだもの。両端がそろう
+  // 衛星ごとに、上の棒: 残差 Δρ。下の棒: 距離の変化量 Δr（白）と Δb（橙）をつないだもの。両端がそろう
   N.forEach(function(n,i){var y=70+i*135,d=Math.round(q.d[i]),b=Math.round(q.db),r=d-b,xr=X0+r*K;
     el("text",{x:24,y:y+50,class:"val",style:"font-size:22px"},pg,n);
     el("rect",{x:Math.min(X0,X0+d*K),y:y,width:Math.abs(d*K),height:26,rx:3,fill:"var(--gap)"},pg);

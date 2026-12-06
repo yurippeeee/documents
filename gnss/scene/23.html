@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そして、予測に、今回の擬似距離から求めた位置との差を一部だけ足して答えにする</title>
-<link rel="stylesheet" href="scene.css?v=1796499000">
+<link rel="stylesheet" href="scene.css?v=1796500000">
 </head>
 <body>
 <main>
@@ -17,14 +17,14 @@
   <g clip-path="url(#cp)"><g id="pic"></g></g>
   <text x="24" y="462">予測との差 <tspan class="sym">z − p′</tspan></text><text id="vD" class="val" x="24" y="486" style="fill:var(--digital)"></text>
   <text x="400" y="462" text-anchor="middle">足す割合 <tspan class="sym">K</tspan></text><text id="vK" class="val" x="400" y="486" text-anchor="middle"></text>
-  <text x="776" y="462" text-anchor="end">足す長さ</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+  <text x="776" y="462" text-anchor="end">足す量</text><text id="vA" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
   <path d="M236,474l12,12M248,474l-12,12M560,476h14M560,484h14" stroke="var(--dim)" stroke-width="1.5" fill="none"/>
 </svg>
 <input id="s" type="range" min="0" max="1" step="0.05" value="0.3" aria-label="足す割合">
 <div id="fx" data-tex="p=p'+K\times(z-p')"></div>
 <div id="fl"><ul><li>$p'$：予測した位置</li><li>$z$：今回の擬似距離から求めた位置</li><li>$K$：足す割合</li><li>$p$：答えの位置</li></ul></div>
 </main>
-<script src="scene.js?v=1796499000"></script>
+<script src="scene.js?v=1796500000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
   function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}

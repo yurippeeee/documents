@@ -3,37 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>このとき衛星までの距離が伸びる長さは、動かす長さに、衛星の方向で決まる割合を掛けて求める</title>
-<link rel="stylesheet" href="scene.css?v=1796499000">
+<title>このとき衛星までの距離の変化量は、右と上の移動量にそれぞれ係数を掛けて足すと求まる</title>
+<link rel="stylesheet" href="scene.css?v=1796500000">
 </head>
 <body>
 <main>
-<header><h1>このとき衛星までの距離が伸びる長さは、動かす長さに、衛星の方向で決まる割合を掛けて求める</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="このとき衛星までの距離が伸びる長さは、動かす長さに、衛星の方向で決まる割合を掛けて求める">
+<header><h1>このとき衛星までの距離の変化量は、右と上の移動量にそれぞれ係数を掛けて足すと求まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="このとき衛星までの距離の変化量は、右と上の移動量にそれぞれ係数を掛けて足すと求まる">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g id="pic"></g>
-  <text x="24" y="462">右へ <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
-  <text x="400" y="462" text-anchor="middle">上へ <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
-  <text x="776" y="462" text-anchor="end">距離が伸びる長さ <tspan class="sym">Δr</tspan></text><text id="vR" class="val" x="776" y="486" text-anchor="end"></text>
+  <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
+  <text x="400" y="462" text-anchor="middle">上への移動量 <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
+  <text x="776" y="462" text-anchor="end">距離の変化量 <tspan class="sym">Δr</tspan></text><text id="vR" class="val" x="776" y="486" text-anchor="end"></text>
 </svg>
-<label class="sl"><span>右へ <i class="sym">Δx</i></span><input id="s" type="range" min="-10" max="10" step="1" value="8" aria-label="中心を右へ動かす長さ"></label>
-<label class="sl"><span>上へ <i class="sym">Δy</i></span><input id="s2" type="range" min="-10" max="10" step="1" value="0" aria-label="中心を上へ動かす長さ"></label>
+<label class="sl"><span>右へ <i class="sym">Δx</i></span><input id="s" type="range" min="-10" max="10" step="1" value="8" aria-label="中心の右への移動量"></label>
+<label class="sl"><span>上へ <i class="sym">Δy</i></span><input id="s2" type="range" min="-10" max="10" step="1" value="0" aria-label="中心の上への移動量"></label>
 <div id="fx" data-tex="\Delta r_i=g_i\times\Delta x+h_i\times\Delta y"></div>
-<div id="fl"><ul><li>$\Delta r_i$：衛星 $i$ から中心までの距離が伸びる長さ</li><li>$g_i$：中心を右へ 1 m 動かしたときに伸びる長さ</li><li>$h_i$：中心を上へ 1 m 動かしたときに伸びる長さ</li></ul></div>
+<div id="fl"><ul><li>$\Delta r_i$：衛星 $i$ から中心までの距離の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li></ul></div>
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796499000"></script>
+<script src="scene.js?v=1796500000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),N=["①","②","③"],C=[400,290],K=14,S=[[120,250],[385,50],[660,170]],E0=[210,410];   // K: 1 m の長さ [px]。中心のまわりを拡大した図
-  // u[i]: 衛星 i から中心へ向かう向き。g = 右へ 1 m で伸びる長さ、h = 上へ 1 m で伸びる長さ
+  // u[i]: 衛星 i から中心へ向かう向き。g = 右へ 1 m 動かしたときの距離の変化量、h = 上へ 1 m 動かしたときの距離の変化量
   var U=S.map(function(s){var r=Math.hypot(E0[0]-s[0],E0[1]-s[1]);return [(E0[0]-s[0])/r,(E0[1]-s[1])/r];}),g=U.map(function(u){return +u[0].toFixed(2);}),h=U.map(function(u){return +(-u[1]).toFixed(2);});
   U.forEach(function(u,i){var L=[190,170,200][i],a=[C[0]-u[0]*L,C[1]-u[1]*L];
     el("line",{x1:a[0],y1:a[1],x2:C[0]+u[0]*170,y2:C[1]+u[1]*170,stroke:"var(--line)","stroke-width":1.2},pg);SC.sat(pg,a[0],a[1]);
     el("text",{x:a[0]+(i==2?24:-24),y:a[1]-12,"text-anchor":i==2?"start":"end",class:"val"},pg,N[i]);});
-  // 表: 衛星ごとの割合 g, h
+  // 表: 衛星ごとの係数 g, h
   var tg=el("g",{},pg);el("text",{x:24,y:34},tg,"右へ 1 m");el("text",{x:24,y:54},tg,"上へ 1 m");SC.sym(tg,{x:118,y:34},"g");SC.sym(tg,{x:118,y:54},"h");
   N.forEach(function(n,i){var x=178+i*62;el("text",{x:x,y:12,"text-anchor":"end",class:"val",style:"font-size:14px"},tg,n);
     el("text",{x:x,y:34,"text-anchor":"end",class:"val",style:"font-size:15px"},tg,(SC.sgn(g[i])||"")+Math.abs(g[i]).toFixed(2));el("text",{x:x,y:54,"text-anchor":"end",class:"val",style:"font-size:15px"},tg,(SC.sgn(h[i])||"")+Math.abs(h[i]).toFixed(2));});

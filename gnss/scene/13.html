@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>そこで、中心を右へ Δx、上へ Δy 動かし、半径に Δb を足して、3つの残差を同時に0にする</title>
-<link rel="stylesheet" href="scene.css?v=1796499000">
+<title>そこで中心を右へ Δx、上へ Δy 動かし、半径に Δb を足して、3つの残差を同時に0にする</title>
+<link rel="stylesheet" href="scene.css?v=1796500000">
 </head>
 <body>
 <main>
-<header><h1>そこで、中心を右へ Δx、上へ Δy 動かし、半径に Δb を足して、3つの残差を同時に0にする</h1></header>
-<svg viewBox="0 0 800 500" role="img" aria-label="そこで、中心を右へ Δx、上へ Δy 動かし、半径に Δb を足して、3つの残差を同時に0にする">
+<header><h1>そこで中心を右へ Δx、上へ Δy 動かし、半径に Δb を足して、3つの残差を同時に0にする</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="そこで中心を右へ Δx、上へ Δy 動かし、半径に Δb を足して、3つの残差を同時に0にする">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
   <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
-  <text x="24" y="462">右へ <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
-  <text x="400" y="462" text-anchor="middle">上へ <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
-  <text x="776" y="462" text-anchor="end">半径に足す <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
+  <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
+  <text x="400" y="462" text-anchor="middle">上への移動量 <tspan class="sym">Δy</tspan></text><text id="vY" class="val" x="400" y="486" text-anchor="middle" style="fill:var(--out)"></text>
+  <text x="776" y="462" text-anchor="end">半径の変化量 <tspan class="sym">Δb</tspan></text><text id="vB" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
 </svg>
-<label class="sl"><span>右へ <i class="sym">Δx</i></span><input id="s" type="range" min="-60" max="160" step="2" value="0" aria-label="中心を右へ動かす長さ"></label>
-<label class="sl"><span>上へ <i class="sym">Δy</i></span><input id="s2" type="range" min="-60" max="120" step="2" value="0" aria-label="中心を上へ動かす長さ"></label>
-<label class="sl"><span>半径 <i class="sym">Δb</i></span><input id="s3" type="range" min="-10" max="60" step="2" value="0" aria-label="半径に足す長さ"></label>
-<div id="fl"><ul><li>$\Delta x$：中心を右へ動かす長さ</li><li>$\Delta y$：中心を上へ動かす長さ</li><li>$\Delta b$：半径に足す長さ</li></ul></div>
+<label class="sl"><span>右へ <i class="sym">Δx</i></span><input id="s" type="range" min="-60" max="160" step="2" value="0" aria-label="中心の右への移動量"></label>
+<label class="sl"><span>上へ <i class="sym">Δy</i></span><input id="s2" type="range" min="-60" max="120" step="2" value="0" aria-label="中心の上への移動量"></label>
+<label class="sl"><span>半径 <i class="sym">Δb</i></span><input id="s3" type="range" min="-10" max="60" step="2" value="0" aria-label="半径の変化量"></label>
+<div id="fl"><ul><li>$\Delta x$：中心の右への移動量</li><li>$\Delta y$：中心の上への移動量</li><li>$\Delta b$：半径の変化量</li></ul></div>
 </main>
-<script src="scene.js?v=1796499000"></script>
+<script src="scene.js?v=1796500000"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b + Δb"),E0=P.E0,M=P.M,B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
   // 白い輪: 動かす前の中心。緑の矢印: 右へ Δx、上へ Δy
