@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>そこで衛星を増やすと、ノイズのせいで、すべての残差を0にする円はなくなる</title>
-<link rel="stylesheet" href="scene.css?v=1796510000">
+<link rel="stylesheet" href="scene.css?v=1796511000">
 </head>
 <body>
 <main>
@@ -20,7 +20,7 @@
 </svg>
 <input id="s" type="range" min="3" max="8" step="1" value="3" aria-label="使う衛星の数">
 </main>
-<script src="scene.js?v=1796510000"></script>
+<script src="scene.js?v=1796511000"></script>
 <script>
 (function(){var G=SC.G,W=SC.sky(G("pic")),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)"),rh=W.rho(0);
   function upd(){var n=+G("s").value,e=W.solve(rh,n);W.circles(rh,n);var d=W.show(e,rh,n);B(d.map(function(v){return Math.round(v*W.M);}),n,4);

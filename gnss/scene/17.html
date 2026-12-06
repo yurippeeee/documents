@@ -3,17 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>次に Δy の係数を1にそろえてから引いて Δy も消し、Δx を求める</title>
-<link rel="stylesheet" href="scene.css?v=1796510000">
+<title>次に Δy の係数を1にそろえてから引いて Δy も消すと、2本の二等分線の交点までの Δx が求まる</title>
+<link rel="stylesheet" href="scene.css?v=1796511000">
 </head>
 <body>
 <main>
-<header><h1>次に Δy の係数を1にそろえてから引いて Δy も消し、Δx を求める</h1></header>
+<header><h1>次に Δy の係数を1にそろえてから引いて Δy も消すと、2本の二等分線の交点までの Δx が求まる</h1></header>
+<svg viewBox="0 0 800 500" role="img" aria-label="次に Δy の係数を1にそろえてから引いて Δy も消すと、2本の二等分線の交点までの Δx が求まる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">右への移動量 <tspan class="sym">Δx</tspan></text><text id="vX" class="val" x="24" y="486" style="fill:var(--out)"></text>
+</svg>
 <div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796510000"></script>
+<script src="scene.js?v=1796511000"></script>
 <script>
-(function(){var G=SC.G,q=SC.plane(SC.el("g",{}),"","").lin([312,362,14]),g=q.g,h=q.h,d=q.d;
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),st=P.step(E0),q=P.lin(E0),g=q.g,h=q.h,d=q.d,t=[E0[0]+st.dx[0],E0[1]+st.dx[1]],rb=E0[2]+st.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);
+  // X(i,j): 接線 i と接線 j の交点。bis: その交点と作図した円の中心 t を通る、角の二等分線
+  function X(i,j){var a=W[i],b=W[j],d1=[-a.u[1],a.u[0]],d2=[-b.u[1],b.u[0]],den=d1[0]*d2[1]-d1[1]*d2[0],k=((b.T[0]-a.T[0])*d2[1]-(b.T[1]-a.T[1])*d2[0])/den;return [a.T[0]+d1[0]*k,a.T[1]+d1[1]*k];}
+  function bis(i,j,word,far){var x=X(i,j),dd=[t[0]-x[0],t[1]-x[1]],n=Math.hypot(dd[0],dd[1]),gg=el("g",{},P.top);
+    el("line",{x1:x[0]-dd[0]/n*60,y1:x[1]-dd[1]/n*60,x2:t[0]+dd[0]/n*260,y2:t[1]+dd[1]/n*260,stroke:"var(--out)","stroke-width":1.8,"stroke-dasharray":"7 5"},gg);el("circle",{cx:x[0],cy:x[1],r:4.5,fill:"var(--out)"},gg);
+    el("text",{x:t[0]+dd[0]/n*far,y:t[1]+dd[1]/n*far+6,"text-anchor":i==0?"start":"end",class:"bl"},gg,word);return gg;}
+  bis(0,1,"Ⓐ",150);bis(2,1,"Ⓑ",150);el("circle",{cx:t[0],cy:t[1],r:5,fill:"var(--out)",filter:"url(#glow)"},P.top);
+  // 緑の矢印: 動かす前の中心から、交点の真下まで。その長さが Δx
+  SC.arrow(P.top,"var(--out)",2.6)([E0[0],E0[1]],[t[0],E0[1]]);el("line",{x1:t[0],y1:E0[1],x2:t[0],y2:t[1],stroke:"var(--out)","stroke-opacity":.7,"stroke-dasharray":"3 3"},P.top);
+  SC.sym(P.top,{x:(E0[0]+t[0])/2,y:E0[1]+26,"text-anchor":"middle",style:"fill:var(--out)"},"Δx");G("vX").textContent="+"+q.dx+" m";
   function p(v,k){var s=Math.abs(v).toFixed(k||0);return v<0?"(−"+s+")":s;}
   SC.hs(G("hs"),[{l:"Ⓐ",t:[q.a1,q.b1,0],r:q.c1},{l:"Ⓒ = Ⓐ ÷ "+p(q.b1,2),t:[q.a3,1,0],r:q.c3,k:"res"},"",
     {l:"Ⓑ",t:[q.a2,q.b2,0],r:q.c2},{l:"Ⓓ = Ⓑ ÷ "+p(q.b2,2),t:[q.a4,1,0],r:q.c4,k:"res"},"",
