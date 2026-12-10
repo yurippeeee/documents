@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>予測位置を、測定位置のほうへ少し寄せる</title>
-<link rel="stylesheet" href="scene.css?v=1796552742">
+<link rel="stylesheet" href="scene.css?v=1796895926">
 </head>
 <body>
 <main>
@@ -25,7 +25,7 @@
 <div id="fx" data-tex="p=p'+K\times(z-p')"></div>
 <div id="fl"><ul><li>$p'$：予測位置</li><li>$z$：今回の測定位置</li><li>$K$：測定側へ寄せる割合（カルマンゲイン）</li><li>$p$：今回の推定位置</li></ul></div>
 </main>
-<script src="scene.js?v=1796552742"></script>
+<script src="scene.js?v=1796895926"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
   function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
@@ -37,7 +37,7 @@
   SC.arrow(pg,"var(--line)",1.6,"4 4")(P0,b);el("line",{x1:b[0],y1:b[1],x2:z[0],y2:z[1],stroke:"var(--digital)","stroke-dasharray":"3 4"},pg);
   var ar=SC.arrow(pg,"var(--out)",3),q=ring("var(--out)"),zz=dot("var(--digital)"),a=dot("var(--out)"),ta=SC.sym(pg,{style:"fill:var(--out)"},"p");
   put(q,b);put(zz,z);SC.sym(pg,{x:b[0]-10,y:b[1]-16,"text-anchor":"end",style:"fill:var(--out)"},"p′");SC.sym(pg,{x:z[0]+14,y:z[1]+6,style:"fill:var(--digital)"},"z");
-  el("text",{x:b[0]-34,y:b[1]-16,"text-anchor":"end",class:"bl"},pg,"予測位置");el("text",{x:z[0]+30,y:z[1]+6,class:"tl"},pg,"測定位置");el("text",{x:(b[0]+z[0])/2-14,y:(b[1]+z[1])/2+26,"text-anchor":"end",class:"tl"},pg,"差");var wp=el("text",{"text-anchor":"end",class:"bl"},pg,"推定位置"),wk=el("text",{class:"bl"},pg,"修正量");
+  el("text",{x:b[0]-34,y:b[1]-16,"text-anchor":"end",class:"bl"},pg,"予測位置");el("text",{x:z[0]+30,y:z[1]+6,class:"tl"},pg,"測定位置");el("text",{x:(b[0]+z[0])/2-14,y:(b[1]+z[1])/2+26,"text-anchor":"end",class:"tl"},pg,"差 z − p′");var wp=el("text",{"text-anchor":"end",class:"bl"},pg,"推定位置"),wk=el("text",{class:"bl"},pg,"修正量 K × (z − p′)");
   function upd(){var K=+G("s").value,c=[b[0]+K*(z[0]-b[0]),b[1]+K*(z[1]-b[1])];ar(b,c);put(a,c);lab(ta,c,-26,24);lab(wp,c,-36,24);lab(wk,[(b[0]+c[0])/2,(b[1]+c[1])/2],12,-12);
     G("vD").textContent=D.toFixed(1)+" m";G("vK").textContent=K.toFixed(2);G("vA").textContent=(D*K).toFixed(1)+" m";}
   G("s").addEventListener("input",upd);upd();SC.init(31);})();

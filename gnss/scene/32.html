@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ばらつきが小さいほうを、より強く信じる</title>
-<link rel="stylesheet" href="scene.css?v=1796552742">
+<link rel="stylesheet" href="scene.css?v=1796895926">
 </head>
 <body>
 <main>
@@ -25,7 +25,7 @@
 <div id="fl"><ul><li>$\sigma_p$：予測のばらつき</li><li>$\sigma_z$：測定のばらつき</li><li>$K$：測定側へ寄せる割合</li></ul></div>
 <div id="calc"></div>
 </main>
-<script src="scene.js?v=1796552742"></script>
+<script src="scene.js?v=1796895926"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),PX=32,P0=[100,400],U=[0.94,-0.342],V=10;
   function at(m){return [P0[0]+U[0]*m*PX,P0[1]+U[1]*m*PX];}
@@ -40,7 +40,7 @@
   var cz=el("circle",{cx:z[0],cy:z[1],class:"thin",stroke:"var(--digital)","stroke-dasharray":"5 4",fill:"rgba(180,140,255,.06)"},pg),lz=el("line",{x1:z[0],y1:z[1],x2:z[0],stroke:"var(--digital)"},pg),tz=SC.sym(pg,{x:z[0]+8,style:"fill:var(--digital)"},"σ","z");
   var ar=SC.arrow(pg,"var(--out)",3),q=ring("var(--out)"),zz=dot("var(--digital)"),a=dot("var(--out)"),ta=SC.sym(pg,{style:"fill:var(--out)"},"p");
   put(q,b);put(zz,z);SC.sym(pg,{x:b[0]-10,y:b[1]-16,"text-anchor":"end",style:"fill:var(--out)"},"p′");SC.sym(pg,{x:z[0]+14,y:z[1]+6,style:"fill:var(--digital)"},"z");
-  el("text",{x:b[0]-34,y:b[1]-16,"text-anchor":"end",class:"bl"},pg,"予測位置");el("text",{x:z[0]+30,y:z[1]+6,class:"tl"},pg,"測定位置");el("text",{x:(b[0]+z[0])/2-14,y:(b[1]+z[1])/2+26,"text-anchor":"end",class:"tl"},pg,"差");var wp=el("text",{"text-anchor":"end",class:"bl"},pg,"推定位置");el("text",{x:b[0]+32,y:b[1]-SP*PX/2,class:"bl"},pg,"予測のばらつき");var wz=el("text",{x:z[0]+32,class:"tl"},pg,"測定のばらつき");
+  el("text",{x:b[0]-34,y:b[1]-16,"text-anchor":"end",class:"bl"},pg,"予測位置");el("text",{x:z[0]+30,y:z[1]+6,class:"tl"},pg,"測定位置");el("text",{x:(b[0]+z[0])/2-14,y:(b[1]+z[1])/2+26,"text-anchor":"end",class:"tl"},pg,"差 z − p′");var wp=el("text",{"text-anchor":"end",class:"bl"},pg,"推定位置");el("text",{x:b[0]+32,y:b[1]-SP*PX/2,class:"bl"},pg,"予測のばらつき");var wz=el("text",{x:z[0]+32,class:"tl"},pg,"測定のばらつき");
   function upd(){var sz=+G("s").value,K=SP*SP/(SP*SP+sz*sz),c=[b[0]+K*(z[0]-b[0]),b[1]+K*(z[1]-b[1])];ar(b,c);put(a,c);lab(ta,c,-26,24);lab(wp,c,-36,24);wz.setAttribute("y",z[1]-Math.min(sz*PX/2,90));
     cz.setAttribute("r",sz*PX);lz.setAttribute("y2",z[1]-sz*PX);tz.setAttribute("y",z[1]-Math.min(sz*PX/2,90));
     G("vZ").textContent=sz+" m";G("vK").textContent=K.toFixed(2);

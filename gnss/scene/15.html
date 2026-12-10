@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>接線に接する条件は「Δr + Δb = Δρ」と書ける</title>
-<link rel="stylesheet" href="scene.css?v=1796552742">
+<link rel="stylesheet" href="scene.css?v=1796895926">
 </head>
 <body>
 <main>
@@ -26,7 +26,7 @@
 <div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>$\Delta b$：半径の変化量</li><li>$\Delta\rho_i$：残差</li></ul></div>
 <div id="hs" class="hs"></div>
 </main>
-<script src="scene.js?v=1796552742"></script>
+<script src="scene.js?v=1796895926"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"仮の円","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),q=P.step(E0),l=P.lin(E0),t=[E0[0]+q.dx[0],E0[1]+q.dx[1]],rb=E0[2]+q.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);el("text",{x:t[0],y:t[1]-rb-10,"text-anchor":"middle",class:"bl"},P.top,"作図した円");
   // 緑の破線: 作図した円。白い輪: 動かす前の中心。緑の矢印: 中心の移動
@@ -34,8 +34,9 @@
   // 選んだ衛星について。白い太線 Δr: 中心の移動のうち、接線に直角な向きの分。橙 b + Δb: 作図した円の中心から接線まで。橙 b: 動かす前の半径
   var g=el("g",{},P.top),cn=el("line",{stroke:"var(--ink)","stroke-opacity":.6,"stroke-dasharray":"3 3","stroke-width":1},g),ob=el("line",{stroke:"var(--analog)","stroke-width":2.6},g),nr=el("line",{stroke:"var(--analog)","stroke-width":2.6},g),
       dr=el("line",{stroke:"var(--ink)","stroke-width":5,"stroke-linecap":"round"},g),tr=SC.sym(g,{"text-anchor":"middle"},"Δr"),tn=SC.sym(g,{"text-anchor":"middle",style:"fill:var(--analog)"},"b + Δb");
+  var rl=el("line",{x2:E0[0],y2:E0[1],stroke:"var(--ink)","stroke-width":1.2,"stroke-opacity":.8},P.under),tR=SC.sym(P.top,{"text-anchor":"middle"},"r","1"),OV=P.ov(P.top);
   function f(v){return (SC.sgn(v)||"")+Math.abs(v)+" m";}
-  function upd(){var i=+G("s").value-1,u=W[i].u,n=[-u[1],u[0]],p=u[0]*q.dx[0]+u[1]*q.dx[1],k=[E0[0]+u[0]*p,E0[1]+u[1]*p],F=[t[0]+u[0]*rb,t[1]+u[1]*rb],sd=i==0?1:-1;P.only(i);G("oS").textContent=N[i];
+  function upd(){var i=+G("s").value-1,u=W[i].u,n=[-u[1],u[0]],p=u[0]*q.dx[0]+u[1]*q.dx[1],k=[E0[0]+u[0]*p,E0[1]+u[1]*p],F=[t[0]+u[0]*rb,t[1]+u[1]*rb],sd=i==0?1:-1;P.only(i);G("oS").textContent=N[i];OV(i,E0,true);rl.setAttribute("x1",P.S[i][0]);rl.setAttribute("y1",P.S[i][1]);var s2=i==2?-1:1;tR.setAttribute("x",E0[0]-u[0]*150+n[0]*18*s2);tR.setAttribute("y",E0[1]-u[1]*150+n[1]*18*s2+6);tR.lastChild.textContent=String(i+1);
     dr.setAttribute("x1",E0[0]);dr.setAttribute("y1",E0[1]);dr.setAttribute("x2",k[0]);dr.setAttribute("y2",k[1]);cn.setAttribute("x1",k[0]);cn.setAttribute("y1",k[1]);cn.setAttribute("x2",t[0]);cn.setAttribute("y2",t[1]);
     ob.setAttribute("x1",E0[0]);ob.setAttribute("y1",E0[1]);ob.setAttribute("x2",E0[0]+u[0]*E0[2]);ob.setAttribute("y2",E0[1]+u[1]*E0[2]);
     nr.setAttribute("x1",t[0]);nr.setAttribute("y1",t[1]);nr.setAttribute("x2",F[0]);nr.setAttribute("y2",F[1]);

@@ -1,6 +1,6 @@
 /* 図解シーンの共通部品: SVG の要素づくり・流れる光る点・前後のシーンへの移動 */
 var SC=(function(){
-  var NS="http://www.w3.org/2000/svg",TOTAL=34,VER="1796552742";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
+  var NS="http://www.w3.org/2000/svg",TOTAL=34,VER="1796895926";   // VER: 版の番号。移動先の URL には、古いページが出ないように、その時の時刻を付ける
   function G(i){return document.getElementById(i);}
   function el(n,a,p,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(p)p.appendChild(e);return e;}
   function sat(p,x,y,tip,label,anchor){var g=el("g",{},p);
@@ -87,7 +87,20 @@ var SC=(function(){
       return function(e){return S.map(function(s,i){var r=Math.hypot(e[0]-s[0],e[1]-s[1]),u=[(e[0]-s[0])/r,(e[1]-s[1])/r],T=[s[0]+u[0]*rho[i],s[1]+u[1]*rho[i]],sd=i==0?-1:1;
         ls[i].setAttribute("x1",T[0]-u[1]*1200);ls[i].setAttribute("y1",T[1]+u[0]*1200);ls[i].setAttribute("x2",T[0]+u[1]*1200);ls[i].setAttribute("y2",T[1]-u[0]*1200);ds[i].setAttribute("cx",T[0]);ds[i].setAttribute("cy",T[1]);
         ts[i].setAttribute("x",T[0]+sd*u[1]*105+u[0]*20);ts[i].setAttribute("y",T[1]-sd*u[0]*105+u[1]*20+6);return {T:T,u:u};});};}
-    return {only:function(k){og.forEach(function(l,i){l.setAttribute("display",i==k?"":"none");gl[i].setAttribute("display",i==k?"":"none");});},lines:lines,dim:function(o){cs.forEach(function(c){c.setAttribute("stroke-opacity",o);});},M:M,S:S,rho:rho,E0:E0,R:R,px:function(x){return mp([x,0])[0];},at:function(x){return [x,R[1]+(R[0]-x)*22/18];},step:step,lin:lin,under:under,top:top,m:m,
+    // 左上の小さい図: 全体。衛星 3 機と仮の円の中心、選んだ衛星から中心までの距離 r（白）、擬似距離 ρ（紫の寸法線）、大きい図に描いた範囲（枠）。戻り値に衛星の番号 i、仮の円 e、ρ も描くかを渡す
+    function ov(par){var g=el("g",{},par),K=0.3,RS=[[120,250],[385,50],[660,170]];function im(p){return [16+(p[0]-90)*K,10+(p[1]-25)*K];}function un(p){return [(p[0]-zm.o[0])/zm.k+zm.c[0],(p[1]-zm.o[1])/zm.k+zm.c[1]];}
+      el("rect",{x:8,y:6,width:204,height:132,rx:8,fill:"var(--bg)","fill-opacity":.92,stroke:"var(--line)"},g);var f0=im(un([0,0])),f1=im(un([800,440])),US=RS.map(im);
+      el("rect",{x:f0[0],y:f0[1],width:f1[0]-f0[0],height:f1[1]-f0[1],fill:"none",stroke:"var(--dim)","stroke-dasharray":"3 3"},g);
+      var ip=el("path",{class:"thin",stroke:"var(--digital)","stroke-width":1.3},g),il=el("line",{stroke:"var(--ink)","stroke-width":1.6},g),iR=sym(g,{"text-anchor":"middle",style:"font-size:16px"},"r","1"),iP=sym(g,{"text-anchor":"middle",style:"font-size:16px;fill:var(--digital)"},"ρ","1");
+      US.forEach(function(s,i){el("rect",{x:s[0]-5,y:s[1]-3.5,width:10,height:7,rx:1.5,class:"thin",stroke:"var(--ink)"},g);el("text",{x:s[0]+(i==2?-9:9),y:s[1]+(i==1?4:-7),"text-anchor":i==2?"end":"start",style:"font-size:12px"},g,"衛星"+N[i]);});
+      var ic=el("circle",{r:3.5,fill:"var(--out)"},g),it=el("text",{"text-anchor":"end",style:"font-size:12px;fill:var(--out)"},g,"中心");
+      return function(i,e,wr){var c=im(un(e)),s=US[i],d=Math.hypot(c[0]-s[0],c[1]-s[1]),u=[(c[0]-s[0])/d,(c[1]-s[1])/d],n=[-u[1],u[0]],sd=i==1?-1:1;
+        il.setAttribute("x1",s[0]);il.setAttribute("y1",s[1]);il.setAttribute("x2",c[0]);il.setAttribute("y2",c[1]);ic.setAttribute("cx",c[0]);ic.setAttribute("cy",c[1]);it.setAttribute("x",c[0]-8);it.setAttribute("y",c[1]+(wr?16:4));
+        iR.setAttribute("x",(s[0]+c[0])/2-n[0]*11*sd);iR.setAttribute("y",(s[1]+c[1])/2-n[1]*11*sd+5);iR.lastChild.textContent=String(i+1);
+        ip.setAttribute("display",wr?"":"none");iP.setAttribute("display",wr?"":"none");if(wr){var L=rho[i]/zm.k*K,a=[s[0]+n[0]*7*sd,s[1]+n[1]*7*sd],b=[a[0]+u[0]*L,a[1]+u[1]*L];
+          ip.setAttribute("d","M"+a+"L"+b+"M"+[b[0]-n[0]*4,b[1]-n[1]*4]+"L"+[b[0]+n[0]*4,b[1]+n[1]*4]+"M"+[a[0]-n[0]*4,a[1]-n[1]*4]+"L"+[a[0]+n[0]*4,a[1]+n[1]*4]);
+          iP.setAttribute("x",a[0]*0.65+b[0]*0.35+n[0]*12*sd);iP.setAttribute("y",a[1]*0.65+b[1]*0.35+n[1]*12*sd+5);iP.lastChild.textContent=String(i+1);}};}
+    return {ov:ov,only:function(k){og.forEach(function(l,i){l.setAttribute("display",i==k?"":"none");gl[i].setAttribute("display",i==k?"":"none");});},lines:lines,dim:function(o){cs.forEach(function(c){c.setAttribute("stroke-opacity",o);});},M:M,S:S,rho:rho,E0:E0,R:R,px:function(x){return mp([x,0])[0];},at:function(x){return [x,R[1]+(R[0]-x)*22/18];},step:step,lin:lin,under:under,top:top,m:m,
       gaps:function(q){return q.d.map(function(v,i){return N[i]+(m(v)||"0");}).join(" ")+" m";},
       show:function(e){var q=step(e);gc.setAttribute("cx",e[0]);gc.setAttribute("cy",e[1]);gc.setAttribute("r",Math.abs(e[2]));dot.setAttribute("cx",e[0]);dot.setAttribute("cy",e[1]);
         og.forEach(function(l,i){var a=[e[0]+q.u[i][0]*e[2],e[1]+q.u[i][1]*e[2]];l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",a[0]+q.u[i][0]*q.d[i]);l.setAttribute("y2",a[1]+q.u[i][1]*q.d[i]);

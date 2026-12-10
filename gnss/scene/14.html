@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>中心を動かしたときの距離の変化量を Δr とおく</title>
-<link rel="stylesheet" href="scene.css?v=1796552742">
+<link rel="stylesheet" href="scene.css?v=1796895926">
 </head>
 <body>
 <main>
@@ -23,7 +23,7 @@
 <label class="sl"><span>衛星</span><input id="s" type="range" min="1" max="3" step="1" value="2" aria-label="衛星"><b id="oS"></b></label>
 <div id="fl"><ul><li>$r_i$：衛星 $i$ から仮の円の中心までの距離</li><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>接線で近似しているため、中心の移動のうち「衛星と中心を結ぶ線に沿った成分」だけが $\Delta r_i$ になります</li></ul></div>
 </main>
-<script src="scene.js?v=1796552742"></script>
+<script src="scene.js?v=1796895926"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"仮の円","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),q=P.step(E0),l=P.lin(E0),t=[E0[0]+q.dx[0],E0[1]+q.dx[1]],rb=E0[2]+q.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);
   // 緑の破線: 作図した円。緑の矢印: 中心の移動
@@ -32,21 +32,14 @@
   // 選んだ衛星について。白い細線 r: 衛星から仮の円の中心まで（衛星は画面の外）。点線: その延長。白い太線 Δr: 中心の移動のうち、この直線に沿った分
   var g=el("g",{},P.top),rl=el("line",{stroke:"var(--ink)","stroke-width":1.4},g),ex=el("line",{stroke:"var(--ink)","stroke-opacity":.6,"stroke-width":1.2,"stroke-dasharray":"2 5"},g),cn=el("line",{stroke:"var(--ink)","stroke-opacity":.6,"stroke-dasharray":"3 3","stroke-width":1},g),
       dr=el("line",{stroke:"var(--ink)","stroke-width":5,"stroke-linecap":"round"},g),tR=SC.sym(g,{"text-anchor":"middle"},"r","1"),tr=SC.sym(g,{"text-anchor":"middle"},"Δr","1");
-  // 左上の小さい図: 全体。衛星 3 機と仮の円の中心、選んだ衛星から中心までの距離 r（白）、大きい図に描いた範囲（枠）
-  var ig=el("g",{},P.top),K=0.3;function im(p){return [16+(p[0]-90)*K,10+(p[1]-25)*K];}
-  el("rect",{x:8,y:6,width:204,height:132,rx:8,fill:"var(--bg)","fill-opacity":.92,stroke:"var(--line)"},ig);
-  var US=[[120,250],[385,50],[660,170]].map(im),UC=im([312,362]),fr=[im([328-400/2.4,347-225/2.4]),im([328+400/2.4,347+215/2.4])];
-  el("rect",{x:fr[0][0],y:fr[0][1],width:fr[1][0]-fr[0][0],height:fr[1][1]-fr[0][1],fill:"none",stroke:"var(--dim)","stroke-dasharray":"3 3"},ig);
-  var il=el("line",{x2:UC[0],y2:UC[1],stroke:"var(--ink)","stroke-width":1.6},ig),iR=SC.sym(ig,{"text-anchor":"middle",style:"font-size:16px"},"r","1");
-  US.forEach(function(s,i){el("rect",{x:s[0]-5,y:s[1]-3.5,width:10,height:7,rx:1.5,class:"thin",stroke:"var(--ink)"},ig);el("text",{x:s[0]+(i==2?-9:9),y:s[1]+(i==1?4:-7),"text-anchor":i==2?"end":"start",style:"font-size:12px"},ig,"衛星"+N[i]);});
-  el("circle",{cx:UC[0],cy:UC[1],r:3.5,fill:"var(--out)"},ig);el("text",{x:UC[0]-8,y:UC[1]+4,"text-anchor":"end",style:"font-size:12px;fill:var(--out)"},ig,"中心");
+  var OV=P.ov(P.top);
   function f(v){return (SC.sgn(v)||"")+Math.abs(v)+" m";}
   function upd(){var i=+G("s").value-1,S=P.S[i],u=W[i].u,n=[-u[1],u[0]],p=u[0]*q.dx[0]+u[1]*q.dx[1],k=[E0[0]+u[0]*p,E0[1]+u[1]*p],sd=i==2?-1:1,r0=Math.hypot(E0[0]-S[0],E0[1]-S[1]);P.only(i);G("oS").textContent=N[i];
     rl.setAttribute("x1",S[0]);rl.setAttribute("y1",S[1]);rl.setAttribute("x2",E0[0]);rl.setAttribute("y2",E0[1]);ex.setAttribute("x1",E0[0]);ex.setAttribute("y1",E0[1]);ex.setAttribute("x2",E0[0]+u[0]*110);ex.setAttribute("y2",E0[1]+u[1]*110);
     dr.setAttribute("x1",E0[0]);dr.setAttribute("y1",E0[1]);dr.setAttribute("x2",k[0]);dr.setAttribute("y2",k[1]);cn.setAttribute("x1",k[0]);cn.setAttribute("y1",k[1]);cn.setAttribute("x2",t[0]);cn.setAttribute("y2",t[1]);
     tR.setAttribute("x",E0[0]-u[0]*130+n[0]*18*sd);tR.setAttribute("y",E0[1]-u[1]*130+n[1]*18*sd+6);tR.lastChild.textContent=String(i+1);
     tr.setAttribute("x",(E0[0]+k[0])/2-n[0]*26*sd);tr.setAttribute("y",(E0[1]+k[1])/2-n[1]*26*sd+6);tr.lastChild.textContent=String(i+1);
-    il.setAttribute("x1",US[i][0]);il.setAttribute("y1",US[i][1]);iR.setAttribute("x",(US[i][0]+UC[0])/2+(i==1?14:0));iR.setAttribute("y",(US[i][1]+UC[1])/2+(i==1?4:-6));iR.lastChild.textContent=String(i+1);
+    OV(i,E0,false);
     G("vN").textContent=G("vN2").textContent=String(i+1);G("vR0").textContent=Math.round(r0*M)+" m";G("vM").textContent="右へ "+l.dx+" m、上へ "+l.dy+" m";G("vR").textContent=f(Math.round(l.g[i]*l.dx+l.h[i]*l.dy));}
   G("s").addEventListener("input",upd);upd();SC.init(14);})();
 </script>
