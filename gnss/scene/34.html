@@ -3,69 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>常に4機以上見えるよう、軌道を回る衛星の総数が決まる</title>
-<link rel="stylesheet" href="scene.css?v=1796895926">
+<title>衛星の向きは、受信機を原点にした東・北・上の座標で、仰角と方位角の2つの角として表す</title>
+<link rel="stylesheet" href="scene.css?v=1796937930">
 </head>
 <body>
 <main>
-<header><div class="hd"><span class="chap">まとめ・衛星の配置</span><h1>常に4機以上見えるよう、軌道を回る衛星の総数が決まる</h1></div></header>
-<p class="lead">ここまで見てきた通り、測位には最低4機、精度を上げるにはさらに多くの衛星が必要です。地球のどこでも常に4機以上見えるよう、GPSなどでは24〜30機の衛星を軌道に配置しています。</p>
-<svg viewBox="0 0 800 500" role="img" aria-label="常に4機以上見えるよう、軌道を回る衛星の総数が決まる">
+<header><div class="hd"><span class="chap">7. 衛星の向き 1/2</span><h1>衛星の向きは、受信機を原点にした東・北・上の座標で、仰角と方位角の2つの角として表す</h1></div></header>
+<p class="lead">ここからは、衛星が空のどこに見えるかを表します。受信機を原点に、東・北・上に軸をとった座標を ENU 座標と呼びます。受信機から衛星へ向かう線の東・北・上の成分から、水平面からの角（仰角）と、北から東回りの角（方位角）が求まります。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="衛星の向きは、受信機を原点にした東・北・上の座標で、仰角と方位角の2つの角として表す">
   <defs>
     <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
   </defs>
-
-  <g clip-path="url(#cp)">
-    <g id="orb"></g>
-    <text x="215" y="22" text-anchor="middle" class="hit">軌道</text>
-    <text x="590" y="22" text-anchor="middle" class="hit">天空図</text>
-    <circle cx="590" cy="215" r="150" class="thin hit" stroke="var(--ink)"/>
-    <circle cx="590" cy="215" r="100" class="thin" stroke="var(--line)"/><circle cx="590" cy="215" r="50" class="thin" stroke="var(--line)"/>
-    <g id="svs" filter="url(#glow)"></g>
-    <text id="cnt" class="val" x="590" y="222" text-anchor="middle" style="font-size:30px"></text><text x="590" y="244" text-anchor="middle" style="font-size:12px">見える衛星の数</text>
-    <text x="590" y="384" text-anchor="middle" style="font-size:12px">外側の円：地平線　中心：真上</text>
-    <text x="215" y="394" text-anchor="middle" style="font-size:12px"><tspan style="fill:var(--analog)">●</tspan> 見える衛星　<tspan style="fill:var(--dim)">●</tspan> 見えない衛星　<tspan style="fill:var(--out)">●</tspan> 受信機</text>
-    <text x="400" y="441" text-anchor="middle" style="font-size:12px">1日のうち、4機以上見える時間（緑）</text>
-  </g>
-  <g id="strip" class="hit"></g><line id="cur" y1="400" y2="428" stroke="var(--ink)" stroke-width="1.5"/>
-  <g class="hit"><text x="24" y="462">衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
-  <g class="hit"><text x="776" y="462" text-anchor="end">4機以上見える時間の割合</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">東の成分 <tspan class="sym">e</tspan></text><text id="vE" class="val" x="24" y="486"></text>
+  <text x="290" y="462">北の成分 <tspan class="sym">n</tspan></text><text id="vN" class="val" x="290" y="486"></text>
+  <text x="776" y="462" text-anchor="end">上の成分 <tspan class="sym">u</tspan></text><text id="vU" class="val" x="776" y="486" text-anchor="end"></text>
 </svg>
-<input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数">
+<input id="s" type="range" min="0" max="20" step="1" value="6" aria-label="衛星が空を横切る途中の位置">
+<div id="hs" class="hs"></div>
+<div id="fx" data-tex="\tan\theta=u\div d,\qquad \tan\alpha=e\div n"></div>
+<div id="fl"><ul><li>ENU 座標：受信機を原点に、東・北・上に軸をとった座標</li><li>$e$、$n$、$u$：受信機から衛星へ向かう線の、東・北・上の成分 [km]</li><li>$d$：受信機から衛星へ向かう線を水平面に落とした長さ（水平距離）</li><li>$\theta$：仰角。衛星の向きが水平面となす角。地平線で 0°、真上で 90°</li><li>$\alpha$：方位角。水平面に落とした向きを、北から東の側へ回って測った角。北 0°、東 90°、南 180°、西 270°</li><li>2つの図は同じ縮尺で描いてある</li></ul></div>
 </main>
-<script src="scene.js?v=1796895926"></script>
+<script src="scene.js?v=1796937930"></script>
 <script>
-(function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[590,215],RR=150,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
-  var OC=[215,215],OK=165/26560,CAM=-50*D,TL=24*D,og=G("orb");
-  // 宇宙に固定した向きから見た図への写し方（地球は自転し、軌道の面は動かない）
-  function pr(p){var r=-p[0]*Math.sin(CAM)+p[1]*Math.cos(CAM),d=p[0]*Math.cos(CAM)+p[1]*Math.sin(CAM);return [OC[0]+r*OK,OC[1]-(p[2]*Math.cos(TL)-d*Math.sin(TL))*OK,d];}
-  function orbp(O,u){return [A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),A*Math.sin(u)*Math.sin(INC)];}
-  var op=[];for(var p6=0;p6<6;p6++)op.push(el("path",{class:"thin hit",stroke:"var(--line)","stroke-width":1},og));
-  function rings(){op.forEach(function(e,k){var dd="";for(var j=0;j<=72;j++){var q=pr(orbp(k*60*D,j*5*D));dd+=(j?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}e.setAttribute("d",dd);});}
-  var lines=[],od=[];for(var i0=0;i0<30;i0++)lines.push(el("line",{stroke:"var(--analog)","stroke-opacity":.55},og));
-  el("circle",{cx:OC[0],cy:OC[1],r:RE*OK,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.2,class:"hit"},og);
-  for(i0=0;i0<30;i0++)od.push(el("circle",{class:"hit"},og));
-  el("text",{x:OC[0],y:OC[1]+5,"text-anchor":"middle",style:"font-size:12px"},og,"地球");var rd=el("circle",{r:4,fill:"var(--out)",class:"hit"},og);
-  var rx=[RE*Math.cos(LAT)*Math.cos(LON),RE*Math.cos(LAT)*Math.sin(LON),RE*Math.sin(LAT)];
-  function elaz(s,t){var u=s.u0+W*t,O=s.O-WE*t,x=A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),y=A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),z=A*Math.sin(u)*Math.sin(INC);
-    var dx=x-rx[0],dy=y-rx[1],dz=z-rx[2],e=-Math.sin(LON)*dx+Math.cos(LON)*dy,n=-Math.sin(LAT)*Math.cos(LON)*dx-Math.sin(LAT)*Math.sin(LON)*dy+Math.cos(LAT)*dz,
-      up=Math.cos(LAT)*Math.cos(LON)*dx+Math.cos(LAT)*Math.sin(LON)*dy+Math.sin(LAT)*dz;return [Math.atan2(up,Math.hypot(e,n)),Math.atan2(e,n)];}
-  function vis(t){var n=0;sv.forEach(function(s){if(elaz(s,t)[0]>MASK)n++;});return n;}
-  for(var k=0;k<NT;k++)cells.push(el("rect",{x:X0+(X1-X0)*k/NT,y:404,width:(X1-X0)/NT+0.5,height:20},G("strip")));
-  for(var i=0;i<30;i++)dots.push(el("circle",{r:4.5,fill:"var(--analog)"},G("svs")));
-  function upd(){var N=+G("s").value,m=N/6;sv=[];for(var p=0;p<6;p++)for(var k=0;k<m;k++)sv.push({O:p*60*D,u0:(k*360/m+p*360/N*2.5)*D});
-    var ok=0;cells.forEach(function(c,k){var g=vis(24*k/NT)>=4;if(g)ok++;c.setAttribute("fill",g?"var(--out)":"var(--line)");c.setAttribute("fill-opacity",g?.75:.6);});
-    G("vN").textContent=N+"機";G("vP").textContent=Math.round(100*ok/NT)+" %";draw();}
-  var tnow=0,last=null;
-  function draw(){rings();var n=0,g=LON+WE*tnow,rp=pr([RE*Math.cos(LAT)*Math.cos(g),RE*Math.cos(LAT)*Math.sin(g),RE*Math.sin(LAT)]);rd.setAttribute("cx",rp[0]);rd.setAttribute("cy",rp[1]);rd.setAttribute("opacity",rp[2]>0?1:.3);
-    dots.forEach(function(d,i){var s=sv[i];if(!s){d.setAttribute("opacity",0);od[i].setAttribute("opacity",0);lines[i].setAttribute("opacity",0);return;}var q=elaz(s,tnow),v=q[0]>MASK;if(v)n++;
-      var sp=pr(orbp(s.O,s.u0+W*tnow));od[i].setAttribute("cx",sp[0]);od[i].setAttribute("cy",sp[1]);od[i].setAttribute("r",v?4:2.6);od[i].setAttribute("fill",v?"var(--analog)":"var(--dim)");od[i].setAttribute("opacity",1);
-      lines[i].setAttribute("opacity",v?1:0);lines[i].setAttribute("x1",rp[0]);lines[i].setAttribute("y1",rp[1]);lines[i].setAttribute("x2",sp[0]);lines[i].setAttribute("y2",sp[1]);
-      var r=RR*(1-Math.max(q[0],0)/(Math.PI/2));d.setAttribute("cx",C[0]+r*Math.sin(q[1]));d.setAttribute("cy",C[1]-r*Math.cos(q[1]));d.setAttribute("opacity",v?1:0);});
-    G("cnt").textContent=n;G("cnt").style.fill=n>=4?"var(--out)":"var(--dim)";var x=X0+(X1-X0)*(tnow%24)/24;G("cur").setAttribute("x1",x);G("cur").setAttribute("x2",x);}
-  SC.tick(function(t){if(last!=null){tnow+=(t-last)/1000*1.2;CAM+=(t-last)/1000*0.12;}last=t;draw();});   // 見る向きをゆっくり回す
-  G("s").addEventListener("input",upd);upd();SC.init(34);})();
+(function(){var G=SC.G,el=SC.el,pg=G("pic");
+  var D=Math.PI/180,RE=6371,A=26560;
+  function pass(t){var f=t/20,al=30+140*f,th=8+57*Math.sin(Math.PI*f),s=Math.sin(th*D),r=-RE*s+Math.sqrt(RE*RE*s*s+A*A-RE*RE),
+      E=Math.round(r*Math.cos(th*D)*Math.sin(al*D)),N=Math.round(r*Math.cos(th*D)*Math.cos(al*D)),U=Math.round(r*s),d=Math.round(Math.hypot(E,N)),
+      tt=Math.round(U/d*1000)/1000,TH=Math.round(Math.atan(tt)/D),ta=Math.round(E/N*1000)/1000,B=Math.round(Math.atan(ta)/D),AL=N<0?B+180:(E<0?B+360:B);
+    return {E:E,N:N,U:U,d:d,tt:tt,TH:TH,ta:ta,B:B,AL:AL};}
+  function km(v){return (v<0?"−":"")+Math.abs(v).toLocaleString("ja-JP").replace(/,/g," ");}
+  function sg(v,k){return (v<0?"−":"")+Math.abs(v).toFixed(k);}
+  var K=0.008,O1=[78,385],O2=[596,215];
+  function L(o){return el("line",o,pg);}
+  function set(l,a,b){l.setAttribute("x1",a[0]);l.setAttribute("y1",a[1]);l.setAttribute("x2",b[0]);l.setAttribute("y2",b[1]);}
+  function tx(t,x,y){t.setAttribute("x",x);t.setAttribute("y",y);}
+  function arc(cx,cy,r,a0,a1){var d="",n=24;for(var k=0;k<=n;k++){var a=a0+(a1-a0)*k/n;d+=(k?"L":"M")+(cx+r*Math.sin(a)).toFixed(1)+","+(cy-r*Math.cos(a)).toFixed(1);}return d;}
+  // 左: 横から見た図。受信機と衛星を含む縦の面
+  el("text",{x:24,y:26,style:"fill:var(--dim)"},pg,"横から見た図（受信機と衛星を含む縦の面）");
+  SC.arrow(pg,"var(--dim)",1.4)([O1[0]-20,O1[1]],[372,O1[1]]);el("text",{x:372,y:O1[1]+26,"text-anchor":"end",style:"fill:var(--dim)"},pg,"水平（衛星のある向き）");
+  SC.arrow(pg,"var(--dim)",1.4)([O1[0],O1[1]+12],[O1[0],O1[1]-210]);el("text",{x:O1[0]+10,y:O1[1]-198},pg,"上 u");
+  // 右: 真上から見た図。水平面
+  el("text",{x:420,y:26,style:"fill:var(--dim)"},pg,"真上から見た図（水平面）");
+  SC.arrow(pg,"var(--dim)",1.4)([O2[0],O2[1]+205],[O2[0],O2[1]-180]);el("text",{x:O2[0]+10,y:O2[1]-166},pg,"北 n");
+  SC.arrow(pg,"var(--dim)",1.4)([O2[0]-165,O2[1]],[O2[0]+190,O2[1]]);el("text",{x:O2[0]+186,y:O2[1]-10,"text-anchor":"end"},pg,"東 e");
+  el("text",{x:O2[0]+10,y:O2[1]+204,style:"fill:var(--dim)"},pg,"南");el("text",{x:O2[0]-164,y:O2[1]-10,style:"fill:var(--dim)"},pg,"西");
+  [O1,O2].forEach(function(o){el("circle",{cx:o[0],cy:o[1],r:6,fill:"var(--out)",filter:"url(#glow)"},pg);});
+  el("text",{x:O1[0]-12,y:O1[1]+6,"text-anchor":"end",class:"bl"},pg,"受信機");el("text",{x:O2[0]-12,y:O2[1]+24,"text-anchor":"end",class:"bl"},pg,"受信機");
+  var C={stroke:"var(--digital)","stroke-width":2,"stroke-dasharray":"6 4"};
+  // 左の図: 衛星への線（白）、水平距離 d（水色）、上の成分 u（紫の破線）、仰角 θ（緑）
+  var v1=L({stroke:"var(--ink)","stroke-width":2.4}),d1=L({stroke:"var(--gap)","stroke-width":3.5}),u1=L(C),a1=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2.2},pg),
+      s1=el("g",{},pg),td1=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--gap)"},"d"),tu1=SC.sym(pg,{style:"fill:var(--digital)"},"u"),tt=el("text",{class:"bl"},pg,"仰角 θ");SC.sat(s1,0,0,null,"衛星");
+  // 右の図: 衛星への線を水平面に落とした線 d（水色）、東の成分 e・北の成分 n（紫の破線）、方位角 α（橙）
+  var d2=L({stroke:"var(--gap)","stroke-width":3.5}),e2=L(C),n2=L(C),a2=el("path",{class:"thin",stroke:"var(--analog)","stroke-width":2.2},pg),
+      s2=el("g",{},pg),td2=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--gap)"},"d"),te2=SC.sym(pg,{"text-anchor":"middle",style:"fill:var(--digital)"},"e"),tn2=SC.sym(pg,{style:"fill:var(--digital)"},"n"),ta=el("text",{style:"fill:var(--analog)"},pg,"方位角 α");
+  SC.sat(s2,0,0,null,"衛星の真下");
+  function pn(v){return v<0?"("+km(v)+")":km(v);}
+  function upd(){var q=pass(+G("s").value),th=Math.atan2(q.U,q.d),al=Math.atan2(q.E,q.N),A2=al<0?al+2*Math.PI:al,P1=[O1[0]+q.d*K,O1[1]-q.U*K],G1=[P1[0],O1[1]],P2=[O2[0]+q.E*K,O2[1]-q.N*K],E2=[P2[0],O2[1]];
+    set(v1,O1,P1);set(d1,O1,G1);set(u1,G1,P1);s1.setAttribute("transform","translate("+P1[0].toFixed(1)+","+P1[1].toFixed(1)+")");
+    a1.setAttribute("d",arc(O1[0],O1[1],64,Math.PI/2,Math.PI/2-th));tx(tt,O1[0]+72*Math.cos(th/2)+4,O1[1]-72*Math.sin(th/2)+6);
+    tx(td1,(O1[0]+G1[0])/2,O1[1]+24);tx(tu1,P1[0]+10,(O1[1]+P1[1])/2+6);
+    set(d2,O2,P2);set(e2,O2,E2);set(n2,E2,P2);s2.setAttribute("transform","translate("+P2[0].toFixed(1)+","+P2[1].toFixed(1)+")");
+    a2.setAttribute("d",arc(O2[0],O2[1],46,0,A2));var am=A2/2;tx(ta,O2[0]+56*Math.sin(am)+6,O2[1]-56*Math.cos(am)+(Math.cos(am)<0?18:-4));
+    tx(te2,(O2[0]+E2[0])/2,O2[1]+(q.N>0?24:-10));tx(tn2,P2[0]+10,(O2[1]+P2[1])/2+6);tx(td2,(O2[0]+P2[0])/2-18,(O2[1]+P2[1])/2+(q.N>0?-4:4));
+    G("vE").textContent=km(q.E)+" km";G("vN").textContent=km(q.N)+" km";G("vU").textContent=km(q.U)+" km";
+    var rows=['水平距離　<b class="a">d</b> = '+km(q.d)+' km',
+      'tan <b class="g">θ</b> = <b class="p">u</b> ÷ <b class="a">d</b> = '+km(q.U)+' ÷ '+pn(q.d)+' = '+q.tt.toFixed(3)+'　→　<b class="g">θ</b> = '+q.TH+'°',
+      '<b class="p">e</b> ÷ <b class="p">n</b> = '+km(q.E)+' ÷ '+pn(q.N)+' = '+sg(q.ta,3)+'　→　tan β = '+sg(q.ta,3)+' となる角 β = '+(q.B<0?"−":"")+Math.abs(q.B)+'°'];
+    rows.push(q.N<0?'<b class="p">n</b> が負なので、β に 180° を足す　→　<b class="o">α</b> = '+q.AL+'°':q.E<0?'<b class="p">e</b> が負で <b class="p">n</b> が正なので、β に 360° を足す　→　<b class="o">α</b> = '+q.AL+'°':'<b class="p">e</b> と <b class="p">n</b> がともに正なので　→　<b class="o">α</b> = β = '+q.AL+'°');
+    SC.hs(G("hs"),rows);}
+  G("s").addEventListener("input",upd);upd();
+
+  SC.init(34);})();
 </script>
 </body>
 </html>

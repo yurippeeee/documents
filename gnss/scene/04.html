@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>受信機の時計がずれると、距離にも誤差が乗る</title>
-<link rel="stylesheet" href="scene.css?v=1796895926">
+<link rel="stylesheet" href="scene.css?v=1796937930">
 </head>
 <body>
 <main>
@@ -23,9 +23,9 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 <div id="fx" data-tex="\rho=c\,(t_r-t_s)=r+b"></div>
-<div id="fl"><ul><li>$\rho$：擬似距離</li><li>$t_r$：受信機の時計が示す受信時刻</li><li>$t_s$：送信時刻</li><li>$c$：電波の速さ</li><li>$r$：衛星までの距離</li><li>$b$：距離誤差</li></ul></div>
+<div id="fl"><ul><li>$\rho$：擬似距離</li><li>$t_r$：受信機の時計が示す受信時刻</li><li>$t_s$：送信時刻</li><li>$c$：電波の速さ</li><li>$r$：衛星までの距離</li><li>$b$：距離誤差。受信機の時計のずれ $\delta t_\mathrm{r}$ に電波の速さを掛けた値で、$b=c\times\delta t_\mathrm{r}$</li><li>受信機の時計のずれ $\delta t_\mathrm{r}$：受信機の時計が示す時刻から、衛星の時計がそろえてある基準の時刻を引いた差。正なら受信機の時計は進んでいる</li><li>原子時計：衛星が積む時計。原子が決まった周波数の電磁波を出し入れする性質を基準にしていて、進み方がほとんど変わらない。受信機の時計は水晶の発振器を基準にしていて、時刻がずれる。進み方が 100 万分の 0.5 違うと、1 秒で 0.5 マイクロ秒、距離にして 150 m ずれる（例の値）</li></ul></div>
 </main>
-<script src="scene.js?v=1796895926"></script>
+<script src="scene.js?v=1796937930"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,g=G("sc"),D=SC.line1d(g,false,31);
   // 緑: 受信機が計算した位置。測った距離をそのまま信じた位置

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>求まる位置は、地球の中心を原点とする X・Y・Z</title>
-<link rel="stylesheet" href="scene.css?v=1796895926">
+<link rel="stylesheet" href="scene.css?v=1796937930">
 </head>
 <body>
 <main>
@@ -21,8 +21,9 @@
   <g class="hit"><text x="776" y="462" text-anchor="end">Z</text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--digital)"></text></g>
 </svg>
 <input id="s" type="range" min="60" max="180" step="0.2" value="139.8" aria-label="受信機の東西の位置">
+<div id="fl"><ul><li>ECEF（地球中心地球固定座標）：地球の中心を原点とし、地球と一緒に回る直交座標。$X$ 軸はグリニッジを通る子午線と赤道の交わる点を、$Z$ 軸は北極を向く</li><li>子午線：北極と南極を結ぶ線</li></ul></div>
 </main>
-<script src="scene.js?v=1796895926"></script>
+<script src="scene.js?v=1796937930"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180,EA=6378.137,EF=1/298.257223563,E2=EF*(2-EF),LAT=35.7,LON=139.8,HT=76;
   // 緯度・経度 [度] と楕円体高 [m] から、地球の中心を原点にした X・Y・Z [km] を出す（WGS84）
@@ -36,6 +37,7 @@
   el("circle",{cx:CX,cy:CY,r:6371*K,class:"thin hit",stroke:"var(--ink)"},pg);
   var eq="",k,q;for(k=0;k<=72;k++){q=pr([6371*Math.cos(k*5*D),6371*Math.sin(k*5*D),0]);eq+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}
   el("path",{d:eq,class:"thin hit",stroke:"var(--dim)"},pg);
+  var mr="";for(k=-18;k<=18;k++){q=pr([6371*Math.cos(k*5*D),0,6371*Math.sin(k*5*D)]);mr+=(k>-18?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}el("path",{d:mr,class:"thin",stroke:"var(--gap)","stroke-width":1.6},pg);var mq=pr([6371*Math.cos(-40*D),0,6371*Math.sin(-40*D)]);el("text",{x:mq[0]-8,y:mq[1]+14,"text-anchor":"end",style:"fill:var(--gap);font-size:13px"},pg,"経度 0° の子午線");
   ax([1,0,0],"X","X 軸。地球の中心から、赤道上の経度 0° の点へ向かう");ax([0,1,0],"Y","Y 軸。地球の中心から、赤道上の東経 90° の点へ向かう");ax([0,0,1],"Z","Z 軸。地球の自転軸で、地球の中心から北極へ向かう");
   var sx=seg("X の長さ"),sy=seg("Y の長さ"),sz=seg("Z の長さ"),
       dot=el("circle",{r:6,fill:"var(--out)",filter:"url(#glow)",class:"hit"},pg);

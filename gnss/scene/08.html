@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>時計誤差があると、3つの円が同じ量だけずれる</title>
-<link rel="stylesheet" href="scene.css?v=1796895926">
+<link rel="stylesheet" href="scene.css?v=1796937930">
 </head>
 <body>
 <main>
@@ -22,7 +22,7 @@
 </svg>
 <input id="s" type="range" min="-200" max="200" step="5" value="120" aria-label="時計誤差">
 </main>
-<script src="scene.js?v=1796895926"></script>
+<script src="scene.js?v=1796937930"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[330,340],S=[[120,250],[385,50],[660,170]],PX=0.42,M=0.299792458/PX,N=["①","②","③"],d0=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),dm=d0.map(function(d){return Math.round(d*M);});var pg=G("pic"),ln=[],tl=[],tv=[];
   S.forEach(function(s,i){ln.push(el("line",{x1:s[0],y1:s[1],stroke:"var(--digital)","stroke-width":1.6,class:"hit"},pg));

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>仰角と方位角を、真上を中心とする円に描くと、どの衛星が空のどこにいるかが1枚の図で分かる</title>
+<link rel="stylesheet" href="scene.css?v=1796937930">
+</head>
+<body>
+<main>
+<header><div class="hd"><span class="chap">7. 衛星の向き 2/2</span><h1>仰角と方位角を、真上を中心とする円に描くと、どの衛星が空のどこにいるかが1枚の図で分かる</h1></div></header>
+<p class="lead">空を半球と考え、真上から見下ろして平らにします。地平線が外の円、真上が中心になり、仰角が低い衛星ほど外側に描かれます。この図を天空図（スカイプロット）と呼びます。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="仰角と方位角を、真上を中心とする円に描くと、どの衛星が空のどこにいるかが1枚の図で分かる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">仰角 <tspan class="sym">θ</tspan></text><text id="vT" class="val" x="24" y="486" style="fill:var(--out)"></text>
+  <text x="260" y="462">方位角 <tspan class="sym">α</tspan></text><text id="vA" class="val" x="260" y="486" style="fill:var(--analog)"></text>
+  <text x="776" y="462" text-anchor="end">天空図の中心からの距離</text><text id="vR" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+</svg>
+<input id="s" type="range" min="0" max="20" step="1" value="6" aria-label="衛星が空を横切る途中の位置">
+<div id="fl"><ul><li>天空図（スカイプロット）：衛星の仰角と方位角を、真上を中心とする円に描いた図</li><li>中心からの距離は $90°-\theta$ に比例させる。外の円が地平線、中心が真上</li><li>上を北、右を東にとる。真上から見下ろした向きで、地図と同じである。空を見上げたときとは、東と西が逆になる</li><li>$\theta$、$\alpha$ の値は前のページと同じ道筋のもの</li></ul></div>
+</main>
+<script src="scene.js?v=1796937930"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,pg=G("pic");
+  var D=Math.PI/180,RE=6371,A=26560;
+  function pass(t){var f=t/20,al=30+140*f,th=8+57*Math.sin(Math.PI*f),s=Math.sin(th*D),r=-RE*s+Math.sqrt(RE*RE*s*s+A*A-RE*RE),
+      E=Math.round(r*Math.cos(th*D)*Math.sin(al*D)),N=Math.round(r*Math.cos(th*D)*Math.cos(al*D)),U=Math.round(r*s),d=Math.round(Math.hypot(E,N)),
+      tt=Math.round(U/d*1000)/1000,TH=Math.round(Math.atan(tt)/D),ta=Math.round(E/N*1000)/1000,B=Math.round(Math.atan(ta)/D),AL=N<0?B+180:(E<0?B+360:B);
+    return {E:E,N:N,U:U,d:d,tt:tt,TH:TH,ta:ta,B:B,AL:AL};}
+  function km(v){return (v<0?"−":"")+Math.abs(v).toLocaleString("ja-JP").replace(/,/g," ");}
+  function sg(v,k){return (v<0?"−":"")+Math.abs(v).toFixed(k);}
+  var C1=[205,300],R1=165,C2=[600,232],R2=158;
+  // 左: 受信機の上の空を半球として斜めから見た図。東が右、北が奥
+  function P(e,n,u){return [C1[0]+R1*e,C1[1]-R1*(n*0.38+u*0.92)];}
+  function path(f,n){var d="";for(var k=0;k<=n;k++){var p=f(k/n);d+=(k?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}return d;}
+  el("text",{x:24,y:26,style:"fill:var(--dim)"},pg,"受信機の上の空（半球）");
+  el("path",{d:path(function(s){var a=2*Math.PI*s;return P(Math.sin(a),Math.cos(a),0);},72)+"Z",fill:"var(--line)","fill-opacity":.16,stroke:"var(--ink)","stroke-width":1.4},pg);
+  el("path",{d:"M"+(C1[0]-R1)+","+C1[1]+"A"+R1+","+R1+" 0 0 1 "+(C1[0]+R1)+","+C1[1],class:"thin",stroke:"var(--dim)"},pg);
+  el("path",{d:path(function(s){var a=Math.PI*s;return P(0,Math.cos(a),Math.sin(a));},36),class:"thin",stroke:"var(--line)","stroke-dasharray":"3 4"},pg);
+  el("path",{d:path(function(s){var a=Math.PI*s;return P(Math.cos(a),0,Math.sin(a));},36),class:"thin",stroke:"var(--line)","stroke-dasharray":"3 4"},pg);
+  [[0,1,"北",0,-10],[1,0,"東",10,5],[0,-1,"南",0,22],[-1,0,"西",-12,5]].forEach(function(q){var p=P(q[0],q[1],0);el("text",{x:p[0]+q[3],y:p[1]+q[4],"text-anchor":q[3]>0?"start":q[3]<0?"end":"middle"},pg,q[2]);});
+  var z=P(0,0,1);el("circle",{cx:z[0],cy:z[1],r:3,fill:"var(--ink)"},pg);el("text",{x:z[0]+8,y:z[1]-8},pg,"真上");
+  var hz=P(Math.sin(2.3),Math.cos(2.3),0);el("text",{x:hz[0]+8,y:hz[1]+20,style:"fill:var(--dim)"},pg,"地平線");
+  el("circle",{cx:C1[0],cy:C1[1],r:5,fill:"var(--out)",filter:"url(#glow)"},pg);el("text",{x:C1[0]-10,y:C1[1]+22,"text-anchor":"end",class:"bl"},pg,"受信機");
+  // 右: 天空図。中心が真上、外の円が地平線。上が北、右が東
+  el("text",{x:C2[0],y:24,"text-anchor":"middle",style:"fill:var(--dim)"},pg,"天空図（真上から見下ろして平らにした図）");
+  [[1,"地平線 0°"],[2/3,"30°"],[1/3,"60°"]].forEach(function(q){el("circle",{cx:C2[0],cy:C2[1],r:R2*q[0],class:"thin",stroke:q[0]==1?"var(--ink)":"var(--line)"},pg);el("text",{x:C2[0]+R2*q[0]*0.72+4,y:C2[1]+R2*q[0]*0.7+16,style:"fill:var(--dim);font-size:13px"},pg,q[1]);});
+  el("path",{d:"M"+C2[0]+","+(C2[1]-R2)+"V"+(C2[1]+R2)+"M"+(C2[0]-R2)+","+C2[1]+"H"+(C2[0]+R2),stroke:"var(--line)",fill:"none"},pg);
+  el("circle",{cx:C2[0],cy:C2[1],r:3,fill:"var(--ink)"},pg);el("text",{x:C2[0]-8,y:C2[1]-8,"text-anchor":"end",style:"font-size:13px"},pg,"真上 90°");
+  [["北",0,-R2-10,"middle"],["東",R2+10,5,"start"],["南",0,R2+22,"middle"],["西",-R2-10,5,"end"]].forEach(function(q){el("text",{x:C2[0]+q[1],y:C2[1]+q[2],"text-anchor":q[3]},pg,q[0]);});
+  function S2(th,al){var r=R2*(90-th)/90;return [C2[0]+r*Math.sin(al*D),C2[1]-r*Math.cos(al*D)];}
+  // 衛星が空を横切る道筋（点線）と、今の位置
+  var tr1="",tr2="";for(var k=0;k<=20;k++){var q=pass(k),a=P(Math.cos(q.TH*D)*Math.sin(q.AL*D),Math.cos(q.TH*D)*Math.cos(q.AL*D),Math.sin(q.TH*D)),b=S2(q.TH,q.AL);tr1+=(k?"L":"M")+a[0].toFixed(1)+","+a[1].toFixed(1);tr2+=(k?"L":"M")+b[0].toFixed(1)+","+b[1].toFixed(1);}
+  el("path",{d:tr1,class:"thin",stroke:"var(--analog)","stroke-dasharray":"2 5","stroke-width":1.6},pg);el("path",{d:tr2,class:"thin",stroke:"var(--analog)","stroke-dasharray":"2 5","stroke-width":1.6},pg);
+  var ln1=el("line",{x1:C1[0],y1:C1[1],stroke:"var(--ink)","stroke-opacity":.7},pg),rl=el("line",{x1:C2[0],y1:C2[1],stroke:"var(--gap)","stroke-width":3},pg),aa=el("path",{class:"thin",stroke:"var(--analog)","stroke-width":2},pg),
+      ta=el("text",{style:"fill:var(--analog)"},pg,"方位角 α"),tr=el("text",{style:"fill:var(--gap)"},pg,"90° − θ"),s1=el("g",{},pg),s2=el("g",{},pg);SC.sat(s1,0,0,null,"衛星");SC.sat(s2,0,0,null,"衛星");
+  function upd(){var q=pass(+G("s").value),a=P(Math.cos(q.TH*D)*Math.sin(q.AL*D),Math.cos(q.TH*D)*Math.cos(q.AL*D),Math.sin(q.TH*D)),b=S2(q.TH,q.AL),A=q.AL*D,d="";
+    s1.setAttribute("transform","translate("+a[0].toFixed(1)+","+a[1].toFixed(1)+")");s2.setAttribute("transform","translate("+b[0].toFixed(1)+","+b[1].toFixed(1)+")");ln1.setAttribute("x2",a[0]);ln1.setAttribute("y2",a[1]);
+    rl.setAttribute("x2",b[0]);rl.setAttribute("y2",b[1]);for(var k=0;k<=24;k++){var t=A*k/24;d+=(k?"L":"M")+(C2[0]+36*Math.sin(t)).toFixed(1)+","+(C2[1]-36*Math.cos(t)).toFixed(1);}aa.setAttribute("d",d);
+    ta.setAttribute("x",C2[0]-8);ta.setAttribute("y",C2[1]-42);ta.setAttribute("text-anchor","end");
+    var m=[(C2[0]+b[0])/2,(C2[1]+b[1])/2],nx=-(b[1]-C2[1]),ny=b[0]-C2[0],nl=Math.hypot(nx,ny)||1;tr.setAttribute("x",m[0]+nx/nl*(nx>0?14:-14)-(nx>0?0:52));tr.setAttribute("y",m[1]+ny/nl*14+5);
+    G("vT").textContent=q.TH+"°";G("vA").textContent=q.AL+"°";G("vR").textContent="90° − "+q.TH+"° = "+(90-q.TH)+"°";}
+  G("s").addEventListener("input",upd);upd();
+
+  SC.init(35);})();
+</script>
+</body>
+</html>

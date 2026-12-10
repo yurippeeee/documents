@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>円軌道では、地球の引力が円を回るのに要る力とちょうど釣り合うので、周期は軌道の半径だけで決まる</title>
+<link rel="stylesheet" href="scene.css?v=1796937930">
+</head>
+<body>
+<main>
+<header><div class="hd"><span class="chap">8. 衛星と軌道 2/4</span><h1>円軌道では、地球の引力が円を回るのに要る力とちょうど釣り合うので、周期は軌道の半径だけで決まる</h1></div></header>
+<p class="lead">衛星は、地球の引力で中心へ引かれながら、横へ進み続けることで円を描きます。引力の強さと、円を回るのに要る力が等しいという条件から、衛星の速さが決まり、1 周の長さを速さで割ると周期が求まります。主な衛星系の衛星は、高さ 2 万 km 前後を、約 12 時間で回ります。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="円軌道では、地球の引力が円を回るのに要る力とちょうど釣り合うので、周期は軌道の半径だけで決まる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">軌道の半径 <tspan class="sym">a</tspan></text><text id="vA" class="val" x="24" y="486"></text>
+  <text x="300" y="462">速さ <tspan class="sym">v</tspan></text><text id="vV" class="val" x="300" y="486" style="fill:var(--analog)"></text>
+  <text x="776" y="462" text-anchor="end">周期 <tspan class="sym">T</tspan></text><text id="vT" class="val" x="776" y="486" text-anchor="end" style="fill:var(--out)"></text>
+</svg>
+<label class="sl"><span>軌道</span><input id="s" type="range" min="1" max="5" step="1" value="2" aria-label="軌道"><b id="oS" style="width:6em"></b></label>
+<div id="hs" class="hs"></div>
+<div id="fl"><ul><li>$a$：軌道の半径。地球の中心から衛星までの距離 [km]。高さは、これから地球の半径 6 371 km を引いた値</li><li>$v$：衛星の速さ [km/秒]</li><li>$\mu$ = 398 600：地球の引力の強さを表す定数。万有引力の定数と地球の質量の積を、長さを km、時間を秒で表した値</li><li>$\mu\div(a\times a)$：地球の引力による加速度。$v\times v\div a$：半径 $a$ の円を速さ $v$ で回るのに要る、中心向きの加速度</li><li>$T$：周期。1 周する時間</li><li>図の衛星の速さは、見やすいように縮めてある</li></ul></div>
+</main>
+<script src="scene.js?v=1796937930"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180;
+  // 軌道: 名前, 半径 a [km]。μ = 398 600（km と秒で表した値）
+  var OR=[["GLONASS",25510],["GPS",26560],["BeiDou",27906],["Galileo",29600],["静止軌道",42164]],MU=398600,PI="3.1416";
+  // v は「v × v を小数第 2 位で丸めた値が μ ÷ a と同じになる」小数第 3 位までの値（どの軌道も Python で確かめた）
+  function calc(a){var q=Math.round(MU/a*100)/100,ve=Math.sqrt(MU/a),v=Math.round(ve*1000)/1000;
+    [0,-0.001,0.001,-0.002,0.002].some(function(k){var c=Math.round((v+k)*1000)/1000;if(Math.round(c*c*100)/100===q){v=c;return true;}});
+    var T=Math.round(2*3.1416*a/v),m=Math.round(T/60);return {q:q,v:v,T:T,m:m,h:Math.floor(m/60),mm:m%60};}
+  var C=[230,225],K=195/42164,RE=6371,cur=1,ph=0,last=null;
+  el("circle",{cx:C[0],cy:C[1],r:RE*K,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.2},pg);el("text",{x:C[0],y:C[1]+5,"text-anchor":"middle",style:"font-size:12px"},pg,"地球");
+  var rings=OR.map(function(o){return el("circle",{cx:C[0],cy:C[1],r:o[1]*K,fill:"none",stroke:"var(--line)"},pg);});
+  var ra=el("line",{x1:C[0],y1:C[1],stroke:"var(--ink)","stroke-width":1.2,"stroke-dasharray":"4 3"},pg),ta=SC.sym(pg,{"text-anchor":"middle"},"a"),
+      av=SC.arrow(pg,"var(--analog)",2.6),ag=SC.arrow(pg,"var(--out)",2.6),tv=SC.sym(pg,{style:"fill:var(--analog)"},"v"),
+      tg=el("text",{class:"bl",style:"font-size:15px"},pg),tg2=el("text",{x:24,y:430,style:"font-size:14px"},pg),st=el("g",{},pg);SC.sat(st,0,0,null,"衛星");
+  // 右: 5 つの軌道の周期の一覧
+  el("text",{x:470,y:40,style:"fill:var(--dim)"},pg,"軌道の半径 a と周期 T");
+  var li=OR.map(function(o,k){var c=calc(o[1]);return el("text",{x:470,y:80+k*34,class:"val",style:"font-size:16px"},pg,o[0]+"　"+o[1].toLocaleString("ja-JP").replace(/,/g," ")+" km　"+c.h+" 時間 "+String(c.mm).padStart(2,"0")+" 分");});
+  el("text",{x:470,y:268,style:"fill:var(--dim);font-size:14px"},pg,"1 恒星日（地球が星に対して 1 回自転する時間）");
+  el("text",{x:470,y:290,class:"val",style:"font-size:16px"},pg,"23 時間 56 分 4 秒");
+  tg2.innerHTML='<tspan style="fill:var(--out)">緑の矢印</tspan>：引力による加速度 μ ÷ (a × a)。これが円を回るのに要る加速度 v × v ÷ a に等しい';
+  function f(v){return v.toLocaleString("ja-JP").replace(/,/g," ");}
+  function place(){var a=OR[cur][1]*K,t=ph,p=[C[0]+a*Math.cos(t),C[1]-a*Math.sin(t)],u=[-Math.sin(t),-Math.cos(t)],c=[C[0]-p[0],C[1]-p[1]],cl=Math.hypot(c[0],c[1]);
+    st.setAttribute("transform","translate("+p[0].toFixed(1)+","+p[1].toFixed(1)+")");ra.setAttribute("x2",p[0]);ra.setAttribute("y2",p[1]);
+    ta.setAttribute("x",(C[0]+p[0])/2+Math.sin(t)*14);ta.setAttribute("y",(C[1]+p[1])/2+Math.cos(t)*14+6);
+    av([p[0],p[1]],[p[0]-u[0]*-70,p[1]-u[1]*-70]);tv.setAttribute("x",p[0]-u[0]*-80+4);tv.setAttribute("y",p[1]-u[1]*-80+6);
+    var g=[p[0]+c[0]/cl*58,p[1]+c[1]/cl*58];ag(p,g);
+    tg.setAttribute("x",g[0]+(g[0]<p[0]?-8:8));tg.setAttribute("y",g[1]+14);tg.setAttribute("text-anchor",g[0]<p[0]?"end":"start");tg.textContent="μ ÷ (a × a)";}
+  SC.tick(function(t){if(last!=null&&!SC.still)ph+=(t-last)/1000*0.35*26560/OR[cur][1]*Math.sqrt(26560/OR[cur][1]);last=t;ph=ph%(2*Math.PI);place();});
+  function upd(){cur=+G("s").value-1;var o=OR[cur],c=calc(o[1]);G("oS").textContent=o[0];ph=2.2;
+    rings.forEach(function(r,k){r.setAttribute("stroke",k===cur?"var(--digital)":"var(--line)");r.setAttribute("stroke-width",k===cur?2.2:1);});li.forEach(function(l,k){l.style.fill=k===cur?"var(--out)":"var(--dim)";});
+    G("vA").textContent=f(o[1])+" km";G("vV").textContent=c.v.toFixed(3)+" km/秒";G("vT").textContent=c.h+" 時間 "+String(c.mm).padStart(2,"0")+" 分";
+    SC.hs(G("hs"),['釣り合い　<b class="g">μ ÷ (a × a)</b> = <b class="o">v × v ÷ a</b>',
+      '両辺に a を掛ける　μ ÷ a = v × v',
+      'μ ÷ a = '+f(MU)+' ÷ '+f(o[1])+' = '+c.q.toFixed(2),
+      'v × v = '+c.q.toFixed(2)+' となる v は '+c.v.toFixed(3)+'　（'+c.v.toFixed(3)+' × '+c.v.toFixed(3)+' = '+(Math.round(c.v*c.v*100)/100).toFixed(2)+'）',
+      '周期 T = 1 周の長さ ÷ 速さ = 2 × '+PI+' × '+f(o[1])+' ÷ '+c.v.toFixed(3)+' = '+f(c.T)+' 秒',
+      f(c.T)+' 秒 ÷ 60 = '+f(c.m)+' 分 = '+c.h+' 時間 '+String(c.mm).padStart(2,"0")+' 分']);place();}
+  G("s").addEventListener("input",upd);upd();
+
+  SC.init(37);})();
+</script>
+</body>
+</html>

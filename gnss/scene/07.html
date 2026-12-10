@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>時計誤差がなければ、3つの円が1点で交わる</title>
-<link rel="stylesheet" href="scene.css?v=1796895926">
+<link rel="stylesheet" href="scene.css?v=1796937930">
 </head>
 <body>
 <main>
@@ -20,8 +20,9 @@
   <g class="hit"><text x="776" y="462" text-anchor="end">受信機の位置の候補</text><text id="vC" class="val" x="776" y="486" text-anchor="end"></text></g>
 </svg>
 <input id="s" type="range" min="1" max="3" step="1" value="1" aria-label="使う衛星の数">
+<div id="fl"><ul><li>三辺測量：位置の分かった点からの距離を測り、各点を中心とする円（空間では球）の交わりから位置を求める方法</li></ul></div>
 </main>
-<script src="scene.js?v=1796895926"></script>
+<script src="scene.js?v=1796937930"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,R=[380,300],S=[[150,330],[560,200],[640,410]],n=1;
   var d=S.map(function(s){return Math.hypot(s[0]-R[0],s[1]-R[1]);}),rings=[],rays=[];

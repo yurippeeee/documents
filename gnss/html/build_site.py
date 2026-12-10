@@ -332,6 +332,8 @@ KATEX = (
 
 def page(num, title, body, prev_c, next_c):
     nav_prev = ('<a class="pn" href="%s.html"><span>←</span><b>%s</b></a>' % (prev_c[0], prev_c[1])) if prev_c else '<span class="pn dis"></span>'
+    if not prev_c and num == "02":   # 1 章は動かす図解（gnss/scene）なので、2 章の前はその最後の図
+        nav_prev = '<a class="pn" href="../scene/41.html"><span>←</span><b>電波から位置が求まるまで（動かす図解）</b></a>'
     nav_next = ('<a class="pn nx" href="%s.html"><b>%s</b><span>→</span></a>' % (next_c[0], next_c[1])) if next_c else '<span class="pn dis"></span>'
     has_widget = 'data-widget' in body
     wscript = '<script defer src="widgets.js?v=%s"></script>' % _ver("widgets.js") if has_widget else ''

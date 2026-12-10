@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3本の接線から、未知数3つの連立方程式ができる</title>
-<link rel="stylesheet" href="scene.css?v=1796895926">
+<link rel="stylesheet" href="scene.css?v=1796937930">
 </head>
 <body>
 <main>
@@ -24,7 +24,7 @@
 <div id="fx" data-tex="\underbrace{g_i\times\Delta x+h_i\times\Delta y}_{\Delta r_i}+\Delta b=\Delta\rho_i"></div>
 <div id="fl"><ul><li>$\Delta r_i$：中心を動かしたときの $r_i$ の変化量</li><li>$g_i$：中心を右へ 1 m 動かしたときの $\Delta r_i$</li><li>$h_i$：中心を上へ 1 m 動かしたときの $\Delta r_i$</li><li>$\Delta\rho_i$：残差</li></ul></div>
 </main>
-<script src="scene.js?v=1796895926"></script>
+<script src="scene.js?v=1796937930"></script>
 <script>
 (function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"仮の円","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),st=P.step(E0),q=P.lin(E0),g=q.g,h=q.h,d=q.d,t=[E0[0]+st.dx[0],E0[1]+st.dx[1]],rb=E0[2]+st.dx[2],N=["①","②","③"];P.dim(.3);P.show(E0);var W=L(E0);el("text",{x:t[0],y:t[1]-rb-10,"text-anchor":"middle",class:"bl"},P.top,"作図した円");
   // X(i,j): 接線 i と接線 j の交点。bis: その交点と作図した円の中心 t を通る、角の二等分線
