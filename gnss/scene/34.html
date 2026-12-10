@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>常に4機以上見えるよう、軌道を回る衛星の総数が決まる</title>
+<link rel="stylesheet" href="scene.css?v=1796895926">
+</head>
+<body>
+<main>
+<header><div class="hd"><span class="chap">まとめ・衛星の配置</span><h1>常に4機以上見えるよう、軌道を回る衛星の総数が決まる</h1></div></header>
+<p class="lead">ここまで見てきた通り、測位には最低4機、精度を上げるにはさらに多くの衛星が必要です。地球のどこでも常に4機以上見えるよう、GPSなどでは24〜30機の衛星を軌道に配置しています。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="常に4機以上見えるよう、軌道を回る衛星の総数が決まる">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="500"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#cp)">
+    <g id="orb"></g>
+    <text x="215" y="22" text-anchor="middle" class="hit">軌道</text>
+    <text x="590" y="22" text-anchor="middle" class="hit">天空図</text>
+    <circle cx="590" cy="215" r="150" class="thin hit" stroke="var(--ink)"/>
+    <circle cx="590" cy="215" r="100" class="thin" stroke="var(--line)"/><circle cx="590" cy="215" r="50" class="thin" stroke="var(--line)"/>
+    <g id="svs" filter="url(#glow)"></g>
+    <text id="cnt" class="val" x="590" y="222" text-anchor="middle" style="font-size:30px"></text><text x="590" y="244" text-anchor="middle" style="font-size:12px">見える衛星の数</text>
+    <text x="590" y="384" text-anchor="middle" style="font-size:12px">外側の円：地平線　中心：真上</text>
+    <text x="215" y="394" text-anchor="middle" style="font-size:12px"><tspan style="fill:var(--analog)">●</tspan> 見える衛星　<tspan style="fill:var(--dim)">●</tspan> 見えない衛星　<tspan style="fill:var(--out)">●</tspan> 受信機</text>
+    <text x="400" y="441" text-anchor="middle" style="font-size:12px">1日のうち、4機以上見える時間（緑）</text>
+  </g>
+  <g id="strip" class="hit"></g><line id="cur" y1="400" y2="428" stroke="var(--ink)" stroke-width="1.5"/>
+  <g class="hit"><text x="24" y="462">衛星の数</text><text id="vN" class="val" x="24" y="486"></text></g>
+  <g class="hit"><text x="776" y="462" text-anchor="end">4機以上見える時間の割合</text><text id="vP" class="val" x="776" y="486" text-anchor="end"></text></g>
+</svg>
+<input id="s" type="range" min="6" max="30" step="6" value="12" aria-label="衛星の数">
+</main>
+<script src="scene.js?v=1796895926"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,D=Math.PI/180,A=26560,RE=6371,W=2*Math.PI/11.967,WE=2*Math.PI/23.934,INC=55*D,LAT=35.68*D,LON=139.77*D,MASK=10*D,C=[590,215],RR=150,sv=[],dots=[],cells=[],X0=60,X1=740,NT=144;
+  var OC=[215,215],OK=165/26560,CAM=-50*D,TL=24*D,og=G("orb");
+  // 宇宙に固定した向きから見た図への写し方（地球は自転し、軌道の面は動かない）
+  function pr(p){var r=-p[0]*Math.sin(CAM)+p[1]*Math.cos(CAM),d=p[0]*Math.cos(CAM)+p[1]*Math.sin(CAM);return [OC[0]+r*OK,OC[1]-(p[2]*Math.cos(TL)-d*Math.sin(TL))*OK,d];}
+  function orbp(O,u){return [A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),A*Math.sin(u)*Math.sin(INC)];}
+  var op=[];for(var p6=0;p6<6;p6++)op.push(el("path",{class:"thin hit",stroke:"var(--line)","stroke-width":1},og));
+  function rings(){op.forEach(function(e,k){var dd="";for(var j=0;j<=72;j++){var q=pr(orbp(k*60*D,j*5*D));dd+=(j?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1);}e.setAttribute("d",dd);});}
+  var lines=[],od=[];for(var i0=0;i0<30;i0++)lines.push(el("line",{stroke:"var(--analog)","stroke-opacity":.55},og));
+  el("circle",{cx:OC[0],cy:OC[1],r:RE*OK,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.2,class:"hit"},og);
+  for(i0=0;i0<30;i0++)od.push(el("circle",{class:"hit"},og));
+  el("text",{x:OC[0],y:OC[1]+5,"text-anchor":"middle",style:"font-size:12px"},og,"地球");var rd=el("circle",{r:4,fill:"var(--out)",class:"hit"},og);
+  var rx=[RE*Math.cos(LAT)*Math.cos(LON),RE*Math.cos(LAT)*Math.sin(LON),RE*Math.sin(LAT)];
+  function elaz(s,t){var u=s.u0+W*t,O=s.O-WE*t,x=A*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(INC)*Math.sin(O)),y=A*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(INC)*Math.cos(O)),z=A*Math.sin(u)*Math.sin(INC);
+    var dx=x-rx[0],dy=y-rx[1],dz=z-rx[2],e=-Math.sin(LON)*dx+Math.cos(LON)*dy,n=-Math.sin(LAT)*Math.cos(LON)*dx-Math.sin(LAT)*Math.sin(LON)*dy+Math.cos(LAT)*dz,
+      up=Math.cos(LAT)*Math.cos(LON)*dx+Math.cos(LAT)*Math.sin(LON)*dy+Math.sin(LAT)*dz;return [Math.atan2(up,Math.hypot(e,n)),Math.atan2(e,n)];}
+  function vis(t){var n=0;sv.forEach(function(s){if(elaz(s,t)[0]>MASK)n++;});return n;}
+  for(var k=0;k<NT;k++)cells.push(el("rect",{x:X0+(X1-X0)*k/NT,y:404,width:(X1-X0)/NT+0.5,height:20},G("strip")));
+  for(var i=0;i<30;i++)dots.push(el("circle",{r:4.5,fill:"var(--analog)"},G("svs")));
+  function upd(){var N=+G("s").value,m=N/6;sv=[];for(var p=0;p<6;p++)for(var k=0;k<m;k++)sv.push({O:p*60*D,u0:(k*360/m+p*360/N*2.5)*D});
+    var ok=0;cells.forEach(function(c,k){var g=vis(24*k/NT)>=4;if(g)ok++;c.setAttribute("fill",g?"var(--out)":"var(--line)");c.setAttribute("fill-opacity",g?.75:.6);});
+    G("vN").textContent=N+"機";G("vP").textContent=Math.round(100*ok/NT)+" %";draw();}
+  var tnow=0,last=null;
+  function draw(){rings();var n=0,g=LON+WE*tnow,rp=pr([RE*Math.cos(LAT)*Math.cos(g),RE*Math.cos(LAT)*Math.sin(g),RE*Math.sin(LAT)]);rd.setAttribute("cx",rp[0]);rd.setAttribute("cy",rp[1]);rd.setAttribute("opacity",rp[2]>0?1:.3);
+    dots.forEach(function(d,i){var s=sv[i];if(!s){d.setAttribute("opacity",0);od[i].setAttribute("opacity",0);lines[i].setAttribute("opacity",0);return;}var q=elaz(s,tnow),v=q[0]>MASK;if(v)n++;
+      var sp=pr(orbp(s.O,s.u0+W*tnow));od[i].setAttribute("cx",sp[0]);od[i].setAttribute("cy",sp[1]);od[i].setAttribute("r",v?4:2.6);od[i].setAttribute("fill",v?"var(--analog)":"var(--dim)");od[i].setAttribute("opacity",1);
+      lines[i].setAttribute("opacity",v?1:0);lines[i].setAttribute("x1",rp[0]);lines[i].setAttribute("y1",rp[1]);lines[i].setAttribute("x2",sp[0]);lines[i].setAttribute("y2",sp[1]);
+      var r=RR*(1-Math.max(q[0],0)/(Math.PI/2));d.setAttribute("cx",C[0]+r*Math.sin(q[1]));d.setAttribute("cy",C[1]-r*Math.cos(q[1]));d.setAttribute("opacity",v?1:0);});
+    G("cnt").textContent=n;G("cnt").style.fill=n>=4?"var(--out)":"var(--dim)";var x=X0+(X1-X0)*(tnow%24)/24;G("cur").setAttribute("x1",x);G("cur").setAttribute("x2",x);}
+  SC.tick(function(t){if(last!=null){tnow+=(t-last)/1000*1.2;CAM+=(t-last)/1000*0.12;}last=t;draw();});   // 見る向きをゆっくり回す
+  G("s").addEventListener("input",upd);upd();SC.init(34);})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>描いた円を新しい仮の円にして、同じ手順をくり返す</title>
+<link rel="stylesheet" href="scene.css?v=1796895926">
+</head>
+<body>
+<main>
+<header><div class="hd"><span class="chap">2. 平面で解く（作図） 7/7</span><h1>描いた円を新しい仮の円にして、同じ手順をくり返す</h1></div></header>
+<p class="lead">接線に接する円は元の円とはわずかにずれますが、それを次の仮の円にして同じ作図をくり返すと、数回で正しい位置に収束します。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="描いた円を新しい仮の円にして、同じ手順をくり返す">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+  <text x="24" y="462">くり返しの回数</text><text id="vA" class="val" x="24" y="486" style="fill:var(--ink)"></text>
+  <text x="776" y="462" text-anchor="end">半径 <tspan class="sym">b</tspan></text><text id="vC" class="val" x="776" y="486" text-anchor="end" style="fill:var(--analog)"></text>
+</svg>
+<input id="s" type="range" min="0" max="5" step="1" value="0" aria-label="くり返しの回数">
+</main>
+<script src="scene.js?v=1796895926"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,P=SC.plane(G("pic"),"仮の円","b",{k:2.4,c:[328,347],o:[400,225]}),E0=P.E0,M=P.M,L=P.lines(P.under),B=SC.bars(G("pic").parentNode,22,268,"残差","Δρ","var(--gap)");
+  // E[n]: n 回直した後の円。緑の折れ線: 中心が動いた道筋。紫の直線: 今の仮の円での接線。緑の矢印と破線: 接線に接する円
+  var E=[E0];for(var k=0;k<5;k++){var q0=P.step(E[k]);E.push([E[k][0]+q0.dx[0],E[k][1]+q0.dx[1],E[k][2]+q0.dx[2]]);}
+  var tr=el("path",{class:"thin",stroke:"var(--out)","stroke-width":2,"stroke-opacity":.8},P.under),ds=E.map(function(e){return el("circle",{cx:e[0],cy:e[1],r:4,fill:"var(--out)"},P.under);});
+  var nx=el("g",{},P.top),nc=el("circle",{class:"thin",stroke:"var(--out)","stroke-width":1.6,"stroke-dasharray":"5 4"},nx),ar=SC.arrow(nx,"var(--out)",2.6),nt=el("text",{"text-anchor":"middle",class:"bl"},nx,"作図した円");
+  var S1c=P.S[1],ctx=el("text",{class:"tl","fill-opacity":.75,"text-anchor":"middle"},P.under,"擬似距離の円");function clab(e){var a=Math.atan2(e[1]-S1c[1],e[0]-S1c[0])-300/P.rho[1];ctx.setAttribute("x",S1c[0]+Math.cos(a)*(P.rho[1]-14));ctx.setAttribute("y",S1c[1]+Math.sin(a)*(P.rho[1]-14));}
+  
+  P.dim(.55);
+  function upd(){var n=+G("s").value,g=E[n],q=P.show(g),d="";for(var i=0;i<=n;i++)d+=(i?"L":"M")+E[i][0].toFixed(1)+","+E[i][1].toFixed(1);tr.setAttribute("d",d);
+    ds.forEach(function(c,i){c.setAttribute("opacity",i<=n?1:0);});var t=[g[0]+q.dx[0],g[1]+q.dx[1]];
+    nx.setAttribute("opacity",Math.hypot(q.dx[0],q.dx[1])<1?0:1);nc.setAttribute("cx",t[0]);nc.setAttribute("cy",t[1]);nc.setAttribute("r",Math.abs(g[2]+q.dx[2]));ar([g[0],g[1]],t);nt.setAttribute("x",t[0]);nt.setAttribute("y",t[1]-Math.abs(g[2]+q.dx[2])-10);clab(g);
+    L(g);B(q.d.map(function(v){return Math.round(v*M);}),3,0.4);
+    G("vA").textContent=n+"回";G("vC").textContent=Math.round(g[2]*M)+" m";}
+  G("s").addEventListener("input",upd);upd();SC.init(13);})();
+</script>
+</body>
+</html>

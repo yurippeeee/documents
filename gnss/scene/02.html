@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3つのステップで、緯度・経度・高さを求める</title>
+<link rel="stylesheet" href="scene.css?v=1796895926">
+</head>
+<body>
+<main>
+<header><div class="hd"><span class="chap">はじめに 2/2</span><h1>3つのステップで、緯度・経度・高さを求める</h1></div></header>
+<p class="lead">位置が求まるまでの流れは大きく3段階です。それぞれの箱や矢印を押すと、対応する解説へ移動できます。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="3つのステップで、緯度・経度・高さを求める">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g id="pic"></g>
+
+</svg>
+<input id="s" type="range" min="1" max="4" step="1" value="1" aria-label="手順の段">
+</main>
+<script src="scene.js?v=1796895926"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),n=1,VER=(document.querySelector("script[src^='scene.js']").getAttribute("src").split("v=")[1]||""),Y=300,W=150,X=[30,236,442,620],XW=[150,150,150,150];
+  function go(k){return String(k).padStart(2,"0")+".html?t="+Date.now();}
+  // 求まる量の箱: [名前, 説明, 移動先の図, 上に描く絵]
+  var BX=[
+   ["届く時間","",3,function(g){el("line",{x1:-44,y1:-12,x2:44,y2:12,stroke:"var(--ink)","stroke-width":1.2},g);el("rect",{x:-52,y:-17,width:14,height:10,rx:2,class:"thin",stroke:"var(--ink)"},g);el("circle",{cx:0,cy:0,r:4,fill:"var(--analog)"},g);el("circle",{cx:44,cy:12,r:4,fill:"var(--out)"},g);}],
+   ["衛星までの距離","",4,function(g){el("line",{x1:-44,y1:0,x2:44,y2:0,stroke:"var(--digital)","stroke-width":2},g);el("path",{d:"M-44,-8v16M44,-8v16",class:"thin",stroke:"var(--digital)","stroke-width":2},g);}],
+   ["受信機の位置","",22,function(g){[[-19,9,23],[17,12,21],[2,-17,22]].forEach(function(c){el("circle",{cx:c[0],cy:c[1],r:c[2],class:"thin",stroke:"var(--digital)","stroke-opacity":.8},g);});el("circle",{cx:0,cy:2,r:4,fill:"var(--out)"},g);}],
+   ["緯度・経度・高さ","",1,function(g){el("ellipse",{cx:0,cy:4,rx:36,ry:26,class:"thin",stroke:"var(--ink)"},g);el("path",{d:"M-36,4H36M0,-22V30",class:"thin",stroke:"var(--line)"},g);el("line",{x1:4,y1:6,x2:30,y2:-24,stroke:"var(--out)","stroke-width":2},g);el("circle",{cx:30,cy:-24,r:4,fill:"var(--out)"},g);}]],
+  // 箱と箱の間の処理: [名前, 説明, 移動先の図]
+   AR=[["速さを掛ける","",3],
+       ["4機で解く","",7],
+       ["変換する","",23]],
+   bx=[],tx=[],ic=[],at=[],al=[],dg=el("g",{filter:"url(#glow)"},pg);
+  X=[24,222,430,618];XW=[112,138,124,158];
+  BX.forEach(function(b,i){var a=el("a",{href:go(b[2]),class:"hit"},pg),cx=X[i]+XW[i]/2,g=el("g",{transform:"translate("+cx+","+(Y-80)+")"},a);
+    el("rect",{x:X[i],y:Y-130,width:XW[i],height:176,fill:"transparent"},a);b[3](g);ic.push(g);
+    bx.push(el("rect",{x:X[i],y:Y,width:XW[i],height:46,rx:8,fill:"var(--bg)","stroke-width":1.6},a));tx.push(el("text",{x:cx,y:Y+29,"text-anchor":"middle",class:"val",style:"stroke:none;font-size:16px"},a,b[0]));});
+  AR.forEach(function(r,i){var x1=X[i]+XW[i],x2=X[i+1],a=el("a",{href:go(r[2]),class:"hit"},pg),cx=(x1+x2)/2;
+    el("rect",{x:x1,y:Y+46,width:x2-x1+60,height:70,fill:"transparent",transform:"translate(-30,0)"},a);
+    al.push(el("path",{d:"M"+(x1+6)+","+(Y+23)+"H"+(x2-8)+"M"+(x2-16)+","+(Y+16)+"l8,7l-8,7",class:"thin","stroke-width":1.6},a));
+    el("line",{x1:cx,y1:Y+30,x2:cx,y2:Y+70,stroke:"var(--line)"},a);at.push(el("text",{x:cx,y:Y+88,"text-anchor":"middle",class:"val",style:"font-size:15px"},a,r[0]));
+    SC.flow(dg,[x1,Y+23],[x2,Y+23],function(){return n===i+2;},2,"var(--out)");});
+  function col(k){return k===n?"var(--out)":k<n?"var(--digital)":"var(--line)";}
+  function upd(){n=+G("s").value;
+    bx.forEach(function(b,i){b.setAttribute("stroke",col(i+1));tx[i].style.fill=i+1===n?"var(--out)":i+1<n?"var(--ink)":"var(--dim)";ic[i].setAttribute("opacity",i+1===n?1:i+1<n?.65:.3);});
+    al.forEach(function(p,i){p.setAttribute("stroke",col(i+2));at[i].style.fill=i+2===n?"var(--out)":i+2<n?"var(--ink)":"var(--dim)";});}
+  G("s").addEventListener("input",upd);upd();SC.init(2);})();
+</script>
+</body>
+</html>

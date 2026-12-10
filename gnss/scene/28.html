@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>残差の二乗和が最小になる円を選ぶ（最小二乗法）</title>
+<link rel="stylesheet" href="scene.css?v=1796895926">
+</head>
+<body>
+<main>
+<header><div class="hd"><span class="chap">5. ノイズ対策（最小二乗法） 3/4</span><h1>残差の二乗和が最小になる円を選ぶ（最小二乗法）</h1></div></header>
+<p class="lead">すべての残差を0にできないときは、各衛星の残差を二乗して足した値が最も小さくなる円を答えにします。これが最小二乗法です。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="残差の二乗和が最小になる円を選ぶ（最小二乗法）">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><g id="pic" transform="translate(80,4) scale(0.8)"></g></g>
+  <text x="24" y="462">残差の二乗の合計</text><text id="vJ" class="val" x="24" y="486" style="fill:var(--gap)"></text>
+  <text x="776" y="462" text-anchor="end">合計の最小値</text><text id="vM" class="val" x="776" y="486" text-anchor="end" style="fill:var(--gap)"></text>
+</svg>
+<input id="s" type="range" min="-40" max="40" step="2" value="28" aria-label="仮の円の中心">
+<div id="fx" data-tex="\Delta\rho_1\times\Delta\rho_1+\Delta\rho_2\times\Delta\rho_2+\cdots+\Delta\rho_5\times\Delta\rho_5"></div>
+<div id="fl"><ul><li>$\Delta\rho_i$：残差</li></ul></div>
+<div id="calc"></div>
+</main>
+<script src="scene.js?v=1796895926"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,W=SC.sky(G("pic")),par=G("pic").parentNode,B=SC.bars(par,22,268,"残差","Δρ","var(--gap)"),n=5,rh=W.rho(0),eL=W.solve(rh,n);
+  function J(dx){return W.res([eL[0]+dx,eL[1],eL[2]],rh,n).map(function(v){return Math.round(v*W.M);});}
+  function sum(r){return r.reduce(function(a,v){return a+v*v;},0);}
+  // 左上のグラフ: 横が仮の円の中心の位置、縦が残差の二乗の合計
+  var GX=30,GY=24,GW=170,GH=96,mx=Math.max(sum(J(-40)),sum(J(40))),d="";for(var x=-40;x<=40;x+=2)d+=(d?"L":"M")+(GX+(x+40)/80*GW).toFixed(1)+","+(GY+GH-sum(J(x))/mx*GH).toFixed(1);
+  el("rect",{x:GX-10,y:GY-12,width:GW+20,height:GH+40,rx:8,fill:"var(--bg)","fill-opacity":.86},par);el("text",{x:GX+GW/2,y:GY+2,"text-anchor":"middle",style:"font-size:12px;fill:var(--gap)"},par,"残差の二乗の合計");el("text",{x:GX+GW/2,y:GY+GH+16,"text-anchor":"middle",style:"font-size:12px"},par,"円の中心の位置（左 ← → 右）");el("path",{d:"M"+GX+","+(GY+GH)+"h"+GW,stroke:"var(--line)"},par);
+  el("path",{d:d,class:"thin",stroke:"var(--gap)","stroke-width":1.8},par);var gd=el("circle",{r:5,fill:"var(--gap)"},par);
+  function upd(){var dx=+G("s").value,e=[eL[0]+dx,eL[1],eL[2]],r=J(dx),s=sum(r),h="";W.circles(rh,n);W.show(e,rh,n);B(r,n,4);
+    gd.setAttribute("cx",GX+(dx+40)/80*GW);gd.setAttribute("cy",GY+GH-s/mx*GH);
+    r.forEach(function(v,i){var t=(v<0?"−":"+")+Math.abs(v);h+="<div>"+W.N[i]+" <b class=\"a\">"+t+"</b> × <b class=\"a\">"+t+"</b> = <b>"+v*v+"</b></div>";});
+    G("calc").innerHTML=h+"<div>合計 <b class=\"a\">"+s+"</b></div>";G("vJ").textContent=s;G("vM").textContent=sum(J(0));}
+  G("s").addEventListener("input",upd);upd();SC.init(28);})();
+</script>
+</body>
+</html>
