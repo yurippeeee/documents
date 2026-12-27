@@ -9,7 +9,7 @@
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="assets/common.js?v=20261227"></script>
-<script defer src="assets/demos/ch03.js?v=20261227d"></script>
+<script defer src="assets/demos/ch03.js?v=20261227e"></script>
 </head>
 <body>
 <div class="progress-bar"></div>
@@ -41,24 +41,16 @@
 
   <!-- Section 1 -->
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>素数 $p$ の世界 $\mathrm{GF}(p)$ — 0以外ぜんぶで割り算できる</h2>
-    <p>$p$ が素数なら、$1$ から $p-1$ までのどの数も $p$ と互いに素（$\gcd(b, p)=1$）なので、<strong>0以外の全員がただ1つの逆元 $b^{-1}$ を持ちます</strong>。まずは四則演算と全逆元ペアを触って確かめてみましょう。</p>
+    <h2><span class="sn">01</span>素数 $p$ なら「穴のない逆元ボード」になる — $\mathrm{GF}(p)$ の四則演算</h2>
+    <p>第2章のケーリー表で見た通り、法 $m$ が<strong>素数</strong>のときだけ、$1$ から $m-1$ のすべての数に「掛け算の逆元（掛けると 1 になる相棒）」が存在します。下のボードで法 $m$ のスライダーを動かし、<strong>素数のときだけ赤い「なし ✗」が1つもなくなり、どんな割り算 $a \div b$ も必ず計算できる</strong>ことを確かめてみましょう。</p>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">GF(p) 四則演算 ＆ 全逆元ボード</span></div>
-      <p class="lab-desc">素数 p と a, b を動かしてみてください。0以外のすべての要素が漏れなく逆元ペアを組んでいる様子が見えます。</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">素数 vs 合成数：掛け算の逆元ボード ＆ 四則演算</span></div>
+      <p class="lab-desc">法 m のスライダーを 2〜17 で動かしてみてください。合成数では赤い穴（割り算できない数）が開き、素数（2, 3, 5, 7, 11, 13, 17）の瞬間だけ全カードが緑に揃って GF(p) になります！</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
-        <div class="fctrl"><label>素数 p</label>
-          <select id="l31-p">
-            <option value="5">p = 5</option>
-            <option value="7" selected>p = 7</option>
-            <option value="11">p = 11</option>
-            <option value="13">p = 13</option>
-            <option value="17">p = 17</option>
-          </select>
-        </div>
-        <div class="fctrl"><label>数 a<b id="l31-av">3</b></label><input id="l31-a" type="range" min="0" max="6" value="3"></div>
-        <div class="fctrl"><label>数 b<b id="l31-bv">5</b></label><input id="l31-b" type="range" min="0" max="6" value="5"></div>
+        <div class="fctrl"><label>法 m（時計の目盛り）<b id="l31-mv">7（素数）</b></label><input id="l31-p" type="range" min="2" max="17" value="7"></div>
+        <div class="fctrl"><label>割られる数 a<b id="l31-av">3</b></label><input id="l31-a" type="range" min="0" max="6" value="3"></div>
+        <div class="fctrl"><label>割る数 b<b id="l31-bv">5</b></label><input id="l31-b" type="range" min="1" max="6" value="5"></div>
       </div>
       <div class="lab-stage" id="l31-invs"></div>
       <div class="lab-out" id="l31-out"></div>

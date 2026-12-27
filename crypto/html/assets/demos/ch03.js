@@ -1,44 +1,65 @@
 // Chapter 03 Interactive Labs: GF(p) Inverse & Discrete Log Star Graph
 (function(){
-  // --- LAB 1: GF(p) Four-Operation & Inverse Explorer ---
+  // --- LAB 1: Prime vs Composite Multiplicative Inverse Board & Four Operations ---
+  (function(){
   var l1Out = document.getElementById('l31-out');
   if (l1Out) {
     var selP = document.getElementById('l31-p'), selA = document.getElementById('l31-a'), selB = document.getElementById('l31-b');
-    var vA = document.getElementById('l31-av'), vB = document.getElementById('l31-bv'), invBox = document.getElementById('l31-invs');
+    var vM = document.getElementById('l31-mv'), vA = document.getElementById('l31-av'), vB = document.getElementById('l31-bv'), invBox = document.getElementById('l31-invs');
+
+    function modInv(x, m){
+      var eg = CV.egcd(x, m);
+      return eg.g === 1 ? CV.mod(eg.x, m) : null;
+    }
 
     function upd(){
-      var p = +selP.value;
-      selA.max = p - 1; selB.max = p - 1;
-      if (+selA.value >= p) selA.value = Math.min(3, p - 1);
-      if (+selB.value >= p) selB.value = Math.min(2, p - 1);
+      var m = +selP.value;
+      var prime = CV.isPrime(m);
+      if (vM) vM.textContent = m + (prime ? '（素数 → GF(' + m + ')）' : '（合成数 → 穴あり）');
+      selA.max = m - 1;
+      selB.max = m - 1;
+      if (+selA.value >= m) selA.value = Math.min(3, m - 1);
+      if (+selB.value >= m) selB.value = Math.max(1, Math.min(5, m - 1));
       var a = +selA.value, b = +selB.value;
       vA.textContent = a; vB.textContent = b;
 
-      var add = (a + b) % p, sub = CV.mod(a - b, p), mul = (a * b) % p;
-      var bInv = b === 0 ? null : CV.modPow(b, p - 2, p);
-      var div = bInv === null ? '定義不可（0除算）' : ((a * bInv) % p) + '  （' + a + ' × ' + b + '⁻¹ = ' + a + ' × ' + bInv + '）';
+      var add = (a + b) % m, sub = CV.mod(a - b, m), mul = (a * b) % m;
+      var bInv = modInv(b, m);
 
-      // Build inverse pairs grid
-      var html = '<div style="display:flex;flex-wrap:wrap;gap:6px">';
-      for (var x = 1; x < p; x++) {
-        var xi = CV.modPow(x, p - 2, p);
-        var hl = (x === b || x === bInv) ? 'border-color:var(--accent);background:var(--accent-soft)' : '';
-        html += '<div style="padding:.35rem .55rem;border-radius:8px;border:1px solid var(--line);font-family:var(--mono);font-size:.8rem;' + hl + '">' + x + '<sup>−1</sup> = <b>' + xi + '</b></div>';
+      var okCount = 0;
+      var html = '<div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">1〜' + (m - 1) + ' それぞれの「掛けると 1 になる相棒（掛け算の逆元）」一覧（黄枠＝いま選んだ割る数 b=' + b + '）</div>';
+      html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px">';
+      for (var x = 1; x < m; x++) {
+        var xi = modInv(x, m);
+        var has = xi !== null;
+        if (has) okCount++;
+        var isB = (x === b);
+        var bd = isB ? 'var(--amber)' : (has ? 'var(--accent)' : 'var(--rose)');
+        var bg = isB ? 'var(--amber-soft)' : (has ? 'var(--accent-soft)' : 'var(--rose-soft)');
+        var body = has
+          ? '<div style="font-size:.95rem;font-weight:800;color:' + (isB ? 'var(--amber)' : 'var(--accent)') + '">' + x + ' × ' + xi + ' ≡ 1</div><div style="font-size:.7rem;color:var(--muted)">逆元 ＝ ' + xi + ' ✓</div>'
+          : '<div style="font-size:.92rem;font-weight:800;color:var(--rose)">' + x + ' × ? ✗</div><div style="font-size:.7rem;color:var(--rose)">逆元なし</div>';
+        html += '<div style="padding:.4rem .45rem;border-radius:9px;border:1.6px solid ' + bd + ';background:' + bg + ';font-family:var(--mono);text-align:center">' + body + '</div>';
       }
       html += '</div>';
       invBox.innerHTML = html;
 
-      l1Out.innerHTML =
-        'GF(' + p + ') での四則演算: ' +
-        '<b>' + a + ' + ' + b + ' = <span class="hi">' + add + '</span></b> ／ ' +
-        '<b>' + a + ' − ' + b + ' = <span class="hi">' + sub + '</span></b> ／ ' +
-        '<b>' + a + ' × ' + b + ' = <span class="hi">' + mul + '</span></b><br>' +
-        '割り算 <b>' + a + ' ÷ ' + b + ' = <span class="am">' + div + '</span></b>' +
-        (b !== 0 ? '<br>フェルマーの小定理による逆元: ' + b + '<sup>' + (p - 2) + '</sup> mod ' + p + ' = <b>' + bInv + '</b>' : '');
+      var statusBadge = prime
+        ? '<span class="ok">★ 法 ' + m + ' は素数！</span> 0以外の全 ' + (m - 1) + ' 個に逆元があり（穴 0）、完全な有限体 <b>GF(' + m + ')</b> になります。'
+        : '<span class="warn">✗ 法 ' + m + ' は合成数！</span> 逆元があるのは ' + okCount + ' / ' + (m - 1) + ' 個だけ（赤い ' + (m - 1 - okCount) + ' 個は割り算不可 → 体になれない）。';
+
+      var divLine = bInv !== null
+        ? '割り算 <b>' + a + ' ÷ ' + b + '</b> ＝ ' + a + ' × (' + b + 'の逆元 ' + bInv + ') ＝ ' + (a * bInv) + ' ≡ <span class="hi">' + ((a * bInv) % m) + ' (mod ' + m + ')</span>'
+        : '割り算 <b>' + a + ' ÷ ' + b + '</b> ＝ <span class="warn">計算不可！（b = ' + b + ' には掛け算の逆元がありません）</span>';
+
+      l1Out.innerHTML = statusBadge + '<br>' +
+        '＋・−・×: <b>' + a + '+' + b + '≡' + add + '</b> ／ <b>' + a + '−' + b + '≡' + sub + '</b> ／ <b>' + a + '×' + b + '≡' + mul + '</b> (mod ' + m + ')<br>' +
+        divLine;
     }
     [selP, selA, selB].forEach(function(el){ el.addEventListener('input', upd); });
     upd();
   }
+  })();
 
   // --- LAB 2: Primitive Element & Discrete Log Orbit ---
   var orbCanvas = document.getElementById('l32-canvas');
