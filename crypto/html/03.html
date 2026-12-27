@@ -8,8 +8,9 @@
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
 <script defer src="assets/common.js?v=20261227"></script>
-<script defer src="assets/demos/ch03.js?v=20261227e"></script>
+<script defer src="assets/demos/ch03.js?v=20261227g"></script>
 </head>
 <body>
 <div class="progress-bar"></div>
@@ -109,16 +110,28 @@
   <!-- Section 3: Lagrange -> Fermat (Natural answer to Section 2's mystery!) -->
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>なぜ周期は必ず $p-1$ の約数だけ？ — ラグランジュの定理とフェルマーの小定理</h2>
-    <p>いま見つけた「mod 17（全16個）では周期が 1, 2, 4, 8, 16 しか出ない」という謎は、<strong>正16角形の回転</strong>に置き換えると一発で解けます！</p>
-    <p>原始元 $g=3$ は「+1目盛りずつ回転（16回で1周）」に対応し、$g=4 \equiv 3^{12}$ は「+4目盛りずつ回転（4回で1周）」に対応しています。つまり $\mathrm{GF}(p)$ の掛け算の群は、<strong>正 $(p-1)$ 角形を一定の角度でぐるっと回す回転群とまったく同じ構造</strong>なのです！</p>
+    <p>いま見つけた「mod 17（0以外の16個）では周期が 1, 2, 4, 8, 16 しか出ない」という謎は、<strong>正16角形の回転</strong>に並べ替えると一発で解けます！</p>
+    <p>mod 17 の 16個の数を、原始元 $3$ のべき乗の順番（$3^0=1,\; 3^1=3,\; 3^2=9,\; 3^3=10,\; 3^4=13,\; \dots,\; 3^{12}=4,\; \dots,\; 3^{15}=6$）に正16角形の16個の目盛りへぐるっと配置します。</p>
+    <ul>
+      <li><strong>$3 (=3^1)$ を掛ける</strong> ＝ 指数に $+1$ ＝ 正16角形を <strong>$+1$ 目盛り回転</strong>（16回で1周）</li>
+      <li><strong>$13 (=3^4)$ を掛ける</strong> ＝ 指数に $+4$ ＝ 正16角形を <strong>$+4$ 目盛り回転</strong>（4回で1周：$1 \to 13 \to 16 \to 4 \to 1$）</li>
+      <li><strong>$4 (=3^{12})$ を掛ける</strong> ＝ 指数に $+12$ ＝ 正16角形を <strong>$+12$ 目盛り回転</strong>（4回で1周：$1 \to 4 \to 16 \to 13 \to 1$）</li>
+    </ul>
+    <p>このように、<strong>「掛け算の繰り返し」は「正 $(p-1)$ 角形を一定の目盛りずつ回す回転」とまったく同じ構造</strong>になります。下のラボで、外周に並んだ <code>mod 17 の値</code> と <code>回転目盛り</code> がぴったり対応する様子を回して確かめてみてください！</p>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">正多角形の回転群アニメ ＆ ラグランジュの定理ビジュアライザ</span></div>
-      <p class="lab-desc">初期設定はさっきの mod 17（0以外は16個＝正16角形）の g=4（周期4）と同じです。「↻ 回転する」を押して、図形が元の形にぴったり重なる回転の周期が、必ず頂点数 n の約数になる理由を体感してください！</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">正16角形の回転 ＝ mod 17 の掛け算（ラグランジュの定理）</span></div>
+      <p class="lab-desc">n = 16 のとき、外周に <strong>「指数目盛り（mod 17の値）」</strong> を並べています。下のボタン（×3, ×13, ×4, ×16）を押して「↻ 回転する」を動かすと、掛け算のループがそのまま図形の回転になります！</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.7rem">
+        <button class="lbtn rot-preset" data-n="16" data-k="1">×3 (=3¹)：+1目盛り（周期16）</button>
+        <button class="lbtn rot-preset" data-n="16" data-k="4">×13 (=3⁴)：+4目盛り（周期4）</button>
+        <button class="lbtn rot-preset" data-n="16" data-k="12">×4 (=3¹²)：+12目盛り（周期4）</button>
+        <button class="lbtn rot-preset" data-n="16" data-k="8">×16 (=3⁸)：+8目盛り（周期2）</button>
+      </div>
       <div class="lab-stage"><canvas id="l33-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>群のサイズ n（= p−1）<b id="l33-nv">16</b></label><input id="l33-n" type="range" min="4" max="16" value="16"></div>
-        <div class="fctrl"><label>1回の回転量 k<b id="l33-sv">4</b></label><input id="l33-step" type="range" min="1" max="15" value="4"></div>
+        <div class="fctrl"><label>1回の回転量 k（掛け算の指数）<b id="l33-sv">4</b></label><input id="l33-step" type="range" min="1" max="15" value="4"></div>
         <button class="lbtn primary" id="l33-rot">↻ 回転する</button>
         <button class="lbtn" id="l33-reset">リセット</button>
       </div>

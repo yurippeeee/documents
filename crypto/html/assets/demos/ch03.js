@@ -157,7 +157,7 @@
     drawOrbit();
   }
 
-  // --- LAB 3: Polygon Rotation Group & Lagrange's Theorem (moved from Ch 02, defaults to n=16 matching GF(17)*) ---
+  // --- LAB 3: Polygon Rotation Group = GF(17)* Multiplication & Lagrange's Theorem ---
   (function(){
   var polyCanvas = document.getElementById('l33-canvas');
   if (polyCanvas) {
@@ -165,32 +165,40 @@
     var vN2 = document.getElementById('l33-nv'), vStep = document.getElementById('l33-sv'), out3 = document.getElementById('l33-out');
     var curRot = 0, dispRot = 0, animId = null;
 
+    // Precompute 3^e mod 17 for e = 0..15 (used when n === 16 to show exact isomorphism with GF(17)*!)
+    var gf17 = [];
+    for (var e = 0; e < 16; e++) gf17.push(CV.modPow(3, e, 17));
+
     function drawPoly(rotFloat, arcFrom, arcTo){
       var n = +selN2.value, step = +selStep.value % n;
-      vN2.textContent = n; vStep.textContent = step;
+      var isGF17 = (n === 16);
+      vN2.textContent = n + (isGF17 ? '（GF(17)の0以外）' : '');
+      vStep.textContent = '+' + step + (isGF17 ? '（×' + gf17[step] + ' = 3^' + step + '）' : '');
       var sub = [], x = 0;
       do { sub.push(x); x = (x + step) % n; } while (x !== 0 && sub.length <= n);
 
-      var ctx = CV.setupCanvas(polyCanvas, 640, 285);
+      var ctx = CV.setupCanvas(polyCanvas, 640, 300);
       var bg = CV.css('--surface2'), ink = CV.css('--ink'), muted = CV.css('--muted'), line = CV.css('--line');
       var acc = CV.css('--accent'), amb = CV.css('--amber'), vio = CV.css('--violet');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, 640, 285);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 640, 300);
 
-      var cx = 160, cy = 144, R = 90;
+      var cx = 158, cy = 150, R = 82;
 
-      // Fixed reference ring & slot labels
-      ctx.beginPath(); ctx.arc(cx, cy, R + 18, 0, Math.PI * 2);
+      // Fixed reference ring & slot labels (when n=16, show mod 17 value clearly!)
+      ctx.beginPath(); ctx.arc(cx, cy, R + 16, 0, Math.PI * 2);
       ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
 
       for (var slot = 0; slot < n; slot++) {
         var sa = -Math.PI / 2 + (slot / n) * Math.PI * 2;
-        var sx = cx + Math.cos(sa) * (R + 24), sy = cy + Math.sin(sa) * (R + 24);
+        var radLbl = isGF17 ? (R + 34) : (R + 24);
+        var sx = cx + Math.cos(sa) * radLbl, sy = cy + Math.sin(sa) * radLbl;
         var inSub = sub.indexOf(slot) !== -1;
         ctx.fillStyle = inSub ? amb : muted;
-        ctx.font = (inSub ? '800 ' : '500 ') + '11px ' + CV.css('--mono');
+        ctx.font = (inSub ? '800 ' : '500 ') + (isGF17 ? '10.5px ' : '11px ') + CV.css('--mono');
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(slot), sx, sy);
-        var tx = cx + Math.cos(sa) * (R + 12), ty = cy + Math.sin(sa) * (R + 12);
+        var txt = isGF17 ? (slot + '(' + gf17[slot] + ')') : String(slot);
+        ctx.fillText(txt, sx, sy);
+        var tx = cx + Math.cos(sa) * (R + 11), ty = cy + Math.sin(sa) * (R + 11);
         ctx.beginPath(); ctx.arc(tx, ty, inSub ? 3.5 : 2, 0, Math.PI * 2);
         ctx.fillStyle = inSub ? amb : line; ctx.fill();
       }
@@ -208,7 +216,7 @@
       if (arcFrom !== undefined && arcTo !== undefined && Math.abs(arcTo - arcFrom) > 0.01) {
         var aStart = -Math.PI / 2 + (arcFrom / n) * Math.PI * 2;
         var aEnd = -Math.PI / 2 + (arcTo / n) * Math.PI * 2;
-        ctx.beginPath(); ctx.arc(cx, cy, R + 10, aStart, aEnd, false);
+        ctx.beginPath(); ctx.arc(cx, cy, R + 9, aStart, aEnd, false);
         ctx.strokeStyle = amb; ctx.lineWidth = 3; ctx.stroke();
       }
 
@@ -238,7 +246,7 @@
         ctx.beginPath();
         for (var j = 0; j < sub.length; j++) {
           var a1 = -Math.PI / 2 + (sub[j] / n) * Math.PI * 2;
-          var x1 = cx + Math.cos(a1) * (R * 0.52), y1 = cy + Math.sin(a1) * (R * 0.52);
+          var x1 = cx + Math.cos(a1) * (R * 0.5), y1 = cy + Math.sin(a1) * (R * 0.5);
           if (j === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
         }
         ctx.closePath();
@@ -248,46 +256,60 @@
       for (var k = 0; k < n; k++) {
         var a2 = -Math.PI / 2 + ((k + rotFloat) / n) * Math.PI * 2;
         var vx = cx + Math.cos(a2) * R, vy = cy + Math.sin(a2) * R;
-        ctx.beginPath(); ctx.arc(vx, vy, k === 0 ? 12 : 7.5, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(vx, vy, k === 0 ? 11.5 : 6.5, 0, Math.PI * 2);
         ctx.fillStyle = k === 0 ? amb : acc;
         ctx.fill();
         ctx.fillStyle = '#061314';
-        ctx.font = (k === 0 ? '800 11px ' : '700 9.5px ') + CV.css('--mono');
+        ctx.font = (k === 0 ? '800 10.5px ' : '700 8.5px ') + CV.css('--mono');
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(k === 0 ? '★' : String(k), vx, vy);
       }
 
-      var rx = 322;
+      var rx = 330;
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillStyle = ink; ctx.font = '700 15px ' + CV.css('--sans');
-      ctx.fillText('正 ' + n + ' 角形の回転群（位数 |G| = ' + n + '）', rx, 24);
+      ctx.fillStyle = ink; ctx.font = '800 14.5px ' + CV.css('--sans');
+      ctx.fillText(isGF17 ? '正16角形の回転 ＝ mod 17 の掛け算' : '正 ' + n + ' 角形の回転群（|G| = ' + n + '）', rx, 20);
 
       var degStep = (360 * step / n).toFixed(1).replace(/\.0$/, '');
-      ctx.fillStyle = muted; ctx.font = '600 12.5px ' + CV.css('--mono');
-      ctx.fillText('1回で +' + step + ' 目盛り（+' + degStep + '°）回転', rx, 52);
-      ctx.fillText('★印の頂点が着地できる位置:', rx, 76);
+      ctx.fillStyle = muted; ctx.font = '600 12px ' + CV.css('--mono');
+      ctx.fillText('1回で +' + step + ' 目盛り（+' + degStep + '°）回転' + (isGF17 ? ' ＝ ×' + gf17[step] : ''), rx, 46);
 
-      ctx.fillStyle = amb; ctx.font = '700 14.5px ' + CV.css('--mono');
-      ctx.fillText('{ ' + sub.join(', ') + ' }', rx, 100);
+      if (isGF17) {
+        var seqVals = sub.map(function(s){ return gf17[s]; }).concat([1]).join(' → ');
+        ctx.fillStyle = amb; ctx.font = '700 12.5px ' + CV.css('--mono');
+        ctx.fillText('掛け算の巡回: ' + seqVals, rx, 72);
+        ctx.fillStyle = muted; ctx.font = '600 11.5px ' + CV.css('--mono');
+        ctx.fillText('指数の目盛り: { ' + sub.join(', ') + ' }', rx, 94);
+      } else {
+        ctx.fillStyle = muted; ctx.font = '600 12px ' + CV.css('--mono');
+        ctx.fillText('★印の頂点が着地できる目盛り:', rx, 72);
+        ctx.fillStyle = amb; ctx.font = '700 13.5px ' + CV.css('--mono');
+        ctx.fillText('{ ' + sub.join(', ') + ' }', rx, 94);
+      }
 
-      ctx.fillStyle = ink; ctx.font = '700 14px ' + CV.css('--sans');
-      ctx.fillText('周期（部分群のサイズ |H|）= ' + sub.length, rx, 138);
+      ctx.fillStyle = ink; ctx.font = '700 13.5px ' + CV.css('--sans');
+      ctx.fillText('周期（部分群のサイズ |H|）= ' + sub.length, rx, 134);
 
-      ctx.fillStyle = acc; ctx.font = '700 15.5px ' + CV.css('--mono');
-      ctx.fillText('|G| ÷ |H| = ' + n + ' ÷ ' + sub.length + ' = ' + (n / sub.length) + '（ぴったり割り切れる！）', rx, 166);
+      ctx.fillStyle = acc; ctx.font = '800 15px ' + CV.css('--mono');
+      ctx.fillText('|G| ÷ |H| = ' + n + ' ÷ ' + sub.length + ' = ' + (n / sub.length) + '（約数！）', rx, 162);
 
-      var barW = 285, segW = barW / (n / sub.length);
+      var barW = 280, segW = barW / (n / sub.length);
       for (var s = 0; s < n / sub.length; s++) {
         ctx.fillStyle = s === 0 ? CV.css('--amber-soft') : CV.css('--violet-soft');
         ctx.strokeStyle = s === 0 ? amb : vio;
         ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(rx + s * segW, 206, segW - 4, 34, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = ink; ctx.font = '700 11px ' + CV.css('--mono');
+        ctx.beginPath(); ctx.roundRect(rx + s * segW, 200, segW - 4, 34, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = ink; ctx.font = '700 10.5px ' + CV.css('--mono');
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('サイズ ' + sub.length, rx + s * segW + (segW - 4) / 2, 223);
+        ctx.fillText('周期' + sub.length, rx + s * segW + (segW - 4) / 2, 217);
+      }
+      if (isGF17) {
+        ctx.textAlign = 'left'; ctx.fillStyle = muted; ctx.font = '500 11px ' + CV.css('--sans');
+        ctx.fillText('※外周ラベルは「指数(3^指数 mod 17)」を表示中', rx, 252);
       }
 
-      out3.innerHTML = '現在の回転：<b>+' + curRot + ' 目盛り（' + (360 * curRot / n).toFixed(0) + '°）</b> ／ 周期 <span class="am">' + sub.length + '</span> は必ず元のサイズ <span class="hi">' + n + '</span> の約数になる（<strong>ラグランジュの定理</strong>） → だから ' + n + ' 回繰り返すと必ず元の 0（掛け算なら 1）に戻る！';
+      var curExtra = isGF17 ? '（mod 17 の値 ＝ <b>3<sup>' + curRot + '</sup> ≡ ' + gf17[curRot] + '</b>）' : '';
+      out3.innerHTML = '現在の★位置：目盛り <b>' + curRot + '</b>' + curExtra + ' ／ 周期 <span class="am">' + sub.length + '</span> は必ず元のサイズ <span class="hi">' + n + '</span> の約数（<strong>ラグランジュの定理</strong>） → だから ' + n + ' 回繰り返すと必ず元の 0（掛け算なら <b>1</b>）に戻ります！';
     }
 
     function animateRotate(delta){
@@ -308,6 +330,17 @@
 
     document.getElementById('l33-rot').addEventListener('click', function(){ animateRotate(+selStep.value); });
     document.getElementById('l33-reset').addEventListener('click', function(){ if (animId) cancelAnimationFrame(animId); curRot = 0; dispRot = 0; drawPoly(0); });
+    document.querySelectorAll('.rot-preset').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if (animId) cancelAnimationFrame(animId);
+        var nn = +btn.getAttribute('data-n'), kk = +btn.getAttribute('data-k');
+        selN2.value = String(nn);
+        selStep.max = String(nn - 1);
+        selStep.value = String(kk);
+        curRot = 0; dispRot = 0;
+        drawPoly(0);
+      });
+    });
     selN2.addEventListener('input', function(){
       if (animId) cancelAnimationFrame(animId);
       curRot = 0; dispRot = 0;
