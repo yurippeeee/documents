@@ -9,7 +9,7 @@
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="assets/common.js?v=20261227"></script>
-<script defer src="assets/demos/ch03.js?v=20261227"></script>
+<script defer src="assets/demos/ch03.js?v=20261227d"></script>
 </head>
 <body>
 <div class="progress-bar"></div>
@@ -29,23 +29,20 @@
       <span class="badge">CH 03 / 18</span>
     </div>
     <h1 class="ch-title">有限体 GF(p)</h1>
-    <p class="ch-lead">素数 $p$ 個の数だけで作る体 <strong>$\mathrm{GF}(p)$</strong> には、驚くべき2つの性質があります。① 0以外の数は $p-1$ 乗すると必ず 1 に戻ること（<strong>フェルマーの小定理</strong>）、② たった1つの数のべき乗だけで全要素をランダムに巡回できること（<strong>原始元と離散対数</strong>）です。</p>
+    <p class="ch-lead">前章で、法が<strong>素数 $p$</strong> のときだけ 0 以外のすべての数で割り算できる「体 $\mathrm{GF}(p)$」になることがわかりました。この章では $\mathrm{GF}(p)$ の中で<strong>同じ数を何度も掛け続けると何が起きるか</strong>を実験し、そこから<strong>離散対数・ラグランジュの定理・フェルマーの小定理</strong>を一本道で導きます。</p>
   </div>
 
   <nav class="toc-strip">
-    <a href="#s1">1. フェルマーの小定理と全逆元ボード</a>
-    <a href="#s2">2. 原始元 vs 非原始元の同条件比較</a>
-    <a href="#s3">3. 原始元オービットと離散対数</a>
+    <a href="#s1">1. 0以外ぜんぶで割れる世界 GF(p)</a>
+    <a href="#s2">2. 掛け続けると現れる周期（原始元と離散対数）</a>
+    <a href="#s3">3. なぜ周期は約数だけ？（ラグランジュ → フェルマー）</a>
     <a href="#s4">4. なぜ GF(p) だけでは足りないか</a>
   </nav>
 
+  <!-- Section 1 -->
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>0以外ぜんぶで割れる世界と「フェルマーの小定理」</h2>
-    <p>素数 $p$ の世界では、0以外の要素 $1, 2, \dots, p-1$（計 $p-1$ 個）が掛け算の群を作ります。前章の<strong>ラグランジュの定理</strong>により、どの数 $a$ を選んでも「1に戻るまでの回数」は必ず $p-1$ の約数になるため、$p-1$ 乗すれば例外なく 1 に戻ります！</p>
-    <div class="math-card">
-      <div class="mlabel">フェルマーの小定理 → そのまま逆元の公式になる</div>
-      $$a^{p-1} \equiv 1 \pmod p \quad \Longrightarrow \quad a \cdot \underbrace{a^{p-2}}_{a^{-1}} \equiv 1 \pmod p$$
-    </div>
+    <h2><span class="sn">01</span>素数 $p$ の世界 $\mathrm{GF}(p)$ — 0以外ぜんぶで割り算できる</h2>
+    <p>$p$ が素数なら、$1$ から $p-1$ までのどの数も $p$ と互いに素（$\gcd(b, p)=1$）なので、<strong>0以外の全員がただ1つの逆元 $b^{-1}$ を持ちます</strong>。まずは四則演算と全逆元ペアを触って確かめてみましょう。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">GF(p) 四則演算 ＆ 全逆元ボード</span></div>
@@ -68,13 +65,14 @@
     </div>
   </section>
 
+  <!-- Section 2 -->
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>同じ mod 17 で比較：原始元（g=3）vs 非原始元（g=4）</h2>
-    <p>ある数 $g$ を1乗・2乗・3乗…と掛け続けると、<strong>$g$ の選び方によって「世界全体を一周できるか」「狭いループに閉じ込められるか」が真っ二つに分かれます</strong>。同じ mod 17 で見比べてみましょう。</p>
+    <h2><span class="sn">02</span>同じ数を掛け続けると現れる「周期」と「カオス」</h2>
+    <p>ここからが $\mathrm{GF}(p)$ の面白いところです。ある数 $g$ を選んで $g^1, g^2, g^3, \dots$ と掛け続けると、有限個しかないのでいつか必ず 1 に戻ってループします。同じ <strong>mod 17（0以外は 16個）</strong>で、<code>g = 3</code> と <code>g = 4</code> を並べて比べてみましょう。</p>
 
     <figure class="vis">
       <svg viewBox="0 0 720 185">
-        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ条件（mod 17）で、g¹, g², g³, … を計算し続けた結果</text>
+        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ条件（mod 17・全16個）で、g¹, g², g³, … を計算し続けた結果</text>
 
         <rect x="16" y="42" width="688" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
         <text x="34" y="67" fill="var(--accent)" font-weight="800" font-size="13.5">g = 3（原始元 ★）</text>
@@ -84,19 +82,17 @@
         <rect x="16" y="112" width="688" height="58" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
         <text x="34" y="137" fill="var(--amber)" font-weight="800" font-size="13.5">g = 4（非原始元）</text>
         <text x="34" y="158" fill="var(--muted)" font-size="11.5">周期 4（すぐ戻る）</text>
-        <text x="190" y="146" fill="var(--ink)" font-family="var(--mono)" font-size="12.5">4 → 16 → 13 → <tspan fill="var(--amber)" font-weight="800">1</tspan> → 4 → 16 → 13 → 1 …（4個しか出ない）</text>
+        <text x="190" y="146" fill="var(--ink)" font-family="var(--mono)" font-size="12.5">4 → 16 → 13 → <tspan fill="var(--amber)" font-weight="800">1</tspan> → 4 → 16 → 13 → 1 …（4個だけでループ）</text>
       </svg>
-      <figcaption>全要素を1回ずつ訪問する数（g=3）を「原始元」と呼びます。しかも登場順がランダムに激しく跳ね回ることに注目してください！</figcaption>
+      <figcaption>全要素を1回ずつ訪問する数（g=3）を「原始元」と呼びます。さらに登場する順番がランダムに激しく跳ね回ります！</figcaption>
     </figure>
-  </section>
 
-  <section class="sec" id="s3">
-    <h2><span class="sn">03</span>原始元オービットと「離散対数問題」のカオス</h2>
-    <p>下のラボで右側の棒グラフを見てください。$x$ を 1 増やすだけで $y = g^x \bmod p$ の値がデタラメに跳ね上がります。これが「順方向（$x \to y$）は一瞬なのに、逆方向（$y \to x$）は総当たりするしかない」<strong>離散対数問題（DLP）</strong>の正体で、第17章の鍵交換の安全性の源になります。</p>
+    <p>下のラボで右側の棒グラフを見てください。指数 $x$ を 1 増やしただけで $y = g^x \bmod p$ の高さがサイコロのように跳ね回ります。このため巨大な $p$ では「$x \to y$ は一瞬だが、$y \to x$ の逆算は事実上不可能」になります（<strong>離散対数問題</strong>：第17章の暗号の安全性の源！）。</p>
+    <p>同時に、<strong>底 $g$ を 1〜16 のどれに変えても、周期（位数）が 1, 2, 4, 8, 16 のどれかにしかならない</strong>ことにも注目してみてください。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">原始元オービット ＆ 離散対数カオス体験</span></div>
-      <p class="lab-desc">「▶ 1ステップ進める」でべき乗の軌跡を1本ずつ伸ばしたり、底 g を 3（原始元）と 4（非原始元）で切り替えて比べてみてください。</p>
+      <p class="lab-desc">底 g のスライダーを 1〜16 でいろいろ変えてみてください。周期が 3 や 5 や 7 になることは絶対にありません——なぜでしょうか？</p>
       <div class="lab-stage"><canvas id="l32-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>素数 p</label>
@@ -116,6 +112,36 @@
     </div>
   </section>
 
+  <!-- Section 3: Lagrange -> Fermat (Natural answer to Section 2's mystery!) -->
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>なぜ周期は必ず $p-1$ の約数だけ？ — ラグランジュの定理とフェルマーの小定理</h2>
+    <p>いま見つけた「mod 17（全16個）では周期が 1, 2, 4, 8, 16 しか出ない」という謎は、<strong>正16角形の回転</strong>に置き換えると一発で解けます！</p>
+    <p>原始元 $g=3$ は「+1目盛りずつ回転（16回で1周）」に対応し、$g=4 \equiv 3^{12}$ は「+4目盛りずつ回転（4回で1周）」に対応しています。つまり $\mathrm{GF}(p)$ の掛け算の群は、<strong>正 $(p-1)$ 角形を一定の角度でぐるっと回す回転群とまったく同じ構造</strong>なのです！</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">正多角形の回転群アニメ ＆ ラグランジュの定理ビジュアライザ</span></div>
+      <p class="lab-desc">初期設定はさっきの mod 17（0以外は16個＝正16角形）の g=4（周期4）と同じです。「↻ 回転する」を押して、図形が元の形にぴったり重なる回転の周期が、必ず頂点数 n の約数になる理由を体感してください！</p>
+      <div class="lab-stage"><canvas id="l33-canvas"></canvas></div>
+      <div class="lab-ctrls">
+        <div class="fctrl"><label>群のサイズ n（= p−1）<b id="l33-nv">16</b></label><input id="l33-n" type="range" min="4" max="16" value="16"></div>
+        <div class="fctrl"><label>1回の回転量 k<b id="l33-sv">4</b></label><input id="l33-step" type="range" min="1" max="15" value="4"></div>
+        <button class="lbtn primary" id="l33-rot">↻ 回転する</button>
+        <button class="lbtn" id="l33-reset">リセット</button>
+      </div>
+      <div class="lab-out" id="l33-out"></div>
+    </div>
+
+    <p>この「部分群のサイズ（周期）$|H|$ は、必ず元の群のサイズ $|G|$ をぴったり割り切る」という法則が<strong>ラグランジュの定理</strong>です。</p>
+    <p>そして、周期が必ず $p-1$ の約数なら、<strong>どの数 $a$ でもちょうど $p-1$ 乗すれば（何周かして）例外なく 1 に戻ります</strong>！ これが有名な<strong>フェルマーの小定理</strong>であり、そこから逆元の公式も一発で導けます。</p>
+
+    <div class="math-card">
+      <div class="mlabel">ラグランジュの定理 → フェルマーの小定理 → 逆元公式</div>
+      $$a^{p-1} \equiv 1 \pmod p \quad (a \not\equiv 0) \qquad \Longrightarrow \qquad a \cdot \underbrace{a^{p-2}}_{a^{-1}} \equiv 1 \pmod p$$
+    </div>
+    <p>※ この同じラグランジュの定理は、のちの第15章（オイラーの定理 → RSAがなぜ復号できるかの証明）でもう一度大活躍します！</p>
+  </section>
+
+  <!-- Section 4 -->
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>なぜ $\mathrm{GF}(p)$ だけでは足りないのか？（次章への問い）</h2>
     <div class="callout amber">

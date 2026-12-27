@@ -135,4 +135,168 @@
     window.addEventListener('cv-theme-change', drawOrbit);
     drawOrbit();
   }
+
+  // --- LAB 3: Polygon Rotation Group & Lagrange's Theorem (moved from Ch 02, defaults to n=16 matching GF(17)*) ---
+  (function(){
+  var polyCanvas = document.getElementById('l33-canvas');
+  if (polyCanvas) {
+    var selN2 = document.getElementById('l33-n'), selStep = document.getElementById('l33-step');
+    var vN2 = document.getElementById('l33-nv'), vStep = document.getElementById('l33-sv'), out3 = document.getElementById('l33-out');
+    var curRot = 0, dispRot = 0, animId = null;
+
+    function drawPoly(rotFloat, arcFrom, arcTo){
+      var n = +selN2.value, step = +selStep.value % n;
+      vN2.textContent = n; vStep.textContent = step;
+      var sub = [], x = 0;
+      do { sub.push(x); x = (x + step) % n; } while (x !== 0 && sub.length <= n);
+
+      var ctx = CV.setupCanvas(polyCanvas, 640, 285);
+      var bg = CV.css('--surface2'), ink = CV.css('--ink'), muted = CV.css('--muted'), line = CV.css('--line');
+      var acc = CV.css('--accent'), amb = CV.css('--amber'), vio = CV.css('--violet');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 640, 285);
+
+      var cx = 160, cy = 144, R = 90;
+
+      // Fixed reference ring & slot labels
+      ctx.beginPath(); ctx.arc(cx, cy, R + 18, 0, Math.PI * 2);
+      ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+      for (var slot = 0; slot < n; slot++) {
+        var sa = -Math.PI / 2 + (slot / n) * Math.PI * 2;
+        var sx = cx + Math.cos(sa) * (R + 24), sy = cy + Math.sin(sa) * (R + 24);
+        var inSub = sub.indexOf(slot) !== -1;
+        ctx.fillStyle = inSub ? amb : muted;
+        ctx.font = (inSub ? '800 ' : '500 ') + '11px ' + CV.css('--mono');
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(slot), sx, sy);
+        var tx = cx + Math.cos(sa) * (R + 12), ty = cy + Math.sin(sa) * (R + 12);
+        ctx.beginPath(); ctx.arc(tx, ty, inSub ? 3.5 : 2, 0, Math.PI * 2);
+        ctx.fillStyle = inSub ? amb : line; ctx.fill();
+      }
+
+      // Fixed ghost outline
+      ctx.beginPath();
+      for (var g = 0; g < n; g++) {
+        var ga = -Math.PI / 2 + (g / n) * Math.PI * 2;
+        var gx = cx + Math.cos(ga) * R, gy = cy + Math.sin(ga) * R;
+        if (g === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = line; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+
+      if (arcFrom !== undefined && arcTo !== undefined && Math.abs(arcTo - arcFrom) > 0.01) {
+        var aStart = -Math.PI / 2 + (arcFrom / n) * Math.PI * 2;
+        var aEnd = -Math.PI / 2 + (arcTo / n) * Math.PI * 2;
+        ctx.beginPath(); ctx.arc(cx, cy, R + 10, aStart, aEnd, false);
+        ctx.strokeStyle = amb; ctx.lineWidth = 3; ctx.stroke();
+      }
+
+      // Rotating polygon
+      ctx.beginPath();
+      for (var i = 0; i < n; i++) {
+        var ang = -Math.PI / 2 + ((i + rotFloat) / n) * Math.PI * 2;
+        var px = cx + Math.cos(ang) * R, py = cy + Math.sin(ang) * R;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = CV.css('--accent-soft'); ctx.fill();
+      ctx.strokeStyle = acc; ctx.lineWidth = 2.4; ctx.stroke();
+
+      for (var sp = 0; sp < n; sp++) {
+        var angSp = -Math.PI / 2 + ((sp + rotFloat) / n) * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angSp) * R, cy + Math.sin(angSp) * R);
+        ctx.strokeStyle = sp === 0 ? amb : acc;
+        ctx.globalAlpha = sp === 0 ? 0.95 : 0.22;
+        ctx.lineWidth = sp === 0 ? 3.2 : 1.2;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fillStyle = ink; ctx.fill();
+
+      if (sub.length > 1) {
+        ctx.beginPath();
+        for (var j = 0; j < sub.length; j++) {
+          var a1 = -Math.PI / 2 + (sub[j] / n) * Math.PI * 2;
+          var x1 = cx + Math.cos(a1) * (R * 0.52), y1 = cy + Math.sin(a1) * (R * 0.52);
+          if (j === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = amb; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      for (var k = 0; k < n; k++) {
+        var a2 = -Math.PI / 2 + ((k + rotFloat) / n) * Math.PI * 2;
+        var vx = cx + Math.cos(a2) * R, vy = cy + Math.sin(a2) * R;
+        ctx.beginPath(); ctx.arc(vx, vy, k === 0 ? 12 : 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = k === 0 ? amb : acc;
+        ctx.fill();
+        ctx.fillStyle = '#061314';
+        ctx.font = (k === 0 ? '800 11px ' : '700 9.5px ') + CV.css('--mono');
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(k === 0 ? '★' : String(k), vx, vy);
+      }
+
+      var rx = 322;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = ink; ctx.font = '700 15px ' + CV.css('--sans');
+      ctx.fillText('正 ' + n + ' 角形の回転群（位数 |G| = ' + n + '）', rx, 24);
+
+      var degStep = (360 * step / n).toFixed(1).replace(/\.0$/, '');
+      ctx.fillStyle = muted; ctx.font = '600 12.5px ' + CV.css('--mono');
+      ctx.fillText('1回で +' + step + ' 目盛り（+' + degStep + '°）回転', rx, 52);
+      ctx.fillText('★印の頂点が着地できる位置:', rx, 76);
+
+      ctx.fillStyle = amb; ctx.font = '700 14.5px ' + CV.css('--mono');
+      ctx.fillText('{ ' + sub.join(', ') + ' }', rx, 100);
+
+      ctx.fillStyle = ink; ctx.font = '700 14px ' + CV.css('--sans');
+      ctx.fillText('周期（部分群のサイズ |H|）= ' + sub.length, rx, 138);
+
+      ctx.fillStyle = acc; ctx.font = '700 15.5px ' + CV.css('--mono');
+      ctx.fillText('|G| ÷ |H| = ' + n + ' ÷ ' + sub.length + ' = ' + (n / sub.length) + '（ぴったり割り切れる！）', rx, 166);
+
+      var barW = 285, segW = barW / (n / sub.length);
+      for (var s = 0; s < n / sub.length; s++) {
+        ctx.fillStyle = s === 0 ? CV.css('--amber-soft') : CV.css('--violet-soft');
+        ctx.strokeStyle = s === 0 ? amb : vio;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(rx + s * segW, 206, segW - 4, 34, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = ink; ctx.font = '700 11px ' + CV.css('--mono');
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('サイズ ' + sub.length, rx + s * segW + (segW - 4) / 2, 223);
+      }
+
+      out3.innerHTML = '現在の回転：<b>+' + curRot + ' 目盛り（' + (360 * curRot / n).toFixed(0) + '°）</b> ／ 周期 <span class="am">' + sub.length + '</span> は必ず元のサイズ <span class="hi">' + n + '</span> の約数になる（<strong>ラグランジュの定理</strong>） → だから ' + n + ' 回繰り返すと必ず元の 0（掛け算なら 1）に戻る！';
+    }
+
+    function animateRotate(delta){
+      if (animId) cancelAnimationFrame(animId);
+      var n = +selN2.value;
+      var from = dispRot, to = from + delta;
+      curRot = (curRot + delta) % n;
+      var t0 = performance.now(), dur = 480;
+      function tick(now){
+        var p = Math.min(1, (now - t0) / dur);
+        dispRot = from + (to - from) * (1 - Math.pow(1 - p, 3));
+        drawPoly(dispRot, from, dispRot);
+        if (p < 1) animId = requestAnimationFrame(tick);
+        else { dispRot = curRot; drawPoly(dispRot); animId = null; }
+      }
+      animId = requestAnimationFrame(tick);
+    }
+
+    document.getElementById('l33-rot').addEventListener('click', function(){ animateRotate(+selStep.value); });
+    document.getElementById('l33-reset').addEventListener('click', function(){ if (animId) cancelAnimationFrame(animId); curRot = 0; dispRot = 0; drawPoly(0); });
+    selN2.addEventListener('input', function(){
+      if (animId) cancelAnimationFrame(animId);
+      curRot = 0; dispRot = 0;
+      selStep.max = +selN2.value - 1;
+      if (+selStep.value >= +selN2.value) selStep.value = 1;
+      drawPoly(0);
+    });
+    selStep.addEventListener('input', function(){ drawPoly(dispRot); });
+    window.addEventListener('cv-theme-change', function(){ drawPoly(dispRot); });
+    drawPoly(0);
+  }
+  })();
 })();

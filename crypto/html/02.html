@@ -9,7 +9,7 @@
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="assets/common.js?v=20261227"></script>
-<script defer src="assets/demos/ch02.js?v=20261227c"></script>
+<script defer src="assets/demos/ch02.js?v=20261227d"></script>
 </head>
 <body>
 <div class="progress-bar"></div>
@@ -36,8 +36,7 @@
     <a href="#s1">1. 同じ条件で比較：mod 5 と mod 6</a>
     <a href="#s2">2. 群・環・体の3段階マップ</a>
     <a href="#s3">3. 演算表チェッカーで構造を見る</a>
-    <a href="#s4">4. 正多角形の回転群とラグランジュの定理</a>
-    <a href="#s5">5. 最小の体 GF(2)</a>
+    <a href="#s4">4. 最小の体 GF(2)</a>
   </nav>
 
   <section class="sec" id="s1">
@@ -146,35 +145,14 @@
   </section>
 
   <section class="sec" id="s4">
-    <h2><span class="sn">04</span>正多角形の回転群と「ラグランジュの定理」</h2>
-    <p>「群」のすごいところは、**数の足し算だけでなく、図形の回転にもまったく同じ法則が成り立つ**ことです。正 $n$ 角形を「毎回 $k$ 目盛りずつ」回して元に戻るまでに踏む頂点の集合は、小さな群（<strong>部分群 $H$</strong>）になります。</p>
-    <div class="math-card">
-      <div class="mlabel">ラグランジュの定理（第3章・第15章・RSAの根っこ）</div>
-      $$\text{有限群 } G \text{ の部分群 } H \text{ のサイズ } |H| \text{ は、必ず元のサイズ } |G| \text{ をぴったり割り切る。}$$
-    </div>
-
-    <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">正多角形の回転群 ＆ ラグランジュの定理ビジュアライザ</span></div>
-      <p class="lab-desc">頂点数 n と回転量 k を自由に変えて「回転する」を押してみてください。右下のブロック図で、元の群が部分群のサイズでぴったり等分されることが一目でわかります。</p>
-      <div class="lab-stage"><canvas id="l22-canvas"></canvas></div>
-      <div class="lab-ctrls">
-        <div class="fctrl"><label>頂点数 n（位数 |G|）<b id="l22-nv">12</b></label><input id="l22-n" type="range" min="4" max="16" value="12"></div>
-        <div class="fctrl"><label>1回の回転量 k<b id="l22-sv">4</b></label><input id="l22-step" type="range" min="1" max="11" value="4"></div>
-        <button class="lbtn primary" id="l22-rot">↻ 回転する</button>
-        <button class="lbtn" id="l22-reset">リセット</button>
-      </div>
-      <div class="lab-out" id="l22-out"></div>
-    </div>
-  </section>
-
-  <section class="sec" id="s5">
-    <h2><span class="sn">05</span>最小の体 $\mathrm{GF}(2)$ — 0 と 1 だけで四則演算が閉じる！</h2>
+    <h2><span class="sn">04</span>最小の体 $\mathrm{GF}(2)$ — 0 と 1 だけで四則演算が閉じる！</h2>
     <p>要素が <code>0</code> と <code>1</code> の2つしかない世界 $\mathrm{GF}(2)$ も立派な体です。コンピュータの論理ゲートそのものです。</p>
     <div class="sum-grid">
       <div class="sum-card"><b>足し算・引き算 ＝ XOR (⊕)</b><p>$1 + 1 = 0$ なので、「足す」と「引く」がまったく同じ操作になります（$-1 = 1$）。</p></div>
       <div class="sum-card"><b>掛け算 ＝ AND (&amp;)</b><p>$1 \times 1 = 1$、それ以外はすべて 0。1ビット同士の AND ゲートそのまま。</p></div>
       <div class="sum-card"><b>割り算も完璧</b><p>0以外の数は 1 だけで、$1 \times 1 = 1$ なので自動的に体になります。</p></div>
     </div>
+    <p>これで「群・環・体」の3つの言葉が揃いました。次章では、いよいよ主役である<strong>素数 $p$ の有限体 $\mathrm{GF}(p)$</strong> の中へ飛び込み、べき乗の周期が生み出す不思議な法則と暗号の土台を探ります。</p>
   </section>
 
   <nav class="chnav">
