@@ -1,11 +1,14 @@
 // Chapter 02 Interactive Labs: Cayley Table Checker & Cyclic Rotation Group
 (function(){
   // --- LAB 1: Cayley Table Explorer ---
+  (function(){
   var tblBox = document.getElementById('l21-tbl');
   if (tblBox) {
-    var selN = document.getElementById('l21-n'), selOp = document.getElementById('l21-op'), out = document.getElementById('l21-out');
+    var selN = document.getElementById('l21-n'), vN = document.getElementById('l21-nv'), selOp = document.getElementById('l21-op');
+    var badgesBox = document.getElementById('l21-badges'), out = document.getElementById('l21-out');
     function render(){
       var n = +selN.value, op = selOp.value;
+      if (vN) vN.textContent = n + (CV.isPrime(n) ? '（素数）' : '（合成数）');
       var elems = [];
       for (var i = (op === 'mul_nz' ? 1 : 0); i < n; i++) elems.push(i);
       var sz = elems.length;
@@ -13,7 +16,8 @@
       var identity = op === 'add' ? 0 : 1;
 
       var closed = true, hasAllInv = true, zeroDiv = [];
-      var html = '<div class="mat-grid" style="grid-template-columns:repeat(' + (sz + 1) + ', minmax(32px,auto))">';
+      var cellW = sz >= 11 ? '26px' : '32px';
+      var html = '<div class="mat-grid" style="grid-template-columns:repeat(' + (sz + 1) + ', minmax(' + cellW + ',auto))">';
       html += '<div class="mat-cell hd">' + sym + '</div>';
       elems.forEach(function(b){ html += '<div class="mat-cell hd">' + b + '</div>'; });
 
@@ -34,18 +38,52 @@
       tblBox.innerHTML = html;
 
       var isGroup = closed && hasAllInv;
-      var status = isGroup
-        ? '<span class="ok">✓ 群（Group）になる！</span>（閉じている・単位元 ' + identity + ' あり・全要素に逆元あり）'
-        : '<span class="warn">✗ 群にならない</span>（' + (!closed ? '0が出て閉じていない' : '逆元を持たない要素がある') + (zeroDiv.length ? ' / ゼロ因子例: ' + zeroDiv.slice(0, 3).join(', ') : '') + '）';
-      var fieldNote = CV.isPrime(n)
-        ? '法 ' + n + ' は素数なので、(Z_' + n + ', +, ×) は割り算まで完璧にできる<strong>体（Field）</strong>になります。'
-        : '法 ' + n + ' は合成数なので、0以外の掛け算で群にならず、<strong>環（Ring）</strong>止まりです。';
-      out.innerHTML = status + '<br>' + fieldNote;
+      var isPrime = CV.isPrime(n);
+      var isRing = n >= 2;
+      var isField = isPrime;
+
+      // Find an example zero divisor for composite n even if current view is addition
+      var zdSample = zeroDiv.slice(0, 3);
+      if (!isPrime && zdSample.length === 0) {
+        for (var x = 2; x < n && zdSample.length < 2; x++) {
+          for (var y = x; y < n && zdSample.length < 2; y++) {
+            if ((x * y) % n === 0) zdSample.push(x + '×' + y + '≡0');
+          }
+        }
+      }
+
+      var opName = op === 'add' ? '加算 (+)' : (op === 'mul_nz' ? '0以外の乗算 (×)' : '0を含む乗算 (×)');
+      if (badgesBox) {
+        var card = function(title, ok, desc){
+          var bd = ok ? 'var(--accent)' : 'var(--rose)';
+          var bg = ok ? 'var(--accent-soft)' : 'var(--rose-soft)';
+          var col = ok ? 'var(--accent)' : 'var(--rose)';
+          return '<div class="sum-card" style="border-color:' + bd + ';background:' + bg + '">' +
+            '<b style="color:' + col + '">' + title + '：' + (ok ? '✓ 該当' : '✗ 非該当') + '</b>' +
+            '<p style="color:var(--ink)">' + desc + '</p></div>';
+        };
+        var gDesc = isGroup
+          ? '「' + opName + '」は閉じており、単位元 ' + identity + ' と全員の逆元があります。'
+          : (op === 'mul' ? '0 に何を掛けても 1 にならず、0 の逆元がないため群になりません。' : '0 が出て閉じない・逆元がない数があるため群になりません。');
+        var rDesc = 'Z_' + n + ' は (＋) が群で、(×) も閉じて分配法則を満たすため常に環になります。';
+        var fDesc = isField
+          ? '法 ' + n + ' は素数！＋でも 0以外の×でも群になり、四則演算ぜんぶOKの「体」です。'
+          : '法 ' + n + ' は合成数（ゼロ因子例: ' + zdSample.join(', ') + '）。0以外の×が群にならず環止まりです。';
+        badgesBox.innerHTML =
+          card('① 群（' + opName + '）', isGroup, gDesc) +
+          card('② 環（Z_' + n + ' 全体）', isRing, rDesc) +
+          card('③ 体（Z_' + n + ' 全体）', isField, fDesc);
+      }
+
+      out.innerHTML = '法 <b>n = ' + n + '</b>（' + (isPrime ? '<span class="ok">素数</span>' : '<span class="warn">合成数</span>') + '） ／ ' +
+        '表示中「' + opName + '」: ' + (isGroup ? '<span class="ok">群 ✓</span>' : '<span class="warn">群 ✗</span>') +
+        ' ／ Z_' + n + ' 全体: <span class="hi">環 ✓</span> ・ ' + (isField ? '<span class="ok">体 ✓（GF(' + n + ')）</span>' : '<span class="warn">体 ✗</span>');
     }
-    selN.addEventListener('change', render);
+    selN.addEventListener('input', render);
     selOp.addEventListener('change', render);
     render();
   }
+  })();
 
   // --- LAB 2: Polygon Rotation Group & Lagrange's Theorem ---
   var polyCanvas = document.getElementById('l22-canvas');
