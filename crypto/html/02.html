@@ -69,46 +69,56 @@
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>群・環・体 ＝ 「使える演算ボタンの数」による3段階</h2>
-    <p>整数だけでなく、多項式・ビット列・楕円曲線上の点まで同じ枠組みで扱うために、数学では「どの演算ボタンが完璧に動くか」で世界を3段階に分類します。</p>
+    <h2><span class="sn">02</span>群・環・体 ＝ 「どこまで元に戻せるか」の3段階</h2>
+    <p>ここで1つだけ大切な言葉の整理をします。第1章では「掛けると 1 になる数（割り算の代わり）」を逆元と呼びましたが、数学では広く<strong>「行った操作を打ち消して元（単位元）に戻す相棒」</strong>のことをまとめて<strong>逆元</strong>と呼びます。</p>
+
+    <div class="sum-grid">
+      <div class="sum-card"><b>足し算の逆元 ＝ 引き算（−）</b><p>足すと <b>0</b> に戻る相棒（例: mod 12 で 5 に <b>7</b> を足すと 0 → 7 が「−5」の正体）。</p></div>
+      <div class="sum-card"><b>掛け算の逆元 ＝ 割り算（÷）</b><p>掛けると <b>1</b> に戻る相棒（例: mod 5 で 2 に <b>3</b> を掛けると 1 → 3 が「÷2」の正体）。</p></div>
+    </div>
+
+    <p>つまり「群」は<strong>演算を1種類だけ</strong>考え、その1つの演算に対して元に戻せる（＋の群なら「−」まで、×の群なら「÷」までできる）世界のことです。2つの演算（＋と×）を合わせたとき、どこまで元に戻せるかで3つの名前が付きます。</p>
 
     <figure class="vis">
-      <svg viewBox="0 0 720 218">
-        <rect x="16" y="16" width="214" height="186" rx="16" fill="var(--surface2)" stroke="var(--blue)" stroke-width="2"/>
-        <text x="123" y="46" text-anchor="middle" fill="var(--blue)" font-weight="800" font-size="16">① 群（Group）</text>
-        <text x="123" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">使えるボタン：＋ と − だけ</text>
-        <rect x="34" y="84" width="178" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-        <text x="123" y="103" text-anchor="middle" fill="var(--ink)" font-size="12">① 外にはみ出さない（閉じる）</text>
-        <rect x="34" y="119" width="178" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-        <text x="123" y="138" text-anchor="middle" fill="var(--ink)" font-size="12">② 単位元（0 や 1）がある</text>
-        <rect x="34" y="154" width="178" height="28" rx="7" fill="var(--blue-soft)" stroke="var(--blue)"/>
-        <text x="123" y="173" text-anchor="middle" fill="var(--blue)" font-weight="700" font-size="12">③ 全員に逆元（戻る道）あり</text>
+      <svg viewBox="0 0 720 226">
+        <rect x="16" y="16" width="214" height="194" rx="16" fill="var(--surface2)" stroke="var(--blue)" stroke-width="2"/>
+        <text x="123" y="44" text-anchor="middle" fill="var(--blue)" font-weight="800" font-size="15.5">① 群（Group）</text>
+        <text x="123" y="66" text-anchor="middle" fill="var(--muted)" font-size="11.5">演算は 1 種類だけ（＋だけ or ×だけ）</text>
+        <rect x="32" y="82" width="182" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="123" y="101" text-anchor="middle" fill="var(--ink)" font-size="12">① 外にはみ出さない（閉じる）</text>
+        <rect x="32" y="117" width="182" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="123" y="136" text-anchor="middle" fill="var(--ink)" font-size="12">② 単位元（0 や 1）がある</text>
+        <rect x="32" y="152" width="182" height="44" rx="7" fill="var(--blue-soft)" stroke="var(--blue)"/>
+        <text x="123" y="170" text-anchor="middle" fill="var(--blue)" font-weight="700" font-size="11.5">③ その1つの演算を元に戻せる</text>
+        <text x="123" y="187" text-anchor="middle" fill="var(--muted)" font-size="10.5">（＋の群→引き算 / ×の群→割り算）</text>
 
-        <text x="245" y="114" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="18">→</text>
+        <text x="245" y="118" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="18">→</text>
 
-        <rect x="259" y="16" width="204" height="186" rx="16" fill="var(--surface2)" stroke="var(--amber)" stroke-width="2"/>
-        <text x="361" y="46" text-anchor="middle" fill="var(--amber)" font-weight="800" font-size="16">② 環（Ring）</text>
-        <text x="361" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">使えるボタン：＋・−・×</text>
-        <rect x="277" y="84" width="168" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-        <text x="361" y="103" text-anchor="middle" fill="var(--ink)" font-size="12">＋ では完璧な群</text>
-        <rect x="277" y="119" width="168" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-        <text x="361" y="138" text-anchor="middle" fill="var(--ink)" font-size="12">× も閉じて分配法則あり</text>
-        <rect x="277" y="154" width="168" height="28" rx="7" fill="var(--amber-soft)" stroke="var(--amber)"/>
-        <text x="361" y="173" text-anchor="middle" fill="var(--amber)" font-weight="700" font-size="11.5">例: 整数 ℤ、mod 6（÷は不可）</text>
+        <rect x="259" y="16" width="204" height="194" rx="16" fill="var(--surface2)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="361" y="44" text-anchor="middle" fill="var(--amber)" font-weight="800" font-size="15.5">② 環（Ring）</text>
+        <text x="361" y="66" text-anchor="middle" fill="var(--muted)" font-size="11.5">使えるボタン：＋・−・×（÷は不可）</text>
+        <rect x="275" y="82" width="172" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="361" y="101" text-anchor="middle" fill="var(--ink)" font-size="12">＋ では群（引き算までOK）</text>
+        <rect x="275" y="117" width="172" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="361" y="136" text-anchor="middle" fill="var(--ink)" font-size="12">× は閉じるだけ（割り算NG）</text>
+        <rect x="275" y="152" width="172" height="44" rx="7" fill="var(--amber-soft)" stroke="var(--amber)"/>
+        <text x="361" y="170" text-anchor="middle" fill="var(--amber)" font-weight="700" font-size="11.5">例: 整数 ℤ、mod 6</text>
+        <text x="361" y="187" text-anchor="middle" fill="var(--muted)" font-size="10.5">（掛け算の逆元が足りない）</text>
 
-        <text x="478" y="114" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="18">→</text>
+        <text x="478" y="118" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="18">→</text>
 
-        <rect x="492" y="16" width="212" height="186" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
-        <text x="598" y="46" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="16">③ 体（Field）★主役</text>
-        <text x="598" y="68" text-anchor="middle" fill="var(--muted)" font-size="12">使えるボタン：＋・−・×・÷ 全部！</text>
-        <rect x="510" y="84" width="176" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-        <text x="598" y="103" text-anchor="middle" fill="var(--ink)" font-size="12">＋ で完璧な群</text>
-        <rect x="510" y="119" width="176" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
-        <text x="598" y="138" text-anchor="middle" fill="var(--ink)" font-size="12">0以外で × も完璧な群！</text>
-        <rect x="510" y="154" width="176" height="28" rx="7" fill="var(--surface)" stroke="var(--accent)"/>
-        <text x="598" y="173" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="11.5">例: 実数 ℝ、GF(p)、GF(2^m)</text>
+        <rect x="492" y="16" width="212" height="194" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+        <text x="598" y="44" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="15.5">③ 体（Field）★主役</text>
+        <text x="598" y="66" text-anchor="middle" fill="var(--muted)" font-size="11.5">使えるボタン：＋・−・×・÷ 全部！</text>
+        <rect x="508" y="82" width="180" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="598" y="101" text-anchor="middle" fill="var(--ink)" font-size="12">＋ で群（引き算 OK）</text>
+        <rect x="508" y="117" width="180" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="598" y="136" text-anchor="middle" fill="var(--ink)" font-size="12">0以外の × でも群（割り算 OK）</text>
+        <rect x="508" y="152" width="180" height="44" rx="7" fill="var(--surface)" stroke="var(--accent)"/>
+        <text x="598" y="170" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="11.5">例: 実数 ℝ、GF(p)、GF(2^m)</text>
+        <text x="598" y="187" text-anchor="middle" fill="var(--muted)" font-size="10.5">（＋と×の両方で元に戻せる）</text>
       </svg>
-      <figcaption>暗号や誤り訂正で連立方程式や行列の逆行列を自在に解けるのは、舞台が「体（四則演算ぜんぶOK）」だからです。</figcaption>
+      <figcaption>「足し算の群」と「0以外の掛け算の群」の両方を同時に満たすとき、四則演算ぜんぶが自在にできる「体」になります。</figcaption>
     </figure>
   </section>
 
