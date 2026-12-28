@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10. BCH 符号 — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch10.js?v=20261227"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 10 · BCH 符号</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p2">第 II 部 · 誤り検出・訂正</span>
+      <span class="badge">CH 10 / 18</span>
+    </div>
+    <h1 class="ch-title">BCH 符号</h1>
+    <p class="ch-lead">ハミング符号は1ビットしか直せませんでした。では<strong>「2ビットでも、3ビットでも、好きな数 $t$ ビットだけ確実に直せる符号」</strong>はどう設計するのでしょう？ 答えは拡大体 $\mathrm{GF}(2^m)$ の<strong>連続した根</strong>を生成多項式に仕込むことです。</p>
+  </div>
+
+  <nav class="toc-strip">
+    <a href="#s1">1. 連続根で訂正能力を「設計」する</a>
+    <a href="#s2">2. 復号の3ステップ図解</a>
+    <a href="#s3">3. (15,7) 2ビット同時修復デコーダ実験</a>
+  </nav>
+
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>設計の原理 — 連続した根を $2t$ 個仕込む</h2>
+    <p>符号語多項式 $c(x)$ に、$\mathrm{GF}(2^m)$ の原始元 $\alpha$ の連続したべき乗 $\alpha^1, \alpha^2, \dots, \alpha^{2t}$ を代入すると必ず 0 になるように生成多項式 $g(x)$ を作ります。すると <strong>BCH限界</strong> により最小距離 $d_{\min} \ge 2t + 1$（＝確実に $t$ ビット訂正可能！）が数学的に保証されます。</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">BCH 連続根 ＆ 生成多項式デザイナー（n = 15）</span></div>
+      <p class="lab-desc">目標の訂正ビット数 t（1〜3）を選ぶと、必要な連続根（緑）と共役根（紫）がどう集まり、符号パラメータが決まるか一目でわかります。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl" style="max-width:320px"><label>訂正したいビット数 t</label>
+          <select id="l101-t">
+            <option value="1">t = 1 ビット訂正（ハミング符号と一致！）</option>
+            <option value="2" selected>t = 2 ビット訂正（(15, 7) BCH）</option>
+            <option value="3">t = 3 ビット訂正（(15, 5) BCH）</option>
+          </select>
+        </div>
+      </div>
+      <div class="lab-stage" id="l101-roots"></div>
+      <div class="lab-out" id="l101-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>複数ビットを同時に特定する「復号の3ステップ」</h2>
+    <figure class="vis">
+      <svg viewBox="0 0 720 145">
+        <rect x="16" y="22" width="204" height="96" rx="12" fill="var(--surface2)" stroke="var(--blue)" stroke-width="1.8"/>
+        <text x="118" y="48" text-anchor="middle" fill="var(--blue)" font-weight="800" font-size="13.5">① シンドローム計算</text>
+        <text x="118" y="74" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">S₁=r(α), S₃=r(α³)</text>
+        <text x="118" y="98" text-anchor="middle" fill="var(--muted)" font-size="11.5">壊れた位置の和・3乗和が出る</text>
+
+        <text x="240" y="76" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="18">→</text>
+
+        <rect x="258" y="22" width="204" height="96" rx="12" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.8"/>
+        <text x="360" y="48" text-anchor="middle" fill="var(--violet)" font-weight="800" font-size="13.5">② 誤り位置多項式 σ(z)</text>
+        <text x="360" y="74" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">1 + σ₁z + σ₂z² = 0</text>
+        <text x="360" y="98" text-anchor="middle" fill="var(--muted)" font-size="11.5">壊れた場所を根に持つ方程式</text>
+
+        <text x="482" y="76" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="18">→</text>
+
+        <rect x="500" y="22" width="204" height="96" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="602" y="48" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="13.5">③ チェン探索 → 反転</text>
+        <text x="602" y="74" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">全位置 j=0..14 を代入</text>
+        <text x="602" y="98" text-anchor="middle" fill="var(--accent)" font-weight="700" font-size="11.5">0 になった桁を反転して修復！</text>
+      </svg>
+      <figcaption>2ビット誤りなら2次方程式、t ビット誤りなら t 次方程式（BM法などで高速に求める）を解くことで、壊れた全位置を同時に特定します。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>実体験！(15, 7) 2ビット同時修復デコーダ</h2>
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">(15, 7) BCH 2ビット同時訂正シミュレータ</span></div>
+      <p class="lab-desc">15ビットのうち好きな<strong>2箇所</strong>をクリックして赤く壊してみてください！シンドローム → σ(z) → チェン探索までリアルタイム計算し、一撃で完全修復します。</p>
+      <div class="lab-stage"><div class="bit-row" id="l102-bits" style="justify-content:center"></div></div>
+      <div class="lab-ctrls">
+        <button class="lbtn primary" id="l102-fix">✨ BCH復号で2ビット同時修復</button>
+        <button class="lbtn" id="l102-reset">リセット</button>
+      </div>
+      <div class="lab-out" id="l102-out"></div>
+    </div>
+  </section>
+
+  <nav class="chnav">
+    <a href="09.html"><small>← PREV CHAPTER</small><b>09. 巡回符号と CRC</b></a>
+    <a class="next" href="11.html"><small>NEXT CHAPTER →</small><b>11. リード・ソロモン符号</b></a>
+  </nav>
+</main>
+</body>
+</html>

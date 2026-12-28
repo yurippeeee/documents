@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03. 有限体 GF(p) — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch03.js?v=20261227g"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 03 · 有限体 GF(p)</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p1">第 I 部 · 数学的基盤</span>
+      <span class="badge">CH 03 / 18</span>
+    </div>
+    <h1 class="ch-title">有限体 GF(p)</h1>
+    <p class="ch-lead">前章で、法が<strong>素数 $p$</strong> のときだけ 0 以外のすべての数で割り算できる「体 $\mathrm{GF}(p)$」になることがわかりました。この章では $\mathrm{GF}(p)$ の中で<strong>同じ数を何度も掛け続けると何が起きるか</strong>を実験し、そこから<strong>離散対数・ラグランジュの定理・フェルマーの小定理</strong>を一本道で導きます。</p>
+  </div>
+
+  <nav class="toc-strip">
+    <a href="#s1">1. 0以外ぜんぶで割れる世界 GF(p)</a>
+    <a href="#s2">2. 掛け続けると現れる周期（原始元と離散対数）</a>
+    <a href="#s3">3. なぜ周期は約数だけ？（ラグランジュ → フェルマー）</a>
+    <a href="#s4">4. なぜ GF(p) だけでは足りないか</a>
+  </nav>
+
+  <!-- Section 1 -->
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>素数 $p$ なら「穴のない逆元ボード」になる — $\mathrm{GF}(p)$ の四則演算</h2>
+    <p>第2章のケーリー表で見た通り、法 $m$ が<strong>素数</strong>のときだけ、$1$ から $m-1$ のすべての数に「掛け算の逆元（掛けると 1 になる相棒）」が存在します。下のボードで法 $m$ のスライダーを動かし、<strong>素数のときだけ赤い「なし ✗」が1つもなくなり、どんな割り算 $a \div b$ も必ず計算できる</strong>ことを確かめてみましょう。</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">素数 vs 合成数：掛け算の逆元ボード ＆ 四則演算</span></div>
+      <p class="lab-desc">法 m のスライダーを 2〜17 で動かしてみてください。合成数では赤い穴（割り算できない数）が開き、素数（2, 3, 5, 7, 11, 13, 17）の瞬間だけ全カードが緑に揃って GF(p) になります！</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl"><label>法 m（時計の目盛り）<b id="l31-mv">7（素数）</b></label><input id="l31-p" type="range" min="2" max="17" value="7"></div>
+      </div>
+      <div class="lab-stage" id="l31-invs"></div>
+      <div class="lab-ctrls" style="margin-top:.9rem;margin-bottom:.2rem">
+        <div class="fctrl"><label>割られる数 a<b id="l31-av">3</b></label><input id="l31-a" type="range" min="0" max="6" value="3"></div>
+        <div class="fctrl"><label>割る数 b<b id="l31-bv">5</b></label><input id="l31-b" type="range" min="1" max="6" value="5"></div>
+      </div>
+      <div class="lab-out" id="l31-out"></div>
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>同じ数を掛け続けると現れる「周期」と「カオス」</h2>
+    <p>ここからが $\mathrm{GF}(p)$ の面白いところです。ある数 $g$ を選んで $g^1, g^2, g^3, \dots$ と掛け続けると、有限個しかないのでいつか必ず 1 に戻ってループします。同じ <strong>mod 17（0以外は 16個）</strong>で、<code>g = 3</code> と <code>g = 4</code> を並べて比べてみましょう。</p>
+
+    <figure class="vis">
+      <svg viewBox="0 0 720 185">
+        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ条件（mod 17・全16個）で、g¹, g², g³, … を計算し続けた結果</text>
+
+        <rect x="16" y="42" width="688" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text x="34" y="67" fill="var(--accent)" font-weight="800" font-size="13.5">g = 3（原始元 ★）</text>
+        <text x="34" y="88" fill="var(--muted)" font-size="11.5">周期 16（全制覇！）</text>
+        <text x="190" y="76" fill="var(--ink)" font-family="var(--mono)" font-size="12.5">3→9→10→13→5→15→11→16→14→8→7→4→12→2→6→<tspan fill="var(--accent)" font-weight="800">1</tspan></text>
+
+        <rect x="16" y="112" width="688" height="58" rx="10" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
+        <text x="34" y="137" fill="var(--amber)" font-weight="800" font-size="13.5">g = 4（非原始元）</text>
+        <text x="34" y="158" fill="var(--muted)" font-size="11.5">周期 4（すぐ戻る）</text>
+        <text x="190" y="146" fill="var(--ink)" font-family="var(--mono)" font-size="12.5">4 → 16 → 13 → <tspan fill="var(--amber)" font-weight="800">1</tspan> → 4 → 16 → 13 → 1 …（4個だけでループ）</text>
+      </svg>
+      <figcaption>全要素を1回ずつ訪問する数（g=3）を「原始元」と呼びます。さらに登場する順番がランダムに激しく跳ね回ります！</figcaption>
+    </figure>
+
+    <p>下のラボで右側の棒グラフを見てください。指数 $x$ を 1 増やしただけで $y = g^x \bmod p$ の高さがサイコロのように跳ね回ります。このため巨大な $p$ では「$x \to y$ は一瞬だが、$y \to x$ の逆算は事実上不可能」になります（<strong>離散対数問題</strong>：第17章の暗号の安全性の源！）。</p>
+    <p>同時に、<strong>底 $g$ を 1〜16 のどれに変えても、周期（位数）が 1, 2, 4, 8, 16 のどれかにしかならない</strong>ことにも注目してみてください。</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">原始元オービット ＆ 離散対数カオス体験</span></div>
+      <p class="lab-desc">底 g のスライダーを 1〜16 でいろいろ変えてみてください。周期が 3 や 5 や 7 になることは絶対にありません——なぜでしょうか？</p>
+      <div class="lab-stage"><canvas id="l32-canvas"></canvas></div>
+      <div class="lab-ctrls">
+        <div class="fctrl"><label>素数 p</label>
+          <select id="l32-p">
+            <option value="7">p = 7</option>
+            <option value="11">p = 11</option>
+            <option value="13">p = 13</option>
+            <option value="17" selected>p = 17</option>
+            <option value="23">p = 23</option>
+          </select>
+        </div>
+        <div class="fctrl"><label>底 g<b id="l32-gv">3</b></label><input id="l32-g" type="range" min="1" max="16" value="3"></div>
+        <div class="fctrl"><label>べき乗の段数 k<b id="l32-kv">16</b></label><input id="l32-k" type="range" min="1" max="16" value="16"></div>
+        <button class="lbtn primary" id="l32-step">▶ 1ステップ進める</button>
+      </div>
+      <div class="lab-out" id="l32-out"></div>
+    </div>
+  </section>
+
+  <!-- Section 3: Lagrange -> Fermat (Natural answer to Section 2's mystery!) -->
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>なぜ周期は必ず $p-1$ の約数だけ？ — ラグランジュの定理とフェルマーの小定理</h2>
+    <p>いま見つけた「mod 17（0以外の16個）では周期が 1, 2, 4, 8, 16 しか出ない」という謎は、<strong>正16角形の回転</strong>に並べ替えると一発で解けます！</p>
+    <p>mod 17 の 16個の数を、原始元 $3$ のべき乗の順番（$3^0=1,\; 3^1=3,\; 3^2=9,\; 3^3=10,\; 3^4=13,\; \dots,\; 3^{12}=4,\; \dots,\; 3^{15}=6$）に正16角形の16個の目盛りへぐるっと配置します。</p>
+    <ul>
+      <li><strong>$3 (=3^1)$ を掛ける</strong> ＝ 指数に $+1$ ＝ 正16角形を <strong>$+1$ 目盛り回転</strong>（16回で1周）</li>
+      <li><strong>$13 (=3^4)$ を掛ける</strong> ＝ 指数に $+4$ ＝ 正16角形を <strong>$+4$ 目盛り回転</strong>（4回で1周：$1 \to 13 \to 16 \to 4 \to 1$）</li>
+      <li><strong>$4 (=3^{12})$ を掛ける</strong> ＝ 指数に $+12$ ＝ 正16角形を <strong>$+12$ 目盛り回転</strong>（4回で1周：$1 \to 4 \to 16 \to 13 \to 1$）</li>
+    </ul>
+    <p>このように、<strong>「掛け算の繰り返し」は「正 $(p-1)$ 角形を一定の目盛りずつ回す回転」とまったく同じ構造</strong>になります。下のラボで、外周に並んだ <code>mod 17 の値</code> と <code>回転目盛り</code> がぴったり対応する様子を回して確かめてみてください！</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">正16角形の回転 ＝ mod 17 の掛け算（ラグランジュの定理）</span></div>
+      <p class="lab-desc">n = 16 のとき、外周に <strong>「指数目盛り（mod 17の値）」</strong> を並べています。下のボタン（×3, ×13, ×4, ×16）を押して「↻ 回転する」を動かすと、掛け算のループがそのまま図形の回転になります！</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.7rem">
+        <button class="lbtn rot-preset" data-n="16" data-k="1">×3 (=3¹)：+1目盛り（周期16）</button>
+        <button class="lbtn rot-preset" data-n="16" data-k="4">×13 (=3⁴)：+4目盛り（周期4）</button>
+        <button class="lbtn rot-preset" data-n="16" data-k="12">×4 (=3¹²)：+12目盛り（周期4）</button>
+        <button class="lbtn rot-preset" data-n="16" data-k="8">×16 (=3⁸)：+8目盛り（周期2）</button>
+      </div>
+      <div class="lab-stage"><canvas id="l33-canvas"></canvas></div>
+      <div class="lab-ctrls">
+        <div class="fctrl"><label>群のサイズ n（= p−1）<b id="l33-nv">16</b></label><input id="l33-n" type="range" min="4" max="16" value="16"></div>
+        <div class="fctrl"><label>1回の回転量 k（掛け算の指数）<b id="l33-sv">4</b></label><input id="l33-step" type="range" min="1" max="15" value="4"></div>
+        <button class="lbtn primary" id="l33-rot">↻ 回転する</button>
+        <button class="lbtn" id="l33-reset">リセット</button>
+      </div>
+      <div class="lab-out" id="l33-out"></div>
+    </div>
+
+    <p>この「部分群のサイズ（周期）$|H|$ は、必ず元の群のサイズ $|G|$ をぴったり割り切る」という法則が<strong>ラグランジュの定理</strong>です。</p>
+    <p>そして、周期が必ず $p-1$ の約数なら、<strong>どの数 $a$ でもちょうど $p-1$ 乗すれば（何周かして）例外なく 1 に戻ります</strong>！ これが有名な<strong>フェルマーの小定理</strong>であり、そこから逆元の公式も一発で導けます。</p>
+
+    <div class="math-card">
+      <div class="mlabel">ラグランジュの定理 → フェルマーの小定理 → 逆元公式</div>
+      $$a^{p-1} \equiv 1 \pmod p \quad (a \not\equiv 0) \qquad \Longrightarrow \qquad a \cdot \underbrace{a^{p-2}}_{a^{-1}} \equiv 1 \pmod p$$
+    </div>
+    <p>※ この同じラグランジュの定理は、のちの第15章（オイラーの定理 → RSAがなぜ復号できるかの証明）でもう一度大活躍します！</p>
+  </section>
+
+  <!-- Section 4 -->
+  <section class="sec" id="s4">
+    <h2><span class="sn">04</span>なぜ $\mathrm{GF}(p)$ だけでは足りないのか？（次章への問い）</h2>
+    <div class="callout amber">
+      <div class="ctitle">コンピュータの「1バイト（256通り）」は素数じゃない！</div>
+      <p>1バイトは $2^8 = 256$ 通りですが、256 は素数ではないため $\bmod 256$ では割り算が壊れます。かといって素数 251 を使うと 251〜255 の 5個が余ってしまいます。</p>
+      <p>では、<strong>要素数がちょうど $2^8 = 256$ 個なのに、0以外ぜんぶで割り算できる完璧な体 $\mathrm{GF}(2^8)$</strong> は作れるのでしょうか？ 答えは YES。その鍵となるのが、次章の<strong>「ビット列を多項式とみなす発想」</strong>です！</p>
+    </div>
+  </section>
+
+  <nav class="chnav">
+    <a href="02.html"><small>← PREV CHAPTER</small><b>02. 群・環・体</b></a>
+    <a class="next" href="04.html"><small>NEXT CHAPTER →</small><b>04. 多項式と既約多項式</b></a>
+  </nav>
+</main>
+</body>
+</html>

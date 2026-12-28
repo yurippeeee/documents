@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07. 線形符号 — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch07.js?v=20261227"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 07 · 線形符号</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p2">第 II 部 · 誤り検出・訂正</span>
+      <span class="badge">CH 07 / 18</span>
+    </div>
+    <h1 class="ch-title">線形符号</h1>
+    <p class="ch-lead">符号語が何百万通りもあるとき、前章のように1つずつ距離を総当たりしていては間に合いません。<strong>「符号語どうしを XOR してもまた符号語になる」</strong>ルール（線形符号）を入れると、符号化も誤り位置の特定も<strong>行列の掛け算</strong>だけで一瞬になります。</p>
+  </div>
+
+  <nav class="toc-strip">
+    <a href="#s1">1. G・H・シンドロームの1本道</a>
+    <a href="#s2">2. 生成行列 G で符号化してみる</a>
+    <a href="#s3">3. 検査行列 H で「誤りの指紋」を照合</a>
+  </nav>
+
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>送信から誤り特定まで — 1本のパイプラインで見る</h2>
+    <p>線形符号の主役は3つだけです。①データに検査ビットを付ける<strong>生成行列 $G$</strong>、②正しい符号語を掛けると必ず 0 になる<strong>検査行列 $H$</strong>、③受信語から取り出す「誤りだけの指紋」<strong>シンドローム $s$</strong>。</p>
+
+    <figure class="vis">
+      <svg viewBox="0 0 720 175">
+        <rect x="16" y="34" width="130" height="84" rx="12" fill="var(--surface2)" stroke="var(--blue)" stroke-width="1.8"/>
+        <text x="81" y="68" text-anchor="middle" fill="var(--blue)" font-weight="800" font-size="13">情報語 u</text>
+        <text x="81" y="92" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="12">k = 4 ビット</text>
+
+        <line x1="146" y1="76" x2="196" y2="76" stroke="var(--accent)" stroke-width="2.2"/>
+        <text x="171" y="65" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="12">× G</text>
+
+        <rect x="200" y="34" width="144" height="84" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="272" y="68" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="13">符号語 c = uG</text>
+        <text x="272" y="92" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">n = 7 ビット</text>
+
+        <line x1="344" y1="76" x2="404" y2="76" stroke="var(--rose)" stroke-width="2.2" stroke-dasharray="4 3"/>
+        <text x="374" y="62" text-anchor="middle" fill="var(--rose)" font-family="var(--mono)" font-weight="800" font-size="12">⊕ 誤り e</text>
+
+        <rect x="408" y="34" width="130" height="84" rx="12" fill="var(--surface2)" stroke="var(--amber)" stroke-width="1.8"/>
+        <text x="473" y="68" text-anchor="middle" fill="var(--amber)" font-weight="800" font-size="13">受信語 r</text>
+        <text x="473" y="92" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="12">r = c ⊕ e</text>
+
+        <line x1="538" y1="76" x2="584" y2="76" stroke="var(--violet)" stroke-width="2.2"/>
+        <text x="561" y="65" text-anchor="middle" fill="var(--violet)" font-family="var(--mono)" font-weight="800" font-size="12">H·rᵀ</text>
+
+        <rect x="588" y="34" width="118" height="84" rx="12" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="2"/>
+        <text x="647" y="66" text-anchor="middle" fill="var(--violet)" font-weight="800" font-size="13">シンドローム</text>
+        <text x="647" y="90" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="12">s = H·eᵀ</text>
+
+        <text x="360" y="152" text-anchor="middle" fill="var(--muted)" font-size="12.5">★ なぜ？ H·cᵀ = 0 なので、s = H(c ⊕ e)ᵀ = 0 ⊕ H·eᵀ = H·eᵀ（元データ c が消えて誤り e だけ残る！）</text>
+      </svg>
+      <figcaption>たとえば p₁ = u₁⊕u₂⊕u₄ と作れば、受信側で u₁⊕u₂⊕u₄⊕p₁ を計算したとき「誤りがなければ同じもの同士のXORで必ず0」になります。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>生成行列 $G$ で符号語を作ってみる</h2>
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">生成行列 G による符号化体験（(7,4)線形符号）</span></div>
+      <p class="lab-desc">左の入力データ4ビットをクリックして変えてみてください。右側の検査ビット（破線枠 p1〜p3）が連動して自動計算されます。</p>
+      <div class="lab-stage" style="display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:.78rem;color:var(--muted);margin-bottom:6px">① 入力データ 4bit（クリックで切替）</div>
+          <div class="bit-row" id="l71-bits"></div>
+        </div>
+        <div style="font-size:1.4rem;color:var(--accent);font-weight:800">× G ⟹</div>
+        <div>
+          <div style="font-size:.78rem;color:var(--muted);margin-bottom:6px">② 生成された符号語 7bit（破線枠＝検査ビット）</div>
+          <div class="bit-row" id="l71-cw"></div>
+        </div>
+      </div>
+      <div class="lab-out" id="l71-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>シンドロームが「壊れた列」を名指しする！</h2>
+    <p>もし $j$ 番目のビットだけが 0↔1 反転すると、$H\cdot e^T$ は<strong>検査行列 $H$ の第 $j$ 列そのもの</strong>を抜き出します。つまり「出てきたシンドロームと一致する列を $H$ から探すだけ」で壊れたビットが一発で特定できます！</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">検査行列 H ＆ シンドローム指紋照合ラボ</span></div>
+      <p class="lab-desc">受信語7ビットのどれか1つをクリックしてノイズを加えてみてください。下の行列 H でシンドロームと一致した列が黄色く光ります！</p>
+      <div class="lab-stage">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="bit-row" id="l72-bits"></div>
+          <button class="lbtn" id="l72-clear">ノイズを消す</button>
+        </div>
+        <div id="l72-hmat" style="text-align:center"></div>
+      </div>
+      <div class="lab-out" id="l72-out"></div>
+    </div>
+  </section>
+
+  <nav class="chnav">
+    <a href="06.html"><small>← PREV CHAPTER</small><b>06. 誤り訂正の基礎</b></a>
+    <a class="next" href="08.html"><small>NEXT CHAPTER →</small><b>08. ハミング符号</b></a>
+  </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02. 群・環・体 — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch02.js?v=20261227d"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 02 · 群・環・体</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p1">第 I 部 · 数学的基盤</span>
+      <span class="badge">CH 02 / 18</span>
+    </div>
+    <h1 class="ch-title">群・環・体</h1>
+    <p class="ch-lead">第1章で、<strong>13時間時計は0以外ぜんぶで割り算できる</strong>のに、<strong>12時間時計は4や6で割り算できない</strong>ことを見ました。この「どこまで自由に計算できるか？」のランク分けに名前を付けたものが<strong>群・環・体</strong>です。</p>
+  </div>
+
+  <nav class="toc-strip">
+    <a href="#s1">1. 同じ条件で比較：mod 5 と mod 6</a>
+    <a href="#s2">2. 群・環・体の3段階マップ</a>
+    <a href="#s3">3. 演算表チェッカーで構造を見る</a>
+    <a href="#s4">4. 最小の体 GF(2)</a>
+  </nav>
+
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>まずは同じ条件で比較：5時間時計 vs 6時間時計</h2>
+    <p>いきなり定義を暗記する前に、<strong>「2に何かを掛けて 1 を作れるか？」</strong>を、5時間時計（素数）と 6時間時計（合成数）でまったく同じ条件で並べて比べてみましょう。</p>
+
+    <figure class="vis">
+      <svg viewBox="0 0 720 205">
+        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14.5">同じ実験：「2 × ? ≡ 1」になる数（2の逆元）を探す</text>
+
+        <!-- mod 5 -->
+        <rect x="16" y="46" width="688" height="66" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text x="36" y="74" fill="var(--accent)" font-weight="800" font-size="14">mod 5（素数）</text>
+        <text x="36" y="96" fill="var(--muted)" font-size="12">→ 体（Field）になる</text>
+        <text x="200" y="84" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">2×1=2, 2×2=4, <tspan fill="var(--accent)" font-weight="800">2×3=6≡1 ★</tspan>, 2×4=8≡3</text>
+        <rect x="598" y="64" width="90" height="30" rx="7" fill="var(--green-soft)"/>
+        <text x="643" y="84" text-anchor="middle" fill="var(--green)" font-weight="800" font-size="12.5">割れる ✓</text>
+
+        <!-- mod 6 -->
+        <rect x="16" y="124" width="688" height="66" rx="12" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.8"/>
+        <text x="36" y="152" fill="var(--rose)" font-weight="800" font-size="14">mod 6（合成数）</text>
+        <text x="36" y="174" fill="var(--muted)" font-size="12">→ 環（Ring）止まり</text>
+        <text x="200" y="162" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">2×1=2, 2×2=4, <tspan fill="var(--rose)" font-weight="800">2×3=6≡0 ✗</tspan>, 2×4≡2, 2×5≡4</text>
+        <rect x="598" y="142" width="90" height="30" rx="7" fill="var(--rose)"/>
+        <text x="643" y="162" text-anchor="middle" fill="#fff" font-weight="800" font-size="12.5">割れない ✗</text>
+      </svg>
+      <figcaption>mod 6 では「0以外の2と3を掛けたのに 0 になる（ゼロ因子）」が起きるため、2で割る道が閉ざされます。mod 5 は0以外のどの数を選んでも必ず1に到達します。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>群・環・体 ＝ 「どこまで元に戻せるか」の3段階</h2>
+    <p>ここで1つだけ大切な言葉の整理をします。第1章では「掛けると 1 になる数（割り算の代わり）」を逆元と呼びましたが、数学では広く<strong>「行った操作を打ち消して元（単位元）に戻す相棒」</strong>のことをまとめて<strong>逆元</strong>と呼びます。</p>
+
+    <div class="sum-grid">
+      <div class="sum-card"><b>足し算の逆元 ＝ 引き算（−）</b><p>足すと <b>0</b> に戻る相棒（例: mod 12 で 5 に <b>7</b> を足すと 0 → 7 が「−5」の正体）。</p></div>
+      <div class="sum-card"><b>掛け算の逆元 ＝ 割り算（÷）</b><p>掛けると <b>1</b> に戻る相棒（例: mod 5 で 2 に <b>3</b> を掛けると 1 → 3 が「÷2」の正体）。</p></div>
+    </div>
+
+    <p>つまり「群」は<strong>演算を1種類だけ</strong>考え、その1つの演算に対して元に戻せる（＋の群なら「−」まで、×の群なら「÷」までできる）世界のことです。2つの演算（＋と×）を合わせたとき、どこまで元に戻せるかで3つの名前が付きます。</p>
+
+    <figure class="vis">
+      <svg viewBox="0 0 720 226">
+        <rect x="16" y="16" width="214" height="194" rx="16" fill="var(--surface2)" stroke="var(--blue)" stroke-width="2"/>
+        <text x="123" y="44" text-anchor="middle" fill="var(--blue)" font-weight="800" font-size="15.5">① 群（Group）</text>
+        <text x="123" y="66" text-anchor="middle" fill="var(--muted)" font-size="11.5">演算は 1 種類だけ（＋だけ or ×だけ）</text>
+        <rect x="32" y="82" width="182" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="123" y="101" text-anchor="middle" fill="var(--ink)" font-size="12">① 外にはみ出さない（閉じる）</text>
+        <rect x="32" y="117" width="182" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="123" y="136" text-anchor="middle" fill="var(--ink)" font-size="12">② 単位元（0 や 1）がある</text>
+        <rect x="32" y="152" width="182" height="44" rx="7" fill="var(--blue-soft)" stroke="var(--blue)"/>
+        <text x="123" y="170" text-anchor="middle" fill="var(--blue)" font-weight="700" font-size="11.5">③ その1つの演算を元に戻せる</text>
+        <text x="123" y="187" text-anchor="middle" fill="var(--muted)" font-size="10.5">（＋の群→引き算 / ×の群→割り算）</text>
+
+        <text x="245" y="118" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="18">→</text>
+
+        <rect x="259" y="16" width="204" height="194" rx="16" fill="var(--surface2)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="361" y="44" text-anchor="middle" fill="var(--amber)" font-weight="800" font-size="15.5">② 環（Ring）</text>
+        <text x="361" y="66" text-anchor="middle" fill="var(--muted)" font-size="11.5">使えるボタン：＋・−・×（÷は不可）</text>
+        <rect x="275" y="82" width="172" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="361" y="101" text-anchor="middle" fill="var(--ink)" font-size="12">＋ では群（引き算までOK）</text>
+        <rect x="275" y="117" width="172" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="361" y="136" text-anchor="middle" fill="var(--ink)" font-size="12">× は閉じるだけ（割り算NG）</text>
+        <rect x="275" y="152" width="172" height="44" rx="7" fill="var(--amber-soft)" stroke="var(--amber)"/>
+        <text x="361" y="170" text-anchor="middle" fill="var(--amber)" font-weight="700" font-size="11.5">例: 整数 ℤ、mod 6</text>
+        <text x="361" y="187" text-anchor="middle" fill="var(--muted)" font-size="10.5">（掛け算の逆元が足りない）</text>
+
+        <text x="478" y="118" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="18">→</text>
+
+        <rect x="492" y="16" width="212" height="194" rx="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+        <text x="598" y="44" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="15.5">③ 体（Field）★主役</text>
+        <text x="598" y="66" text-anchor="middle" fill="var(--muted)" font-size="11.5">使えるボタン：＋・−・×・÷ 全部！</text>
+        <rect x="508" y="82" width="180" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="598" y="101" text-anchor="middle" fill="var(--ink)" font-size="12">＋ で群（引き算 OK）</text>
+        <rect x="508" y="117" width="180" height="28" rx="7" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="598" y="136" text-anchor="middle" fill="var(--ink)" font-size="12">0以外の × でも群（割り算 OK）</text>
+        <rect x="508" y="152" width="180" height="44" rx="7" fill="var(--surface)" stroke="var(--accent)"/>
+        <text x="598" y="170" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="11.5">例: 実数 ℝ、GF(p)、GF(2^m)</text>
+        <text x="598" y="187" text-anchor="middle" fill="var(--muted)" font-size="10.5">（＋と×の両方で元に戻せる）</text>
+      </svg>
+      <figcaption>「足し算の群」と「0以外の掛け算の群」の両方を同時に満たすとき、四則演算ぜんぶが自在にできる「体」になります。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>演算表（ケーリー表）で「群・環・体」を実験する</h2>
+    <p>演算表の中で、<strong>すべての行と列に緑色の単位元（1 や 0）がちょうど1回ずつ登場すれば「群」</strong>です。逆に赤い「0」が乗算表に現れたらゼロ因子があり、体になれません。</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">演算表（ケーリー表）チェッカー</span></div>
+      <p class="lab-desc">法 n のスライダーを 2〜12 で動かしてみてください。素数（2, 3, 5, 7, 11）の瞬間だけ赤いゼロ因子が消えて「体 ✓」が点灯します！</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl"><label>法 n（時計の目盛り）<b id="l21-nv">5</b></label><input id="l21-n" type="range" min="2" max="12" value="5"></div>
+        <div class="fctrl"><label>表に表示する演算</label>
+          <select id="l21-op">
+            <option value="mul_nz" selected>0以外の乗算 (×)</option>
+            <option value="add">加算 (+)</option>
+            <option value="mul">0を含む乗算 (×)</option>
+          </select>
+        </div>
+      </div>
+      <div class="lab-stage" id="l21-tbl" style="text-align:center"></div>
+      <div id="l21-badges" class="sum-grid" style="margin:.85rem 0 0"></div>
+      <div class="lab-out" id="l21-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s4">
+    <h2><span class="sn">04</span>最小の体 $\mathrm{GF}(2)$ — 0 と 1 だけで四則演算が閉じる！</h2>
+    <p>要素が <code>0</code> と <code>1</code> の2つしかない世界 $\mathrm{GF}(2)$ も立派な体です。コンピュータの論理ゲートそのものです。</p>
+    <div class="sum-grid">
+      <div class="sum-card"><b>足し算・引き算 ＝ XOR (⊕)</b><p>$1 + 1 = 0$ なので、「足す」と「引く」がまったく同じ操作になります（$-1 = 1$）。</p></div>
+      <div class="sum-card"><b>掛け算 ＝ AND (&amp;)</b><p>$1 \times 1 = 1$、それ以外はすべて 0。1ビット同士の AND ゲートそのまま。</p></div>
+      <div class="sum-card"><b>割り算も完璧</b><p>0以外の数は 1 だけで、$1 \times 1 = 1$ なので自動的に体になります。</p></div>
+    </div>
+    <p>これで「群・環・体」の3つの言葉が揃いました。次章では、いよいよ主役である<strong>素数 $p$ の有限体 $\mathrm{GF}(p)$</strong> の中へ飛び込み、べき乗の周期が生み出す不思議な法則と暗号の土台を探ります。</p>
+  </section>
+
+  <nav class="chnav">
+    <a href="01.html"><small>← PREV CHAPTER</small><b>01. 合同算術とユークリッドの互除法</b></a>
+    <a class="next" href="03.html"><small>NEXT CHAPTER →</small><b>03. 有限体 GF(p)</b></a>
+  </nav>
+</main>
+</body>
+</html>

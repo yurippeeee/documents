@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15. 数論の道具 — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch15.js?v=20261227"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 15 · 数論の道具</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p3">第 III 部 · 暗号</span>
+      <span class="badge">CH 15 / 18</span>
+    </div>
+    <h1 class="ch-title">数論の道具</h1>
+    <p class="ch-lead">ここまでの AES などの共通鍵暗号では「事前にどうやって同じ鍵を渡すか？」という問題が残っていました。次章の <strong>RSA</strong> や <strong>DH鍵交換</strong> を組み立てるために必要な4つの数論エンジン——<strong>①繰り返し二乗法・②オイラーの定理・③中国剰余定理・④素数判定</strong>をここで一気に揃えます。</p>
+  </div>
+
+  <nav class="toc-strip">
+    <a href="#s1">1. 巨大なべき乗をミリ秒で解く（繰り返し二乗法）</a>
+    <a href="#s2">2. オイラーの φ(n) とオイラーの定理</a>
+    <a href="#s3">3. 中国剰余定理（CRT）</a>
+    <a href="#s4">4. ミラー・ラビン素数判定</a>
+  </nav>
+
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>繰り返し二乗法 — 600桁のべき乗をミリ秒で解く</h2>
+    <p>公開鍵暗号（RSA や DH）では、$a^e \bmod n$ の指数 $e$ が何百桁にもなります。1回ずつ掛けていては宇宙が終わるまで計算が終わりませんが、<strong>「2乗を繰り返して、2進数の 1 が立つパーツだけ掛け合わせる」</strong>ショートカットを使うと、600桁の指数でもわずか数千回の掛け算で一瞬で終わります。</p>
+
+    <figure class="vis">
+      <svg viewBox="0 0 720 155">
+        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">発想：13回掛ける代わりに、13 ＝ 8 ＋ 4 ＋ 1 に分けてショートカット！</text>
+        <g transform="translate(26,46)">
+          <rect x="0" y="0" width="136" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="68" y="26" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="12">3¹ mod 17</text>
+          <text x="68" y="50" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="18">3 ★</text>
+          <text x="160" y="36" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">2乗→</text>
+          <rect x="184" y="0" width="136" height="62" rx="10" fill="var(--surface2)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="252" y="26" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="12">3² mod 17</text>
+          <text x="252" y="50" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-weight="700" font-size="18">9</text>
+          <text x="344" y="36" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">2乗→</text>
+          <rect x="368" y="0" width="136" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="436" y="26" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="12">3⁴ = 9² mod 17</text>
+          <text x="436" y="50" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="18">13 ★</text>
+          <text x="528" y="36" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">2乗→</text>
+          <rect x="552" y="0" width="118" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="611" y="26" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="12">3⁸ = 13² mod 17</text>
+          <text x="611" y="50" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="18">16 ★</text>
+        </g>
+        <text x="360" y="138" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="13">★の3つを掛けるだけ： 3¹³ = 3⁸ × 3⁴ × 3¹ ≡ 16 × 13 × 3 = 624 ≡ <tspan fill="var(--accent)" font-weight="800">12 (mod 17)</tspan></text>
+      </svg>
+      <figcaption>2乗をたった3回するだけで「8乗」まで到達。このあとの素数判定でも RSA でも、このエンジンが毎秒動いています。</figcaption>
+    </figure>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">繰り返し二乗法 ショートカット実験</span></div>
+      <p class="lab-desc">指数 exp を 13 → 100 → 2000 と大きくしてみてください。採用カードが光り、掛け算回数が劇的に減る様子が見えます。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl"><label>底 base</label><input id="l150-base" type="number" value="3" min="1" max="999"></div>
+        <div class="fctrl"><label>指数 exp（1〜4095）</label><input id="l150-exp" type="number" value="13" min="1" max="4095"></div>
+        <div class="fctrl"><label>法 mod</label><input id="l150-mod" type="number" value="17" min="2" max="9999"></div>
+      </div>
+      <div class="lab-stage" id="l150-vis"></div>
+      <div class="lab-out" id="l150-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>オイラーの $\varphi(n)$ とオイラーの定理（RSA復号の心臓）</h2>
+    <p>$1$ から $n$ のうち、$n$ と互いに素（割り算できる仲間）の個数を $\varphi(n)$ と書きます。第3章のフェルマーの小定理を合成数 $n$ に広げたものが<strong>オイラーの定理</strong>です。</p>
+    <div class="math-card">
+      <div class="mlabel">オイラーの定理（とくに n = pq なら φ(pq) = (p−1)(q−1)）</div>
+      $$\gcd(a, n) = 1 \quad \Longrightarrow \quad a^{\varphi(n)} \equiv 1 \pmod n$$
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">オイラーの φ(n) ビジュアルグリッド ＆ 定理検算</span></div>
+      <p class="lab-desc">n を動かしてみてください。緑色に光っているのが n と互いに素な数（＝逆元を持つ数）です。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
+        <div class="fctrl"><label>整数 n<b id="l151-nv">15</b></label><input id="l151-n" type="range" min="3" max="36" value="15"></div>
+      </div>
+      <div class="lab-stage" id="l151-grid"></div>
+      <div class="lab-out" id="l151-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>中国剰余定理（CRT）— 余りの組から元の数を復元</h2>
+    <p>互いに素な法（例: 3, 5, 7）での余りの組が分かれば、その積（105）の範囲に<strong>答えは必ずただ1つ</strong>決まります。RSAの秘密鍵を持つ受信者は、巨大な $\bmod pq$ の計算を $\bmod p$ と $\bmod q$ の2つの小さな計算に分け、CRTで合体させることで約4倍高速化します。</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">中国剰余定理（CRT）連立合同パズル</span></div>
+      <p class="lab-desc">3つの余りを自由に動かしてみてください。0〜104 の中から条件を満たすたった1つの数 x を即座に組み立てます。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
+        <div class="fctrl"><label>mod 3 の余り<b id="l152-v3">2</b></label><input id="l152-r3" type="range" min="0" max="2" value="2"></div>
+        <div class="fctrl"><label>mod 5 の余り<b id="l152-v5">3</b></label><input id="l152-r5" type="range" min="0" max="4" value="3"></div>
+        <div class="fctrl"><label>mod 7 の余り<b id="l152-v7">2</b></label><input id="l152-r7" type="range" min="0" max="6" value="2"></div>
+      </div>
+      <div class="lab-out" id="l152-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s4">
+    <h2><span class="sn">04</span>ミラー・ラビン素数判定 — 300桁の素数をどう見つける？</h2>
+    <p>第1節の繰り返し二乗法を使って、「素数なら $x^2 \equiv 1 \pmod n$ の解は $\pm 1$ しかない」という性質をテストします。フェルマーテストをすり抜ける有名な偽素数 <code>561</code> でも一発で見抜き、40回テストすれば誤判定確率は $4^{-40} &lt; 10^{-24}$ になります。</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 4</span><span class="lab-title">ミラー・ラビン素数判定 ステップ実行機</span></div>
+      <p class="lab-desc">下のボタンで偽素数 561（= 3×11×17）と本物の素数 997 を比べてみてください！</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
+        <div class="fctrl" style="max-width:200px"><label>調べる奇数 n</label><input id="l153-n" type="number" value="561" min="5" max="99999"></div>
+        <button class="lbtn mr-preset" data-n="561">偽素数 561</button>
+        <button class="lbtn mr-preset" data-n="997">素数 997</button>
+        <button class="lbtn mr-preset" data-n="1729">偽素数 1729</button>
+        <button class="lbtn mr-preset" data-n="7919">素数 7919</button>
+      </div>
+      <div class="lab-out" id="l153-out"></div>
+      <div class="tbl-wrap" id="l153-tbl" style="margin-top:.8rem"></div>
+    </div>
+  </section>
+
+  <nav class="chnav">
+    <a href="14.html"><small>← PREV CHAPTER</small><b>14. ブロック暗号と AES</b></a>
+    <a class="next" href="16.html"><small>NEXT CHAPTER →</small><b>16. RSA</b></a>
+  </nav>
+</main>
+</body>
+</html>

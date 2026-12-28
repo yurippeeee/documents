@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>見て・動かしてわかる 暗号と誤り訂正 — 全18章ビジュアル版</title>
+<link rel="stylesheet" href="crypto/html/assets/style.css?v=20261227f">
+<script defer src="crypto/html/assets/common.js?v=20261227"></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7b6e9d2633b64a6bba9a294bb612c422"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">全18章 目次</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="index.html" style="text-decoration:none">← サイトトップ</a>
+  <button class="icon-btn" id="themeBtn" aria-label="テーマ切替">☾ ダーク</button>
+</header>
+
+<main class="wrap-wide">
+  <div class="hero-card">
+    <img class="hero-media" src="crypto/html/assets/img/hero.jpg" alt="有限体を土台に誤り訂正符号と暗号が広がるイメージイラスト">
+    <div class="hero-body">
+      <span class="eyebrow">VISUAL &amp; INTERACTIVE EDITION</span>
+      <h1>見て・動かしてわかる 暗号と誤り訂正</h1>
+      <p class="lead">
+        「壊れたデータを直す」<strong>誤り訂正符号</strong>と、「秘密を守る」<strong>現代暗号</strong>。
+        まったく別の技術に見えて、じつはどちらも<strong>有限体（ガロア体）</strong>という同じ数学の上に立っています。
+        全18章すべてに、触って仕組みを体感できる<strong>動くシミュレータ（計41個）</strong>と<strong>図解・イラスト</strong>を用意しました。まずは気になる章を開いてスライダーを動かしてみてください。
+      </p>
+    </div>
+  </div>
+
+  <!-- 学習ルート -->
+  <div class="sum-grid">
+    <div class="sum-card">
+      <b>⚡ CRCを最短で理解</b>
+      <p>01 → 04 → 09 の3章で、実務で毎日使うCRCの仕組みと回路が完全にわかります。</p>
+    </div>
+    <div class="sum-card">
+      <b>🔐 RSA・公開鍵暗号を最短で</b>
+      <p>01 → 15 → 16 → 17 の4章で、RSAと楕円曲線暗号の鍵交換まで到達できます。</p>
+    </div>
+    <div class="sum-card">
+      <b>📡 QRコードの復元（RS符号）</b>
+      <p>01 → 03 → 04 → 05 → 06 → 07 → 11 で、リード・ソロモン符号の仕組みを体感。</p>
+    </div>
+    <div class="sum-card">
+      <b>🧭 ぜんぶ一本道で（推奨）</b>
+      <p>01 → 18 の順にめくると、第I部の数学が第II部・第III部で鮮やかにつながります。</p>
+    </div>
+  </div>
+
+  <!-- 第I部 -->
+  <div class="part-head">
+    <div>
+      <span class="badge p1">PART I · CH 01–05</span>
+      <h2>第 I 部 — 数学的基盤</h2>
+      <p>「有限個の要素しかない世界で、四則演算がきれいに閉じる」仕組みを、時計の算数から1バイト＝1つの数になる拡大体まで、図と実験で一段ずつ組み立てます。</p>
+    </div>
+    <img src="crypto/html/assets/img/part1_math.jpg" alt="第I部 数学的基盤のイラスト">
+  </div>
+  <div class="ch-grid">
+    <a class="ch-card" href="crypto/html/01.html">
+      <span class="cn">CH 01</span>
+      <span class="ct">合同算術とユークリッドの互除法</span>
+      <span class="cd">時計の文字盤で考える余りの計算、逆元ジャンプ実験、正方形タイリングで見る互除法。</span>
+      <span class="cf">▶ 動くラボ ×3 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/02.html">
+      <span class="cn">CH 02</span>
+      <span class="ct">群・環・体</span>
+      <span class="cd">「どこまで元に戻せるか」の3段階分類。ケーリー表スライダーで群・環・体の違いを直感で掴む。</span>
+      <span class="cf">▶ 動くラボ ×1 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/03.html">
+      <span class="cn">CH 03</span>
+      <span class="ct">有限体 GF(p)</span>
+      <span class="cd">素数個の数で割り算まで完結する世界。原始元の軌道、回転群（ラグランジュの定理）からフェルマーの小定理まで。</span>
+      <span class="cf">▶ 動くラボ ×3 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/04.html">
+      <span class="cn">CH 04</span>
+      <span class="ct">多項式と既約多項式</span>
+      <span class="cd">ビット列を多項式とみなす。繰り上がりなしのXOR四則演算と、多項式の世界の「素数」。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/05.html">
+      <span class="cn">CH 05</span>
+      <span class="ct">拡大体 GF(2^m)</span>
+      <span class="cd">1バイト（8ビット）がそのまま1つの数になる魔法。指数リングとAESの xtime を可視化。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+  </div>
+
+  <!-- 第II部 -->
+  <div class="part-head">
+    <div>
+      <span class="badge p2">PART II · CH 06–11</span>
+      <h2>第 II 部 — 誤り検出・訂正</h2>
+      <p>通信路のノイズで化けたビットを「見つける」から「場所を特定して自動で直す」へ。ハミング符号、実務必須のCRC、そしてQRコードの主役リード・ソロモン符号まで。</p>
+    </div>
+    <img src="crypto/html/assets/img/part2_ecc.jpg" alt="第II部 誤り検出・訂正のイラスト">
+  </div>
+  <div class="ch-grid">
+    <a class="ch-card" href="crypto/html/06.html">
+      <span class="cn">CH 06</span>
+      <span class="ct">誤り訂正の基礎</span>
+      <span class="cd">立方体の上で見るハミング距離と訂正球。なぜ「距離 d なら (d−1)/2 個直せる」のか。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/07.html">
+      <span class="cn">CH 07</span>
+      <span class="ct">線形符号</span>
+      <span class="cd">生成行列 G で符号化し、検査行列 H で「誤りの指紋＝シンドローム」を取り出す仕組み。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/08.html">
+      <span class="cn">CH 08</span>
+      <span class="ct">ハミング符号</span>
+      <span class="cd">3つの円（ベン図）で一発理解！どこを壊してもシンドロームが壊れた番号そのものを指す。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/09.html">
+      <span class="cn">CH 09</span>
+      <span class="ct">巡回符号と CRC</span>
+      <span class="cd">多項式除算による誤り検出。シフトレジスタ回路のアニメーションとバースト誤り実験。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/10.html">
+      <span class="cn">CH 10</span>
+      <span class="ct">BCH 符号</span>
+      <span class="cd">「何ビット直せるか」を連続根で設計する。シンドロームから複数誤りの位置を解く手順。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/11.html">
+      <span class="cn">CH 11</span>
+      <span class="ct">リード・ソロモン符号</span>
+      <span class="cd">QRコード・CD・宇宙通信の主役。点の一部を消しても多項式補間で完全復活＆インターリーブ。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+  </div>
+
+  <!-- 第III部 -->
+  <div class="part-head">
+    <div>
+      <span class="badge p3">PART III · CH 12–18</span>
+      <h2>第 III 部 — 暗号</h2>
+      <p>シーザー暗号と頻度分析から出発し、LFSR、世界標準のAES、そして秘密を事前に共有しない公開鍵暗号（RSA・楕円曲線）とハッシュ・デジタル署名までを一気に駆け抜けます。</p>
+    </div>
+    <img src="crypto/html/assets/img/part3_crypto.jpg" alt="第III部 暗号のイラスト">
+  </div>
+  <div class="ch-grid">
+    <a class="ch-card" href="crypto/html/12.html">
+      <span class="cn">CH 12</span>
+      <span class="ct">暗号の基礎概念と古典暗号</span>
+      <span class="cd">回転する暗号円盤、文字の頻度分析による自動解読、理論上最強のワンタイムパッドを体験。</span>
+      <span class="cf">▶ 動くラボ ×3 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/13.html">
+      <span class="cn">CH 13</span>
+      <span class="ct">ストリーム暗号と LFSR</span>
+      <span class="cd">タップをつないで作る擬似乱数シフトレジスタ。M系列の最長周期と線形性の弱点を実験。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/14.html">
+      <span class="cn">CH 14</span>
+      <span class="ct">ブロック暗号と AES</span>
+      <span class="cd">4×4バイト行列の4ステップ変換を1段ずつ実行。ECB vs CBCモードの絵柄バレ比較も！</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/15.html">
+      <span class="cn">CH 15</span>
+      <span class="ct">数論の道具</span>
+      <span class="cd">繰り返し二乗法、オイラーの φ 関数グリッド、中国剰余定理パズル、ミラー・ラビン素数判定を動かす。</span>
+      <span class="cf">▶ 動くラボ ×4 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/16.html">
+      <span class="cn">CH 16</span>
+      <span class="ct">RSA</span>
+      <span class="cd">2つの素数から鍵を作り、暗号化・復号・署名を全部体験。小さな鍵を素因数分解で破るデモも。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/17.html">
+      <span class="cn">CH 17</span>
+      <span class="ct">DH と楕円曲線暗号</span>
+      <span class="cd">絵の具の混合で直感するDH鍵交換と、点をドラッグして接線・割線がぬるぬる動く楕円曲線ラボ。</span>
+      <span class="cf">▶ 動くラボ ×2 ・ 図解</span>
+    </a>
+    <a class="ch-card" href="crypto/html/18.html">
+      <span class="cn">CH 18</span>
+      <span class="ct">ハッシュ・MAC・デジタル署名</span>
+      <span class="cd">本物のSHA-256雪崩効果マップ、誕生日攻撃シミュレーション、改ざん検知デジタル署名体験。</span>
+      <span class="cf">▶ 動くラボ ×3 ・ 図解</span>
+    </a>
+  </div>
+</main>
+</body>
+</html>

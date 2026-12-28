@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06. 誤り訂正の基礎 — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch06.js?v=20261227"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 06 · 誤り訂正の基礎</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p2">第 II 部 · 誤り検出・訂正</span>
+      <span class="badge">CH 06 / 18</span>
+    </div>
+    <h1 class="ch-title">誤り訂正の基礎</h1>
+    <p class="ch-lead">通信の途中で 0 と 1 がひっくり返っても、なぜ元のデータに戻せるのでしょう？ 秘密はたった1つ——<strong>「使ってよいビット列（符号語）をわざと少なく絞り、お互いを遠く離して配置する」</strong>ことです。</p>
+    <img class="ch-banner" src="assets/img/part2_ecc.jpg" alt="ノイズで乱れたパケットが誤り訂正のプリズムを通って復元されるイラスト">
+  </div>
+
+  <nav class="toc-strip">
+    <a href="#s1">1. 同じ3ビット空間で3方式を比較</a>
+    <a href="#s2">2. 3D立方体でハミング距離と訂正球を体験</a>
+    <a href="#s3">3. ノイズ通信路シミュレーション</a>
+  </nav>
+
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>同じ「3ビット（8通り）」で比べる：なぜ離すと直せるのか？</h2>
+    <p>2つのビット列で異なる桁の個数を<strong>ハミング距離</strong>といいます。まったく同じ 3ビット空間（全8通り）の中で、使う符号語の個数を絞ると距離 $d_{\min}$ が広がり、できることが劇的に変わります。</p>
+
+    <figure class="vis">
+      <svg viewBox="0 0 720 220">
+        <text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ3ビット空間（8通り）での3方式比較：使う数を絞るほど距離 d が広がる</text>
+
+        <rect x="16" y="40" width="220" height="164" rx="12" fill="var(--surface2)" stroke="var(--rose)" stroke-width="1.6"/>
+        <text x="126" y="66" text-anchor="middle" fill="var(--rose)" font-weight="800" font-size="14">① 対策なし（全8個）</text>
+        <text x="126" y="92" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">000, 001, 010, …, 111</text>
+        <text x="126" y="122" text-anchor="middle" fill="var(--rose)" font-family="var(--mono)" font-weight="800" font-size="14">最小距離 d = 1</text>
+        <text x="126" y="150" text-anchor="middle" fill="var(--muted)" font-size="12">1bit壊れると即べつの語に</text>
+        <text x="126" y="176" text-anchor="middle" fill="var(--rose)" font-weight="700" font-size="12.5">検出 0bit ／ 訂正 0bit</text>
+
+        <rect x="250" y="40" width="220" height="164" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
+        <text x="360" y="66" text-anchor="middle" fill="var(--amber)" font-weight="800" font-size="14">② 偶数パリティ（4個）</text>
+        <text x="360" y="92" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">000, 011, 101, 110</text>
+        <text x="360" y="122" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="14">最小距離 d = 2</text>
+        <text x="360" y="150" text-anchor="middle" fill="var(--muted)" font-size="12">1bit壊れると仲間外れに</text>
+        <text x="360" y="176" text-anchor="middle" fill="var(--amber)" font-weight="700" font-size="12.5">検出 1bit ✓ ／ 訂正 0bit</text>
+
+        <rect x="484" y="40" width="220" height="164" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="594" y="66" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="14">③ 3回繰り返し（2個）</text>
+        <text x="594" y="92" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">000,  111</text>
+        <text x="594" y="122" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="14">最小距離 d = 3</text>
+        <text x="594" y="150" text-anchor="middle" fill="var(--muted)" font-size="12">1bit壊れても元のほうが近い</text>
+        <text x="594" y="176" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="12.5">検出 2bit ✓ ／ 訂正 1bit ★</text>
+      </svg>
+      <figcaption>最小距離 d が決まれば「検出できるのは d−1 ビットまで」「訂正できるのは (d−1)/2 ビットまで」という黄金公式が成り立ちます。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>立方体の上で「訂正球（縄張り）」を触って確かめる</h2>
+    <div class="math-card">
+      <div class="mlabel">誤り検出・訂正の黄金公式</div>
+      $$\text{検出限界} = d_{\min} - 1, \qquad \text{訂正限界 } t = \left\lfloor \frac{d_{\min} - 1}{2} \right\rfloor$$
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">3D立方体 ハミング距離 ＆ 訂正球シミュレータ</span></div>
+      <p class="lab-desc">立方体の頂点（000〜111）をクリックしてみてください！上の②（d=2）と③（d=3）を切り替えると、訂正球が重ならないから1点に直せることが目でわかります。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
+        <div class="fctrl" style="max-width:360px"><label>符号の種類</label>
+          <select id="l61-mode">
+            <option value="rep" selected>③ 3回繰り返し符号（000, 111 ／ d=3 → 1bit訂正可）</option>
+            <option value="par">② 偶数パリティ符号（000, 011, 101, 110 ／ d=2 → 検出のみ）</option>
+          </select>
+        </div>
+      </div>
+      <div class="lab-stage"><canvas id="l61-canvas" style="cursor:pointer"></canvas></div>
+      <div class="lab-out" id="l61-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>ノイズ通信路シミュレーションとトレードオフ</h2>
+    <p>3回・5回と繰り返せば誤り率は劇的に下がりますが、データ量も3倍・5倍に膨れ上がります。では「データ量をあまり増やさずに、距離 $d_{\min}$ を大きく稼ぐ賢い方法」はないのでしょうか？ それが次章からの<strong>線形符号・ハミング符号・リードソロモン符号</strong>です！</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">ノイズ通信路 ＆ 多数決訂正シミュレータ</span></div>
+      <p class="lab-desc">通信路のノイズ確率 p を変えて、対策なし・3回反復・5回反復で赤いエラーがどれだけ消えるか実験してみてください。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
+        <div class="fctrl"><label>ビット反転確率 p<b id="l62-pv">10%</b></label><input id="l62-p" type="range" min="1" max="40" value="10"></div>
+        <button class="lbtn primary" id="l62-btn">🎲 もう1回送信</button>
+      </div>
+      <div class="lab-stage" id="l62-vis"></div>
+      <div class="lab-out" id="l62-out"></div>
+    </div>
+  </section>
+
+  <nav class="chnav">
+    <a href="05.html"><small>← PREV CHAPTER</small><b>05. 拡大体 GF(2^m)</b></a>
+    <a class="next" href="07.html"><small>NEXT CHAPTER →</small><b>07. 線形符号</b></a>
+  </nav>
+</main>
+</body>
+</html>

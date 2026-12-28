@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13. ストリーム暗号と LFSR — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch13.js?v=20261227"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 13 · ストリーム暗号と LFSR</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p3">第 III 部 · 暗号</span>
+      <span class="badge">CH 13 / 18</span>
+    </div>
+    <h1 class="ch-title">ストリーム暗号と LFSR</h1>
+    <p class="ch-lead">ワンタイムパッドの「長大な鍵」を、短い秘密鍵（種）からリアルタイムに無限に生成するアイデアが<strong>ストリーム暗号</strong>です。その基本回路である <strong>LFSR（線形帰還シフトレジスタ）</strong>を動かして、原始多項式が生む最長周期と、線形性ゆえの注意点を学びます。</p>
+  </div>
+
+  <div class="goals">
+    <div class="goal-item"><div class="goal-num">1</div><div><b>LFSRと原始多項式</b><span>タップの選び方次第で周期が最大 2^L − 1（M系列）になる不思議。</span></div></div>
+    <div class="goal-item"><div class="goal-num">2</div><div><b>なぜLFSR単体は暗号に向かないか</b><span>線形な漸化式は連立方程式（2Lビット）で内部状態が逆算できてしまう。</span></div></div>
+    <div class="goal-item"><div class="goal-num">3</div><div><b>Nonce（使い捨て初期値）の重要性</b><span>同じ鍵ストリームを2回使うと XOR で鍵が消えてしまう理由を体験。</span></div></div>
+  </div>
+
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>LFSR — 第4章の原始多項式が作る擬似乱数</h2>
+    <p>長さ $L$ のシフトレジスタで、選んだタップ位置のビットを XOR して左端へ戻す回路を <strong>LFSR</strong> と呼びます。実はこのタップ位置が<strong>原始多項式</strong>と一致するとき、レジスタは全ゼロ以外の <strong>$2^L - 1$ 通りすべての状態</strong>を1回ずつ通過する最長周期の列（<strong>M系列</strong>）を生成します！ GNSS（GPS）の衛星識別コードや通信のスクランブラでも大活躍する超重要回路です。</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">5ビット LFSR タップ切替 ＆ 周期ビジュアライザ</span></div>
+      <p class="lab-desc">タップ（x¹〜x⁵）のON/OFFを切り替えて「31回回す」を押してみてください。原始多項式（例: x²とx⁵がON）だと最大周期31の美しいM系列が出力されます！</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div>
+          <div style="font-size:.76rem;color:var(--muted);margin-bottom:5px">帰還タップのON/OFF（クリックで変更）</div>
+          <div class="bit-row" id="l131-taps"></div>
+        </div>
+      </div>
+      <div class="lab-stage"><canvas id="l131-canvas"></canvas></div>
+      <div class="lab-ctrls">
+        <button class="lbtn primary" id="l131-step">⏭ 1ステップ</button>
+        <button class="lbtn" id="l131-run">⏩ 31回回す</button>
+        <button class="lbtn" id="l131-reset">リセット</button>
+      </div>
+      <div class="lab-out" id="l131-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>ストリーム暗号の2大注意点 — 線形性と鍵の再利用</h2>
+    <div class="callout amber">
+      <div class="ctitle">① LFSR そのままでは暗号に使えない</div>
+      <p>LFSR の出力は過去のビットの単純な XOR（1次式）なので、平文と暗号文の対応が $2L$ ビット分かれば、連立方程式を解くだけで内部状態とタップが完全に復元されます。現代のストリーム暗号（<strong>ChaCha20</strong> や <strong>AES-CTR</strong>）は、加算・回転・XORを組み合わせた強力な非線形変換を使います。</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">② なぜ同じ鍵ストリームを2回使ってはいけないのか？</span></div>
+      <p class="lab-desc">2つのメッセージに同じ鍵ストリーム K を XOR して暗号化すると、暗号文どうしを XOR した瞬間に鍵 K が相殺されて消えてしまいます。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
+        <div class="fctrl"><label>平文1（6文字）</label><input id="l132-m1" type="text" value="HELLO!" maxlength="6"></div>
+        <div class="fctrl"><label>平文2（6文字）</label><input id="l132-m2" type="text" value="SECRET" maxlength="6"></div>
+      </div>
+      <div class="lab-out" id="l132-out"></div>
+    </div>
+  </section>
+
+  <nav class="chnav">
+    <a href="12.html"><small>← PREV CHAPTER</small><b>12. 暗号の基礎概念と古典暗号</b></a>
+    <a class="next" href="14.html"><small>NEXT CHAPTER →</small><b>14. ブロック暗号と AES</b></a>
+  </nav>
+</main>
+</body>
+</html>

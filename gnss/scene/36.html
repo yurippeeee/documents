@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GNSS は、国や地域ごとに運用する衛星系の総称で、どの衛星系も、傾いた軌道面に衛星を並べている</title>
+<link rel="stylesheet" href="scene.css?v=1796937930">
+</head>
+<body>
+<main>
+<header><div class="hd"><span class="chap">8. 衛星と軌道 1/4</span><h1>GNSS は、国や地域ごとに運用する衛星系の総称で、どの衛星系も、傾いた軌道面に衛星を並べている</h1></div></header>
+<p class="lead">米国の GPS のほか、ロシア・EU・中国・日本がそれぞれ衛星系を運用しています。どの衛星系も、傾いた軌道面をいくつか、地球の自転軸のまわりに等しい角度ずつ回して並べ、地球上のどこからでも4機以上が見えるようにしています。多くの受信機は、複数の衛星系の電波を同時に受けます。</p>
+<svg viewBox="0 0 800 500" role="img" aria-label="GNSS は、国や地域ごとに運用する衛星系の総称で、どの衛星系も、傾いた軌道面に衛星を並べている">
+  <defs>
+    <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cp"><rect x="0" y="0" width="800" height="440"/></clipPath>
+  </defs>
+  <g clip-path="url(#cp)"><g id="pic"></g></g>
+</svg>
+<label class="sl"><span>衛星系</span><input id="s" type="range" min="1" max="5" step="1" value="1" aria-label="衛星系"><b id="oS" style="width:6em"></b></label>
+<div id="fl"><ul><li>衛星系：1つの国や地域が運用する、衛星と、それを管理する地上の設備のまとまり</li><li>GNSS（全球測位衛星システム）：衛星系をまとめた呼び名。GPS は GNSS の1つである</li><li>中軌道（MEO）：高さ 2 万 km 前後の軌道</li><li>軌道面：衛星が回る面。軌道の傾き：軌道面と赤道面のなす角</li><li>衛星の数は、打ち上げと運用の終了で変わる。最新の数は、各衛星系の公式の状況の表で確かめる</li><li>図の衛星は、軌道面ごとの基本の数を描いた。周期は描くために縮めてある</li></ul></div>
+</main>
+<script src="scene.js?v=1796937930"></script>
+<script>
+(function(){var G=SC.G,el=SC.el,pg=G("pic"),D=Math.PI/180;
+  // 衛星系: 名前, 運用, 主な軌道, 高さ, 周期, 軌道面と傾き, 衛星の数, 軌道の半径 [km], 面の数, 傾き [度], 1 面の衛星, 離心率, 静止軌道もあるか
+  var SY=[["GPS","米国","中軌道","約 20 200 km","11 時間 58 分","6 つ・55°","約 30 機",26560,6,55,4,0,0],
+          ["GLONASS","ロシア","中軌道","約 19 100 km","11 時間 16 分","3 つ・64.8°","約 24 機",25510,3,64.8,8,0,0],
+          ["Galileo","EU","中軌道","約 23 200 km","14 時間 05 分","3 つ・56°","二十数機",29600,3,56,8,0,0],
+          ["BeiDou","中国","中軌道（ほかに静止軌道と、傾いた軌道）","約 21 500 km","12 時間 53 分","3 つ・55°","40 機あまり",27906,3,55,8,0,1],
+          ["みちびき","日本","準天頂軌道と静止軌道","約 32 600〜39 000 km","23 時間 56 分","3 つ・41°（準天頂軌道）","5〜6 機",42164,3,41,1,0.075,1]];
+  var OC=[225,222],K=1,RE=6371,CAM=-40*D,TL=22*D,tnow=0,last=null,cur=0;
+  function pr(p){var r=-p[0]*Math.sin(CAM)+p[1]*Math.cos(CAM),d=p[0]*Math.cos(CAM)+p[1]*Math.sin(CAM);return [OC[0]+r*K,OC[1]-(p[2]*Math.cos(TL)-d*Math.sin(TL))*K,p[2]*Math.sin(TL)+d*Math.cos(TL)];}
+  // 軌道の上の点。O: 昇交点の経度、i: 傾き、u: 昇交点から測った角、e: 離心率（近地点は南、遠地点は北）
+  function op(s,O,u){var a=s[7],e=s[11],i=s[9]*D,r=e?a*(1-e*e)/(1+e*Math.cos(u-270*D)):a;
+    return [r*(Math.cos(u)*Math.cos(O)-Math.sin(u)*Math.cos(i)*Math.sin(O)),r*(Math.cos(u)*Math.sin(O)+Math.sin(u)*Math.cos(i)*Math.cos(O)),r*Math.sin(u)*Math.sin(i)];}
+  var back=el("g",{},pg),earth=el("g",{},pg),front=el("g",{},pg),labs=el("g",{},pg);
+  var earthC=el("circle",{cx:OC[0],cy:OC[1],r:20,fill:"var(--bg)",stroke:"var(--ink)","stroke-width":1.2},earth);el("text",{x:OC[0],y:OC[1]+5,"text-anchor":"middle",style:"font-size:12px"},earth,"地球");
+  function seg(pts,g,o){var d="",on=false;pts.forEach(function(p){if(o(p)){d+=(on?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);on=true;}else on=false;});return el("path",{d:d,fill:"none"},g);}
+  function hidden(p){return p[2]<0&&Math.hypot(p[0]-OC[0],p[1]-OC[1])<RE*K;}
+  function draw(){back.textContent="";front.textContent="";labs.textContent="";var s=SY[cur];K=180/(Math.max(s[7]*(1+s[11]),s[12]?42164:0)*1.08);earthC.setAttribute("r",RE*K);
+    // 赤道面（点線の輪）
+    var eq=[];for(var k=0;k<=96;k++){var a=2*Math.PI*k/96;eq.push(pr([s[7]*1.08*Math.cos(a),s[7]*1.08*Math.sin(a),0]));}
+    [seg(eq,back,function(p){return p[2]<0;}),seg(eq,front,function(p){return p[2]>=0;})].forEach(function(p){p.setAttribute("stroke","var(--dim)");p.setAttribute("stroke-dasharray","2 5");});
+    var lp=eq[60];el("text",{x:lp[0]-6,y:lp[1]+18,"text-anchor":"end",style:"fill:var(--dim)"},labs,"赤道面");
+    var pls=[];if(s[12])pls.push({O:0,geo:1});for(var j=0;j<s[8];j++)pls.push({O:(j*360/s[8]+(cur==4?136+90:0))*D,j:j});
+    pls.forEach(function(pl){var pts=[];for(var k=0;k<=120;k++){var u=2*Math.PI*k/120;pts.push(pl.geo?pr([42164*Math.cos(u),42164*Math.sin(u),0]):pr(op(s,pl.O,u)));}
+      var c=pl.geo?"var(--gap)":"var(--digital)";[seg(pts,back,function(p){return !hidden(p)&&p[2]<0;}),seg(pts,front,function(p){return p[2]>=0;})].forEach(function(p,m){p.setAttribute("stroke",c);p.setAttribute("stroke-width",pl.j===0?2.2:1.3);p.setAttribute("stroke-opacity",m?1:.45);});
+      if(!pl.geo){var n=s[10];for(var q=0;q<n;q++){var u=2*Math.PI*q/n+tnow*2*Math.PI/(s[4].indexOf("23")===0?23.93:+s[4].split(" ")[0]+ +s[4].split(" ")[2]/60)*0.15+pl.j*0.4,p=pr(op(s,pl.O,cur==4?u-pl.j*2*Math.PI/3:u));if(!hidden(p))el("circle",{cx:p[0],cy:p[1],r:4,fill:"var(--analog)","fill-opacity":p[2]<0?.45:1},p[2]<0?back:front);}}
+      else{var g=pr([42164,0,0]);if(!hidden(g))el("circle",{cx:g[0],cy:g[1],r:4,fill:"var(--gap)"},front);var gl=pr([0,-42164*1.0,0]);el("text",{x:gl[0]+8,y:gl[1]+18,style:"fill:var(--gap)"},labs,"静止軌道");}});
+    // 1 つ目の軌道面の傾き: 昇交点の向きに直角な、赤道面の向きと軌道面の向きの間の角
+    var O0=pls[s[12]?1:0].O,Eq=[-Math.sin(O0),Math.cos(O0),0],Z=[0,0,1],R=s[7]*0.55,ad="",i=s[9]*D;
+    for(var k=0;k<=20;k++){var t=i*k/20,v=[Eq[0]*Math.cos(t)*R,Eq[1]*Math.cos(t)*R,Math.sin(t)*R],p=pr(v);ad+=(k?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1);}
+    var c0=pr([0,0,0]),e0=pr([Eq[0]*R*1.25,Eq[1]*R*1.25,0]),o0=pr([Eq[0]*Math.cos(i)*R*1.25,Eq[1]*Math.cos(i)*R*1.25,Math.sin(i)*R*1.25]);el("path",{d:"M"+c0[0]+","+c0[1]+"L"+e0[0]+","+e0[1]+"M"+c0[0]+","+c0[1]+"L"+o0[0]+","+o0[1],fill:"none",stroke:"var(--out)","stroke-width":1.2,"stroke-dasharray":"3 3"},labs);el("path",{d:ad,fill:"none",stroke:"var(--out)","stroke-width":2.2},labs);var pm=pr([Eq[0]*Math.cos(i/2)*R*1.15,Eq[1]*Math.cos(i/2)*R*1.15,Math.sin(i/2)*R*1.15]);
+    el("text",{x:pm[0]+6,y:pm[1],class:"bl"},labs,"傾き "+s[9]+"°");
+    var oc=pr(op(s,O0,Math.PI*0.62));el("text",{x:oc[0]+8,y:oc[1]-6,class:"tl"},labs,"軌道面");}
+  SC.tick(function(t){if(last!=null){tnow+=(t-last)/1000;CAM+=(t-last)/1000*0.08;}last=t;draw();});
+  var rows=[["運用","vC"],["主な軌道","vO"],["軌道の高さ（代表値）","vH"],["周期（代表値）","vT"],["軌道面の数・傾き","vP"],["衛星の数（書いた時点）","vS"]];
+  el("text",{id:"vNm",x:470,y:46,class:"val",style:"font-size:24px;fill:var(--out)"},pg);
+  rows.forEach(function(r,k){el("text",{x:470,y:88+k*50,style:"fill:var(--dim);font-size:14px"},pg,r[0]);el("text",{id:r[1],x:470,y:110+k*50,class:"val",style:"font-size:17px"},pg);});
+  el("circle",{cx:478,cy:428,r:4,fill:"var(--analog)"},pg);el("text",{x:488,y:433,style:"font-size:13px"},pg,"衛星");
+  el("line",{x1:540,x2:566,y1:428,y2:428,stroke:"var(--digital)","stroke-width":2},pg);el("text",{x:572,y:433,style:"font-size:13px"},pg,"軌道");
+  el("line",{x1:612,x2:638,y1:428,y2:428,stroke:"var(--gap)","stroke-width":2},pg);el("text",{x:644,y:433,style:"font-size:13px"},pg,"静止軌道");
+  function upd(){cur=+G("s").value-1;var s=SY[cur];G("oS").textContent=s[0];G("vNm").textContent=s[0];
+    var w=s[2].split("（");G("vC").textContent=s[1];G("vO").textContent=w[0]+(w[1]?"（"+w[1]:"");G("vH").textContent=s[3];G("vT").textContent=s[4];G("vP").textContent=s[5];G("vS").textContent=s[6];draw();}
+  G("s").addEventListener("input",upd);upd();
+
+  SC.init(36);})();
+</script>
+</body>
+</html>

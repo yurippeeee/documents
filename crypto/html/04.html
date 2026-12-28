@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>04. 多項式と既約多項式 — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch04.js?v=20261227"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 04 · 多項式と既約多項式</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p1">第 I 部 · 数学的基盤</span>
+      <span class="badge">CH 04 / 18</span>
+    </div>
+    <h1 class="ch-title">多項式と既約多項式</h1>
+    <p class="ch-lead">256通りの体 $\mathrm{GF}(2^8)$ や、通信で毎日使われる CRC を作るために、<strong>ビット列をそのまま「多項式」とみなす</strong>新しいレンズを手に入れます。普通の算数との違いはたった1つ——<strong>「隣の桁への繰り上がりが一切ない」</strong>ことです。</p>
+  </div>
+
+  <nav class="toc-strip">
+    <a href="#s1">1. 同じ計算で比較：普通の2進数 vs 多項式</a>
+    <a href="#s2">2. GF(2) 多項式の割り算ラボ</a>
+    <a href="#s3">3. 多項式の世界の「素数」＝既約多項式</a>
+  </nav>
+
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>同じビット列で比較：普通の2進足し算 vs 多項式の足し算</h2>
+    <p>ビット列 <code>1011</code> を $1\cdot x^3 + 0\cdot x^2 + 1\cdot x + 1$ と読むと、各桁は「$x^3$ の係数」「$x^2$ の係数」として独立しているため、<strong>隣の桁へ絶対に繰り上がりません</strong>。同じ <code>1011 + 0111</code> を2つの世界で並べて比較しましょう。</p>
+
+    <figure class="vis">
+      <svg viewBox="0 0 720 190">
+        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じビット列「1011」と「0111」の足し算を並べて比較</text>
+
+        <!-- Normal binary -->
+        <rect x="20" y="42" width="320" height="132" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="180" y="68" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="13.5">ふつうの2進数（繰り上がりあり）</text>
+        <text x="180" y="98" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">  1 0 1 1  (11)</text>
+        <text x="180" y="120" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">+ 0 1 1 1  ( 7)</text>
+        <line x1="88" y1="128" x2="272" y2="128" stroke="var(--muted)" stroke-width="1.4"/>
+        <text x="180" y="152" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="15.5">1 0 0 1 0  (桁が増える！)</text>
+
+        <!-- GF(2) polynomial -->
+        <rect x="380" y="42" width="320" height="132" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="540" y="68" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="13.5">GF(2) 多項式（繰り上がりなし＝XOR）</text>
+        <text x="540" y="98" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">  1 0 1 1  (x³ + x + 1)</text>
+        <text x="540" y="120" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">⊕ 0 1 1 1  (x² + x + 1)</text>
+        <line x1="438" y1="128" x2="642" y2="128" stroke="var(--accent)" stroke-width="1.4"/>
+        <text x="540" y="152" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="15.5">  1 1 0 0  (x³ + x²)</text>
+      </svg>
+      <figcaption>各桁で 1⊕1=0 になるため、桁が増えず、足し算と引き算がまったく同じ XOR 演算になります！</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>GF(2) 多項式の割り算（CRCと拡大体の心臓部）</h2>
+    <p>割り算も小学校の筆算とまったく同じです。「先頭の 1 を揃えて引き算（＝XOR）して消す」を、余りの次数が割る式より小さくなるまで繰り返すだけです。</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">GF(2) 多項式ビット電卓 ＆ 割り算ステップ</span></div>
+      <p class="lab-desc">2進ビット列 A と B を自由に書き換えてみてください。各段で先頭ビットが XOR で消えていく筆算プロセスをリアルタイム表示します。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl"><label>割られる多項式 A（2進）</label><input id="l41-a" type="text" value="110101"></div>
+        <div class="fctrl"><label>割る多項式 B（2進）</label><input id="l41-b" type="text" value="1011"></div>
+      </div>
+      <div class="lab-out" id="l41-out"></div>
+      <div class="lab-stage" id="l41-steps" style="margin-top:.8rem"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>既約多項式 — 多項式の世界の「素数」を探す</h2>
+    <p>整数を「素数」で割った余りが体 $\mathrm{GF}(p)$ になったように、多項式を<strong>「それ以上因数分解できない多項式（既約多項式）」</strong>で割った余りを作ると、念願の $2^m$ 個の体 $\mathrm{GF}(2^m)$ が誕生します！</p>
+    <div class="callout violet">
+      <div class="ctitle">既約多項式と原始多項式の違い（1行で）</div>
+      <p><strong>既約多項式</strong>＝多項式の世界の素数（これを使えば必ず体になる）。その中でもさらに「$x$ のべき乗だけで 0 以外の全要素を一周できるエリート」を<strong>原始多項式</strong>と呼びます。</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">既約・原始多項式 インタラクティブ判定器</span></div>
+      <p class="lab-desc">係数のビットボタンをクリックして 0 / 1 を切り替えてみてください。因数分解できるか、既約か、さらに原始多項式かを瞬時に判定します。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl" style="max-width:220px"><label>多項式の次数</label>
+          <select id="l42-deg">
+            <option value="2">2次</option>
+            <option value="3" selected>3次</option>
+            <option value="4">4次</option>
+            <option value="5">5次</option>
+          </select>
+        </div>
+        <div class="bit-row" id="l42-bits"></div>
+      </div>
+      <div class="lab-out" id="l42-out"></div>
+    </div>
+  </section>
+
+  <nav class="chnav">
+    <a href="03.html"><small>← PREV CHAPTER</small><b>03. 有限体 GF(p)</b></a>
+    <a class="next" href="05.html"><small>NEXT CHAPTER →</small><b>05. 拡大体 GF(2^m)</b></a>
+  </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08. ハミング符号 — 見て・動かしてわかる 暗号と誤り訂正</title>
+<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<script defer src="katex/contrib/copy-tex.min.js"></script>
+<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/demos/ch08.js?v=20261227"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../../crypto.html">CRYPTO VISUAL</a>
+  <span class="sep">/</span>
+  <span class="crumb">CH 08 · ハミング符号</span>
+  <span class="sp"></span>
+  <a class="icon-btn" href="../../crypto.html" style="text-decoration:none">目次</a>
+  <button class="icon-btn" id="themeBtn">☾ ダーク</button>
+</header>
+
+<main class="wrap">
+  <div class="ch-header">
+    <div class="ch-meta">
+      <span class="badge p2">第 II 部 · 誤り検出・訂正</span>
+      <span class="badge">CH 08 / 18</span>
+    </div>
+    <h1 class="ch-title">ハミング符号</h1>
+    <p class="ch-lead">前章ではシンドロームを行列 $H$ の列と見比べて場所を探しました。では、最初から<strong>「$H$ の列を 2進数の <code>1, 2, 3, 4, 5, 6, 7</code> 順に並べておいたら？」</strong>——なんと照合表すら不要になり、<strong>シンドロームの値そのものが壊れたビット番号</strong>になります！</p>
+  </div>
+
+  <nav class="toc-strip">
+    <a href="#s1">1. ベン図で一発理解する (7,4) ハミング符号</a>
+    <a href="#s2">2. 同じ2ビット誤りで比較：通常 vs SECDED</a>
+    <a href="#s3">3. ECCメモリ（SECDED）実験</a>
+  </nav>
+
+  <section class="sec" id="s1">
+    <h2><span class="sn">01</span>3つの円のベン図で一発理解する (7,4) ハミング符号</h2>
+    <p>3つの円を重ねるとちょうど 7つの部屋ができます。それぞれの円の中の「1の個数が偶数」になるようにパリティを決めておくと、<strong>どの1ビットが壊れても「赤く光る円の重なり」が必ず壊れた1箇所だけを指差します</strong>！</p>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">触って壊して直す！ハミング符号ベン図ラボ</span></div>
+      <p class="lab-desc">7つの丸のどれかを1つクリックして壊してみてください。パリティが崩れた円が赤く光り、シンドローム (C,B,A) の2進数そのものが壊れた番号になります！</p>
+      <div class="lab-stage">
+        <svg id="l81-svg" viewBox="0 0 640 340"></svg>
+      </div>
+      <div class="lab-ctrls">
+        <button class="lbtn primary" id="l81-fix">✨ シンドロームで自動修復</button>
+        <button class="lbtn" id="l81-reset">元に戻す</button>
+      </div>
+      <div class="lab-out" id="l81-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>同じ「2ビット同時誤り」で比較：通常ハミング vs 拡張ハミング (SECDED)</h2>
+    <p>通常の (7,4) ハミング符号で2箇所同時に壊れると、シンドロームが「別の1箇所」を指して誤訂正してしまいます。そこで<strong>全体の偶数パリティをたった1ビット足した SECDED（サーバーのECCメモリ標準）</strong>と、同じ2ビット誤りで比較してみましょう。</p>
+
+    <figure class="vis">
+      <svg viewBox="0 0 720 185">
+        <text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ「2ビット同時誤り」が起きたときの振る舞いを比較</text>
+
+        <rect x="16" y="40" width="334" height="128" rx="12" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.8"/>
+        <text x="183" y="68" text-anchor="middle" fill="var(--rose)" font-weight="800" font-size="14">(7,4) 通常ハミング（d = 3）</text>
+        <text x="183" y="96" text-anchor="middle" fill="var(--ink)" font-size="12.5">シンドローム ≠ 0 が出る</text>
+        <text x="183" y="120" text-anchor="middle" fill="var(--muted)" font-size="12">→「1ビット誤りだ！」と勘違い</text>
+        <text x="183" y="148" text-anchor="middle" fill="var(--rose)" font-weight="800" font-size="13">関係ないビットを反転（誤訂正 ✗）</text>
+
+        <rect x="370" y="40" width="334" height="128" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="537" y="68" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="14">(8,4) 拡張ハミング SECDED（d = 4）</text>
+        <text x="537" y="96" text-anchor="middle" fill="var(--ink)" font-size="12.5">シンドローム ≠ 0 なのに 全体パリティ = 0（偶数）</text>
+        <text x="537" y="120" text-anchor="middle" fill="var(--muted)" font-size="12">→「1個なら奇数になるはず！偶数＝2個壊れた！」</text>
+        <text x="537" y="148" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="13">誤訂正せず2ビット誤りを警報 ✓</text>
+      </svg>
+      <figcaption>全体パリティを1ビット足すだけで、1ビット誤り（奇数）と2ビット誤り（偶数）を完璧に見分けられます。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>(8,4) SECDED を触って実験しよう</h2>
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">(8,4) SECDED 1ビット訂正 vs 2ビット検出テスト</span></div>
+      <p class="lab-desc">1つだけクリック（1ビット訂正）→ 続けてもう1つクリック（2ビット検出警報）の違いを確かめてみてください。</p>
+      <div class="lab-stage" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+        <div class="bit-row" id="l82-bits"></div>
+        <button class="lbtn" id="l82-reset">リセット</button>
+      </div>
+      <div class="lab-out" id="l82-out"></div>
+    </div>
+  </section>
+
+  <nav class="chnav">
+    <a href="07.html"><small>← PREV CHAPTER</small><b>07. 線形符号</b></a>
+    <a class="next" href="09.html"><small>NEXT CHAPTER →</small><b>09. 巡回符号と CRC</b></a>
+  </nav>
+</main>
+</body>
+</html>
