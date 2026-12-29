@@ -345,3 +345,122 @@ table.dtbl tbody tr:last-child td{border-bottom:0}
 .mat-cell.one{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:800}
 .mat-cell.zero{background:var(--rose-soft);border-color:var(--rose);color:var(--rose)}
 .mat-cell.hi{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);font-weight:800}
+
+/* GF(2) Polynomial Long Division / Arithmetic (筆算) */
+.hissan-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:.5rem;margin-bottom:.75rem;padding-bottom:.65rem;border-bottom:1px solid var(--line);
+}
+.hissan-tabs,.hissan-step-ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.hissan-bar .lbtn{padding:.32rem .65rem;font-size:.73rem}
+.hissan-step-ind{font-family:var(--mono);font-size:.73rem;color:var(--muted);padding:0 .3rem}
+
+.hissan-scroll{overflow-x:auto;padding:.35rem .25rem .45rem}
+.hissan-board{
+  display:inline-flex;flex-direction:column;min-width:100%;
+  font-family:var(--mono);font-size:.95rem;line-height:1;
+}
+.hissan-row{
+  display:flex;align-items:center;white-space:nowrap;
+  border-radius:7px;transition:background .15s;
+}
+.hissan-row.clickable{cursor:pointer}
+.hissan-row.clickable:hover{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)}
+.hissan-row.step-focus{background:color-mix(in srgb,var(--amber-soft) 65%,transparent)}
+
+.hissan-left{
+  flex:none;width:var(--hlw,104px);
+  display:flex;align-items:center;justify-content:flex-end;
+  padding-right:6px;gap:2px;box-sizing:border-box;
+}
+.hissan-div-row .hissan-left{padding-right:0}
+.hissan-div-bits{
+  display:inline-flex;align-items:center;
+  color:var(--amber);font-weight:800;letter-spacing:.22em;padding-right:3px;
+}
+.hissan-paren{width:13px;height:32px;display:block;flex:none;color:var(--ink)}
+
+.hissan-badge{
+  font-family:var(--mono);font-size:.68rem;font-weight:800;letter-spacing:.04em;
+  padding:.18rem .46rem;border-radius:6px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);margin-right:4px;
+}
+.hissan-badge.q{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.hissan-badge.r{color:var(--green);background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.hissan-badge.p{color:var(--violet);background:var(--violet-soft);border-color:color-mix(in srgb,var(--violet) 40%,var(--line))}
+.hissan-op{color:var(--amber);font-weight:800;font-size:.98rem;padding-right:6px}
+
+.hissan-cells{display:inline-flex;align-items:center}
+.hissan-vinculum{border-top:2px solid var(--ink)}
+.hissan-rule{border-bottom:2px solid var(--ink)}
+
+.hcell{
+  width:28px;height:30px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  position:relative;font-weight:700;color:var(--ink);
+  box-sizing:border-box;
+}
+.hcell.pow{height:20px;font-size:.66rem;font-weight:600;color:var(--faint);align-items:flex-end;padding-bottom:3px}
+.hcell.pow sup{font-size:.68em;line-height:0}
+.hcell.q1{color:var(--accent);font-weight:800;height:28px}
+.hcell.q0{color:var(--faint);font-weight:600;height:28px}
+.hcell.q-focus{
+  background:var(--amber-soft);color:var(--amber);
+  border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--amber);
+}
+.hcell.div{color:var(--ink);font-weight:800}
+.hcell.op{color:var(--amber);font-weight:800;font-size:.95rem}
+.hcell.sub{color:var(--amber);font-weight:700;border-bottom:2px solid var(--ink)}
+.hcell.sub-lead{color:var(--amber);font-weight:800;border-bottom:2px solid var(--ink);background:color-mix(in srgb,var(--amber-soft) 55%,transparent);border-radius:5px 5px 0 0}
+.hcell.lead{color:var(--accent);font-weight:800;background:color-mix(in srgb,var(--accent-soft) 65%,transparent);border-radius:5px}
+.hcell.cancel{color:var(--faint);opacity:.48;font-weight:500}
+.hcell.bring{color:var(--blue);font-weight:800}
+.hcell.bring::before{
+  content:"↓";position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+  font-size:8.5px;line-height:1;color:var(--blue);opacity:.85;font-weight:700;
+}
+.hcell.rem{
+  color:var(--green);font-weight:800;
+  background:var(--green-soft);border-radius:5px;
+}
+.hcell.res{color:var(--accent);font-weight:800}
+.hcell.zero-cancel{
+  color:var(--rose);font-weight:800;
+  background:var(--rose-soft);border-radius:5px;
+}
+.hcell.part-pad{color:var(--faint);opacity:.38;font-weight:500}
+
+.hnote{
+  margin-left:14px;font-family:var(--sans);font-size:.76rem;color:var(--muted);
+  display:inline-flex;align-items:center;gap:.35rem;
+}
+.hnote code{font-size:.78rem;padding:.02em .32em}
+.hnote b{color:var(--ink)}
+.hnote .hq{color:var(--accent);font-weight:700}
+.hnote .hr{color:var(--green);font-weight:700}
+.hnote .ha{color:var(--amber);font-weight:700}
+
+.hissan-step-msg{
+  margin-top:.65rem;padding:.5rem .75rem;border-radius:9px;
+  background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
+  font-size:.8rem;color:var(--ink);line-height:1.55;
+}
+.hissan-foot{
+  margin-top:.65rem;padding-top:.55rem;border-top:1px dashed var(--line);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .9rem;
+  font-size:.74rem;color:var(--muted);
+}
+.hissan-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+.hissan-legend span{display:inline-flex;align-items:center;gap:.28rem}
+.hdot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.hissan-verify{font-family:var(--mono);font-size:.75rem;color:var(--ink)}
+.hissan-verify .ok{color:var(--green);font-weight:800}
+
+@media (max-width:560px){
+  .hcell{width:24px;height:28px;font-size:.86rem}
+  .hissan-paren{height:30px}
+  .hissan-board{font-size:.86rem}
+  .hissan-div-bits{letter-spacing:.12em}
+  .hnote{margin-left:10px;font-size:.7rem}
+  .hissan-bar .lbtn{padding:.28rem .52rem;font-size:.7rem}
+}

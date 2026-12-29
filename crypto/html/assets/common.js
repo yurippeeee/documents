@@ -108,7 +108,7 @@
       sym = sym || 'x';
       if (p === 0) return '0';
       var terms = [];
-      for (var i = 15; i >= 0; i--) {
+      for (var i = Math.max(15, CV.polyDeg(p)); i >= 0; i--) {
         if ((p >> i) & 1) {
           if (i === 0) terms.push('1');
           else if (i === 1) terms.push(sym);

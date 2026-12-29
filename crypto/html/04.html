@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>04. 多項式と既約多項式 — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="stylesheet" href="assets/style.css?v=20261229a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
-<script defer src="assets/demos/ch04.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229a"></script>
+<script defer src="assets/demos/ch04.js?v=20261229a"></script>
 </head>
 <body>
 <div class="progress-bar"></div>
@@ -73,13 +73,19 @@
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">GF(2) 多項式ビット電卓 ＆ 割り算ステップ</span></div>
-      <p class="lab-desc">2進ビット列 A と B を自由に書き換えてみてください。各段で先頭ビットが XOR で消えていく筆算プロセスをリアルタイム表示します。</p>
-      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
-        <div class="fctrl"><label>割られる多項式 A（2進）</label><input id="l41-a" type="text" value="110101"></div>
-        <div class="fctrl"><label>割る多項式 B（2進）</label><input id="l41-b" type="text" value="1011"></div>
+      <p class="lab-desc">2進ビット列 A と B を自由に書き換えてみてください。各段で先頭ビットが XOR で消えていく筆算プロセスをリアルタイム表示します（各段をクリック・またはステップボタンで1段ずつ確認できます）。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.65rem">
+        <button class="lbtn l41-preset" data-a="110101" data-b="1011">110101 ÷ 1011（標準）</button>
+        <button class="lbtn l41-preset" data-a="1101000" data-b="1011">1101000 ÷ 1011（4段）</button>
+        <button class="lbtn l41-preset" data-a="100101" data-b="1011">100101 ÷ 1011（商に0が立つ）</button>
+        <button class="lbtn l41-preset" data-a="110001" data-b="1011">110001 ÷ 1011（割り切れ）</button>
       </div>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl"><label>割られる多項式 A（2進・最大12ビット）</label><input id="l41-a" type="text" value="110101" spellcheck="false" autocomplete="off"></div>
+        <div class="fctrl"><label>割る多項式 B（2進・最大10ビット）</label><input id="l41-b" type="text" value="1011" spellcheck="false" autocomplete="off"></div>
+      </div>
+      <div class="lab-stage" id="l41-steps"></div>
       <div class="lab-out" id="l41-out"></div>
-      <div class="lab-stage" id="l41-steps" style="margin-top:.8rem"></div>
     </div>
   </section>
 
