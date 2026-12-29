@@ -64,8 +64,14 @@
         <line x1="438" y1="128" x2="642" y2="128" stroke="var(--accent)" stroke-width="1.4"/>
         <text x="540" y="152" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="15.5">  1 1 0 0  (x³ + x²)</text>
       </svg>
-      <figcaption>各桁で 1⊕1=0 になるため、桁が増えず、足し算と引き算がまったく同じ XOR 演算になります！</figcaption>
+      <figcaption>各桁の係数が独立した $\mathrm{GF}(2)$（$\bmod 2$）の足し算なので、$1+1=0$ となっても隣の桁へ繰り上がらず、桁数が増えません。</figcaption>
     </figure>
+
+    <div class="callout">
+      <div class="ctitle">なぜ「引き算」も足し算と同じ XOR になるのか？</div>
+      <p>係数の世界 $\mathrm{GF}(2)$ では $0+0=0$、$1+1=0$ なので、<strong>どんな多項式 $B$ も自分自身を足すと必ず $0$ に戻ります</strong>（$B + B = 0$）。</p>
+      <p>第2章の「足し算の逆元（足すと $0$ に戻る相棒 $-B$）」が <strong>$B$ 自身と一致する</strong>（$-B = B$）ため、$A - B = A + (-B) = A + B = A \oplus B$ となります。上の例でも、結果の <code>1100</code> にもう一度 <code>0111</code> を XOR すると、元の <code>1011</code> に戻ることが確かめられます。</p>
+    </div>
   </section>
 
   <section class="sec" id="s2">
