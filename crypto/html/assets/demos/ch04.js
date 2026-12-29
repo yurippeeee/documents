@@ -82,7 +82,7 @@
       var activeIdx = (stepLimit !== null && total > 0) ? (shown - 1) : focusStep;
       var maxQCol = (stepLimit !== null && total > 0) ? steps[shown - 1].qCol : n;
 
-      var hlw = Math.max(92, m * 14 + 34);
+      var hlw = Math.max(74, m * 13 + 24);
       var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:' + hlw + 'px">';
       h += renderPowRow(n);
 
@@ -116,7 +116,7 @@
       h += '<div class="hissan-row hissan-div-row">';
       h += '<div class="hissan-left">';
       h += '<span class="hissan-div-bits">' + tr.bBits.join('') + '</span>';
-      h += '<svg class="hissan-paren" viewBox="0 0 13 32" preserveAspectRatio="none" aria-hidden="true">' +
+      h += '<svg class="hissan-paren" width="13" height="32" viewBox="0 0 13 32" preserveAspectRatio="none" aria-hidden="true">' +
         '<path d="M 3 31 C 9.5 23, 9.5 9, 3 1 L 13 1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       h += '</div>';
       h += '<div class="hissan-cells hissan-vinculum">';
@@ -125,7 +125,7 @@
         h += '<span class="hcell div' + (isFirstLead && activeIdx === 0 ? ' lead' : '') + '">' + tr.aBits[c2] + '</span>';
       }
       h += '</div>';
-      h += '<div class="hnote">A(x) = <b>' + polyHtml(a) + '</b> ／ B(x) = <span class="ha">' + polyHtml(b) + '</span></div>';
+      h += '<div class="hnote">被除数 A</div>';
       h += '</div>';
 
       if (total === 0) {
@@ -163,7 +163,7 @@
             }
           }
           h += '</div>';
-          h += '<div class="hnote">Step ' + (s + 1) + ': <span class="ha">B · ' + powLabel(st.shift) + '</span>（先頭 ' + powLabel(n - 1 - st.i) + ' を消去）</div>';
+          h += '<div class="hnote">Step ' + (s + 1) + ' (<span class="ha">B·' + powLabel(st.shift) + '</span>)</div>';
           h += '</div>';
 
           // Result row after XOR (either next working dividend or final remainder)
@@ -206,9 +206,9 @@
             }
             h += '</div>';
             var bringCnt = Math.max(0, endC - (st.i + m) + 1);
-            var noteTxt = 'XOR後: <code>' + st.afterWin.join('') + '</code>';
-            if (bringCnt > 0) noteTxt += ' → Aから ' + bringCnt + '桁下ろす';
-            if (skippedZeros > 0) noteTxt += '（途中 0 を ' + skippedZeros + '桁スキップ → 商に 0）';
+            var noteTxt = '';
+            if (bringCnt > 0) noteTxt = '↓ ' + bringCnt + '桁下ろす';
+            if (skippedZeros > 0) noteTxt += (noteTxt ? ' / ' : '') + '商0×' + skippedZeros;
             h += '<div class="hnote">' + noteTxt + '</div>';
           }
           h += '</div>';
@@ -255,7 +255,7 @@
       var ps = ss.padStart(n, '0').split('').map(Number);
       var aLead = n - sa.length, bLead = n - sb.length, sLead = n - ss.length;
 
-      var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:96px">';
+      var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:76px">';
       h += renderPowRow(n);
 
       // A row
@@ -292,7 +292,7 @@
       var aLead = n - sa.length, bLead = n - sb.length, pLead = n - sp.length;
       var onesCount = new Array(n).fill(0);
 
-      var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:96px">';
+      var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:76px">';
       h += renderPowRow(n);
 
       // A row
