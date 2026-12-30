@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/theme-ch04-mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/theme-ch04-mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
 <script defer src="assets/common.js?v=20261229b"></script>
-<script defer src="assets/demos/ch04.js?v=20261230a"></script>
+<script defer src="assets/demos/ch04.js?v=20261230b"></script>
 </head>
 <body>
 <div class="progress-bar"></div>
@@ -34,7 +34,11 @@
       <span class="badge">CH 04 / 18</span>
     </div>
     <h1 class="ch-title">多項式と既約多項式</h1>
-    <p class="ch-lead">256通りの体 $\mathrm{GF}(2^8)$ や、通信で毎日使われる CRC を作るために、<strong>ビット列をそのまま「多項式」とみなす</strong>新しいレンズを手に入れます。普通の算数との違いはたった1つ——<strong>「隣の桁への繰り上がりが一切ない」</strong>ことです。</p>
+    <p class="ch-lead">256通りの体 $\mathrm{GF}(2^8)$ や、通信で使われる CRC を構成するために、ビット列をそのまま多項式として扱います。</p>
+    <ul class="key-list ch-points">
+      <li>ビット列の各桁を $x^k$ の係数（$0$ または $1$）として独立に読む</li>
+      <li>普通の2進数との違いは、隣の桁への繰り上がりが一切起きないこと</li>
+    </ul>
   </div>
 
   <nav class="toc-strip">
@@ -46,35 +50,38 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>同じビット列で比較：普通の2進足し算 vs 多項式の足し算</h2>
-    <p>ビット列 <code>1011</code> を $1\cdot x^3 + 0\cdot x^2 + 1\cdot x + 1$ と読むと、各桁は「$x^3$ の係数」「$x^2$ の係数」として独立しているため、<strong>隣の桁へ絶対に繰り上がりません</strong>。同じ <code>1011 + 0111</code> を2つの世界で並べて比較しましょう。</p>
+    <p>ビット列 <code>1011</code> を $1\cdot x^3 + 0\cdot x^2 + 1\cdot x + 1$ と読むと、各桁はそれぞれ独立した項の係数になるため、隣の桁へ繰り上がりません。同じ <code>1011 + 0111</code> を2つの世界で並べて比較します。</p>
 
     <figure class="vis">
       <svg viewBox="0 0 720 190">
-        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じビット列「1011」と「0111」の足し算を並べて比較</text>
+        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="13.5">同じビット列「1011」と「0111」の足し算を比較</text>
 
         <!-- Normal binary -->
-        <rect x="20" y="42" width="320" height="132" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="1.6"/>
-        <text x="180" y="68" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="13.5">ふつうの2進数（繰り上がりあり）</text>
+        <rect x="20" y="42" width="320" height="132" rx="4" fill="var(--surface2)" stroke="var(--line)" stroke-width="1"/>
+        <text x="180" y="68" text-anchor="middle" fill="var(--muted)" font-weight="600" font-size="13">ふつうの2進数（繰り上がりあり）</text>
         <text x="180" y="98" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">  1 0 1 1  (11)</text>
         <text x="180" y="120" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">+ 0 1 1 1  ( 7)</text>
-        <line x1="88" y1="128" x2="272" y2="128" stroke="var(--muted)" stroke-width="1.4"/>
-        <text x="180" y="152" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="15.5">1 0 0 1 0  (桁が増える！)</text>
+        <line x1="88" y1="128" x2="272" y2="128" stroke="var(--line-strong, var(--muted))" stroke-width="1.2"/>
+        <text x="180" y="152" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="15">1 0 0 1 0  (桁が増える)</text>
 
         <!-- GF(2) polynomial -->
-        <rect x="380" y="42" width="320" height="132" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
-        <text x="540" y="68" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="13.5">GF(2) 多項式（繰り上がりなし＝XOR）</text>
+        <rect x="380" y="42" width="320" height="132" rx="4" fill="var(--surface2)" stroke="var(--line-strong, var(--accent))" stroke-width="1.2"/>
+        <text x="540" y="68" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="13">GF(2) 多項式（繰り上がりなし＝XOR）</text>
         <text x="540" y="98" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">  1 0 1 1  (x³ + x + 1)</text>
         <text x="540" y="120" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">⊕ 0 1 1 1  (x² + x + 1)</text>
-        <line x1="438" y1="128" x2="642" y2="128" stroke="var(--accent)" stroke-width="1.4"/>
-        <text x="540" y="152" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="15.5">  1 1 0 0  (x³ + x²)</text>
+        <line x1="438" y1="128" x2="642" y2="128" stroke="var(--line-strong, var(--accent))" stroke-width="1.2"/>
+        <text x="540" y="152" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="700" font-size="15">  1 1 0 0  (x³ + x²)</text>
       </svg>
       <figcaption>各桁の係数が独立した $\mathrm{GF}(2)$（$\bmod 2$）の足し算なので、$1+1=0$ となっても隣の桁へ繰り上がらず、桁数が増えません。</figcaption>
     </figure>
 
     <div class="callout">
-      <div class="ctitle">なぜ「引き算」も足し算と同じ XOR になるのか？</div>
-      <p>係数の世界 $\mathrm{GF}(2)$ では $0+0=0$、$1+1=0$ なので、<strong>どんな多項式 $B$ も自分自身を足すと必ず $0$ に戻ります</strong>（$B + B = 0$）。</p>
-      <p>第2章の「足し算の逆元（足すと $0$ に戻る相棒 $-B$）」が <strong>$B$ 自身と一致する</strong>（$-B = B$）ため、$A - B = A + (-B) = A + B = A \oplus B$ となります。上の例でも、結果の <code>1100</code> にもう一度 <code>0111</code> を XOR すると、元の <code>1011</code> に戻ることが確かめられます。</p>
+      <div class="ctitle">なぜ「引き算」も足し算と同じ XOR になるのか</div>
+      <ul class="key-list">
+        <li>係数の世界 $\mathrm{GF}(2)$ では $0+0=0$、$1+1=0$ のため、どんな多項式 $B$ も自分自身を足すと $0$ に戻る（$B + B = 0$）</li>
+        <li>足すと $0$ に戻る逆元 $-B$ が $B$ 自身と一致する（$-B = B$）</li>
+        <li>したがって $A - B = A + (-B) = A + B = A \oplus B$ となる（上の例でも <code>1100 ⊕ 0111 = 1011</code> と元に戻る）</li>
+      </ul>
     </div>
 
     <div class="lab">
@@ -96,15 +103,15 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>掛け算も「繰り上がりなし」— シフトして XOR するだけ</h2>
-    <p>掛け算も、小学校の筆算から<strong>繰り上がりだけを取り除いたもの</strong>です。掛ける側（$B$）のビットが <code>1</code> の桁ごとに、掛けられる側（$A$）をその分だけ左へずらして（$x^k$ 倍して）並べ、最後にすべて <strong>XOR</strong> で足し合わせます。同じ <code>111 × 11</code> を2つの世界で比べてみましょう。</p>
+    <p>掛け算も、小学校の筆算から繰り上がりだけを取り除いたものです。掛ける側（$B$）のビットが <code>1</code> の桁ごとに、掛けられる側（$A$）をその分だけ左へずらして（$x^k$ 倍して）並べ、最後にすべて XOR で足し合わせます。同じ <code>111 × 11</code> を2つの世界で比較します。</p>
 
     <figure class="vis">
       <svg viewBox="0 0 720 258">
-        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じビット列「111」×「11」の掛け算を並べて比較</text>
+        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="13.5">同じビット列「111」×「11」の掛け算を比較</text>
 
         <!-- Normal binary multiplication -->
-        <rect x="20" y="42" width="320" height="202" rx="12" fill="var(--surface2)" stroke="var(--line)" stroke-width="1.6"/>
-        <text x="180" y="68" text-anchor="middle" fill="var(--muted)" font-weight="800" font-size="13.5">ふつうの2進掛け算（繰り上がりあり）</text>
+        <rect x="20" y="42" width="320" height="202" rx="4" fill="var(--surface2)" stroke="var(--line)" stroke-width="1"/>
+        <text x="180" y="68" text-anchor="middle" fill="var(--muted)" font-weight="600" font-size="13">ふつうの2進掛け算（繰り上がりあり）</text>
 
         <text x="130" y="98" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="150" y="98" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
@@ -116,7 +123,7 @@
         <text x="170" y="120" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="194" y="120" text-anchor="start" fill="var(--muted)" font-family="var(--mono)" font-size="12.5">(3)</text>
 
-        <line x1="58" y1="129" x2="184" y2="129" stroke="var(--muted)" stroke-width="1.4"/>
+        <line x1="58" y1="129" x2="184" y2="129" stroke="var(--line-strong, var(--muted))" stroke-width="1.2"/>
 
         <text x="130" y="151" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="150" y="151" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
@@ -130,20 +137,20 @@
         <text x="170" y="173" text-anchor="middle" fill="var(--faint)" font-family="var(--mono)" font-size="15">0</text>
         <text x="194" y="173" text-anchor="start" fill="var(--muted)" font-family="var(--mono)" font-size="12">(× 2)</text>
 
-        <line x1="58" y1="182" x2="184" y2="182" stroke="var(--muted)" stroke-width="1.4"/>
+        <line x1="58" y1="182" x2="184" y2="182" stroke="var(--line-strong, var(--muted))" stroke-width="1.2"/>
 
-        <text x="90" y="206" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="15.5">1</text>
-        <text x="110" y="206" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="15.5">0</text>
-        <text x="130" y="206" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="15.5">1</text>
-        <text x="150" y="206" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="15.5">0</text>
-        <text x="170" y="206" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="15.5">1</text>
-        <text x="194" y="206" text-anchor="start" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="13">(21)</text>
+        <text x="90" y="206" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="15">1</text>
+        <text x="110" y="206" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="15">0</text>
+        <text x="130" y="206" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="15">1</text>
+        <text x="150" y="206" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="15">0</text>
+        <text x="170" y="206" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-weight="700" font-size="15">1</text>
+        <text x="194" y="206" text-anchor="start" fill="var(--muted)" font-family="var(--mono)" font-weight="600" font-size="13">(21)</text>
 
-        <text x="180" y="232" text-anchor="middle" fill="var(--amber)" font-weight="700" font-size="11.5">繰り上がりが連鎖して 5 ビットに増える！</text>
+        <text x="180" y="232" text-anchor="middle" fill="var(--muted)" font-weight="500" font-size="11.5">繰り上がりが連鎖して 5 ビットになる</text>
 
         <!-- GF(2) carry-less multiplication -->
-        <rect x="380" y="42" width="320" height="202" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
-        <text x="540" y="68" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="13.5">GF(2) 多項式の掛け算（シフト＆XOR）</text>
+        <rect x="380" y="42" width="320" height="202" rx="4" fill="var(--surface2)" stroke="var(--line-strong, var(--accent))" stroke-width="1.2"/>
+        <text x="540" y="68" text-anchor="middle" fill="var(--ink)" font-weight="600" font-size="13">GF(2) 多項式の掛け算（シフト＆XOR）</text>
 
         <text x="476" y="98" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="496" y="98" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
@@ -155,39 +162,41 @@
         <text x="516" y="120" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="540" y="120" text-anchor="start" fill="var(--muted)" font-family="var(--mono)" font-size="12.5">(x + 1)</text>
 
-        <line x1="418" y1="129" x2="530" y2="129" stroke="var(--accent)" stroke-width="1.4"/>
+        <line x1="418" y1="129" x2="530" y2="129" stroke="var(--line-strong, var(--accent))" stroke-width="1.2"/>
 
         <text x="476" y="151" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="496" y="151" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="516" y="151" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="540" y="151" text-anchor="start" fill="var(--muted)" font-family="var(--mono)" font-size="12">(× 1)</text>
 
-        <text x="428" y="173" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="15">⊕</text>
+        <text x="428" y="173" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-weight="600" font-size="15">⊕</text>
         <text x="456" y="173" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="476" y="173" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="496" y="173" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="15">1</text>
         <text x="516" y="173" text-anchor="middle" fill="var(--faint)" font-family="var(--mono)" font-size="15">0</text>
         <text x="540" y="173" text-anchor="start" fill="var(--muted)" font-family="var(--mono)" font-size="12">(× x: 1桁左へ)</text>
 
-        <line x1="418" y1="182" x2="530" y2="182" stroke="var(--accent)" stroke-width="1.4"/>
+        <line x1="418" y1="182" x2="530" y2="182" stroke="var(--line-strong, var(--accent))" stroke-width="1.2"/>
 
-        <rect x="466" y="190" width="20" height="22" rx="5" fill="var(--rose-soft)"/>
-        <rect x="486" y="190" width="20" height="22" rx="5" fill="var(--rose-soft)"/>
-        <text x="456" y="206" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="15.5">1</text>
-        <text x="476" y="206" text-anchor="middle" fill="var(--rose)" font-family="var(--mono)" font-weight="800" font-size="15.5">0</text>
-        <text x="496" y="206" text-anchor="middle" fill="var(--rose)" font-family="var(--mono)" font-weight="800" font-size="15.5">0</text>
-        <text x="516" y="206" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="15.5">1</text>
-        <text x="540" y="206" text-anchor="start" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="13">(x³ + 1)</text>
+        <rect x="466" y="190" width="20" height="22" rx="3" fill="var(--surface)" stroke="var(--line)"/>
+        <rect x="486" y="190" width="20" height="22" rx="3" fill="var(--surface)" stroke="var(--line)"/>
+        <text x="456" y="206" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="700" font-size="15">1</text>
+        <text x="476" y="206" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-weight="700" font-size="15">0</text>
+        <text x="496" y="206" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-weight="700" font-size="15">0</text>
+        <text x="516" y="206" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="700" font-size="15">1</text>
+        <text x="540" y="206" text-anchor="start" fill="var(--accent)" font-family="var(--mono)" font-weight="700" font-size="13">(x³ + 1)</text>
 
-        <text x="540" y="232" text-anchor="middle" fill="var(--accent)" font-weight="700" font-size="11.5">1⊕1=0 で打ち消し合い、繰り上がりゼロ！</text>
+        <text x="540" y="232" text-anchor="middle" fill="var(--muted)" font-weight="500" font-size="11.5">1⊕1=0 で打ち消し合い、繰り上がりがない</text>
       </svg>
       <figcaption>式の展開 $(x^2+x+1)(x+1) = x^3 + (1\oplus 1)x^2 + (1\oplus 1)x + 1 = x^3 + 1$ が、ビットの左シフトと XOR の筆算と完全に一致します。</figcaption>
     </figure>
 
     <div class="callout">
-      <div class="ctitle">キャリーレス乗算（carry-less multiplication）の 2 つのポイント</div>
-      <p>① <strong>次数の法則</strong>：繰り上がりが起きないため、積の次数は必ず<strong>「2つの次数の足し算」</strong>になります（$\deg(A \times B) = \deg A + \deg B$。上の例なら $2 + 1 = 3$ 次）。<br>
-      ② <strong>ハードウェアでも主役</strong>：この演算は AES-GCM や CRC の心臓部なので、最近の CPU には専用のキャリーレス乗算命令（<code>PCLMULQDQ</code> など）が内蔵されています。</p>
+      <div class="ctitle">キャリーレス乗算（carry-less multiplication）の要点</div>
+      <ul class="key-list">
+        <li>積の次数は必ず2つの次数の和になる（$\deg(A \times B) = \deg A + \deg B$。上の例なら $2 + 1 = 3$ 次）</li>
+        <li>AES-GCM や CRC で多用されるため、最近の CPU には専用命令（<code>PCLMULQDQ</code> など）が内蔵されている</li>
+      </ul>
     </div>
 
     <div class="lab">
@@ -231,10 +240,13 @@
 
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>既約多項式 — 多項式の世界の「素数」を探す</h2>
-    <p>整数を「素数」で割った余りが体 $\mathrm{GF}(p)$ になったように、多項式を<strong>「それ以上因数分解できない多項式（既約多項式）」</strong>で割った余りを作ると、念願の $2^m$ 個の体 $\mathrm{GF}(2^m)$ が誕生します！</p>
+    <p>整数を素数で割った余りが体 $\mathrm{GF}(p)$ になったように、多項式をそれ以上因数分解できない多項式（既約多項式）で割った余りを作ると、$2^m$ 個の要素を持つ体 $\mathrm{GF}(2^m)$ が構成できます。</p>
     <div class="callout violet">
-      <div class="ctitle">既約多項式と原始多項式の違い（1行で）</div>
-      <p><strong>既約多項式</strong>＝多項式の世界の素数（これを使えば必ず体になる）。その中でもさらに「$x$ のべき乗だけで 0 以外の全要素を一周できるエリート」を<strong>原始多項式</strong>と呼びます。</p>
+      <div class="ctitle">既約多項式と原始多項式の違い</div>
+      <ul class="key-list">
+        <li>既約多項式：それ以上因数分解できない多項式（多項式の世界の素数）。これで割った余りの世界は必ず体になる</li>
+        <li>原始多項式：既約多項式のうち、$x$ のべき乗だけで $0$ 以外の全要素を一周できるもの</li>
+      </ul>
     </div>
 
     <div class="lab">

@@ -11,19 +11,19 @@
   --line:rgba(44,51,53,.14);
   --line-strong:rgba(44,51,53,.32);
 
-  /* Desaturated editorial palette (steel-teal + antique brass, no neon) */
+  /* True monochrome ink + single steel-teal accent (no unnecessary red/yellow) */
   --accent:#4f7983;
   --accent-soft:rgba(116,154,163,.16);
-  --amber:#8a7456;
-  --amber-soft:rgba(138,116,86,.14);
-  --violet:#4f7983;
-  --violet-soft:rgba(116,154,163,.12);
-  --rose:#9a5b62;
-  --rose-soft:rgba(154,91,98,.13);
-  --blue:#5c7f8c;
-  --blue-soft:rgba(92,127,140,.14);
-  --green:#46736c;
-  --green-soft:rgba(70,115,108,.14);
+  --amber:#5f6f72;
+  --amber-soft:rgba(95,111,114,.12);
+  --violet:#2c3335;
+  --violet-soft:rgba(44,51,53,.08);
+  --rose:#7d5a5e;
+  --rose-soft:rgba(125,90,94,.11);
+  --blue:#5f6f72;
+  --blue-soft:rgba(95,111,114,.12);
+  --green:#4f7983;
+  --green-soft:rgba(116,154,163,.15);
   --btn-pri-ink:#f2f6f6;
 
   --shadow:none;
@@ -47,17 +47,17 @@
     --line:rgba(220,228,229,.12);
     --line-strong:rgba(220,228,229,.28);
     --accent:#8eb3bc;
-    --accent-soft:rgba(142,179,188,.14);
-    --amber:#c2ad8e;
-    --amber-soft:rgba(194,173,142,.14);
-    --violet:#8eb3bc;
-    --violet-soft:rgba(142,179,188,.11);
-    --rose:#c98a90;
-    --rose-soft:rgba(201,138,144,.15);
-    --blue:#8fb0bd;
-    --blue-soft:rgba(143,176,189,.15);
-    --green:#86b5ac;
-    --green-soft:rgba(134,181,172,.15);
+    --accent-soft:rgba(142,179,188,.15);
+    --amber:#96a7aa;
+    --amber-soft:rgba(150,167,170,.12);
+    --violet:#dce4e5;
+    --violet-soft:rgba(220,228,229,.09);
+    --rose:#b88e92;
+    --rose-soft:rgba(184,142,146,.13);
+    --blue:#96a7aa;
+    --blue-soft:rgba(150,167,170,.12);
+    --green:#8eb3bc;
+    --green-soft:rgba(142,179,188,.15);
     --btn-pri-ink:#182022;
     --shadow:none;
   }
@@ -74,17 +74,17 @@
   --line:rgba(220,228,229,.12);
   --line-strong:rgba(220,228,229,.28);
   --accent:#8eb3bc;
-  --accent-soft:rgba(142,179,188,.14);
-  --amber:#c2ad8e;
-  --amber-soft:rgba(194,173,142,.14);
-  --violet:#8eb3bc;
-  --violet-soft:rgba(142,179,188,.11);
-  --rose:#c98a90;
-  --rose-soft:rgba(201,138,144,.15);
-  --blue:#8fb0bd;
-  --blue-soft:rgba(143,176,189,.15);
-  --green:#86b5ac;
-  --green-soft:rgba(134,181,172,.15);
+  --accent-soft:rgba(142,179,188,.15);
+  --amber:#96a7aa;
+  --amber-soft:rgba(150,167,170,.12);
+  --violet:#dce4e5;
+  --violet-soft:rgba(220,228,229,.09);
+  --rose:#b88e92;
+  --rose-soft:rgba(184,142,146,.13);
+  --blue:#96a7aa;
+  --blue-soft:rgba(150,167,170,.12);
+  --green:#8eb3bc;
+  --green-soft:rgba(142,179,188,.15);
   --btn-pri-ink:#182022;
   --shadow:none;
 }
@@ -200,7 +200,32 @@ body{
   color:var(--muted);
   text-align:left;
 }
-.ch-lead strong{font-weight:600;color:var(--ink)}
+.key-list{
+  list-style:none;
+  margin:.9rem 0 0;
+  padding:0;
+}
+.key-list li{
+  position:relative;
+  padding-left:1.1rem;
+  margin:.45rem 0;
+  font-size:.88rem;
+  line-height:1.85;
+  color:var(--ink);
+}
+.key-list li::before{
+  content:"—";
+  position:absolute;
+  left:0;
+  color:var(--faint);
+}
+.ch-points{
+  max-width:580px;
+  margin:1.1rem auto 0;
+  text-align:left;
+  padding-top:.9rem;
+  border-top:1px solid var(--line);
+}
 
 /* Quiet TOC index (like kalappo news list / frosted pills) */
 .toc-strip{
@@ -235,30 +260,35 @@ section.sec{
   margin:4.2rem 0;
   padding-top:3.2rem;
   border-top:1px solid var(--line);
+  scroll-margin-top:72px;
 }
 section.sec:first-of-type{border-top:0;padding-top:0;margin-top:0}
 
 h2{
-  text-align:center;
-  text-wrap:balance;
+  text-align:left;
+  display:flex;
+  align-items:baseline;
+  gap:.72rem;
   font-family:var(--serif);
   font-weight:400;
-  font-size:clamp(1.22rem,3.4vw,1.52rem);
-  letter-spacing:.08em;
-  line-height:1.55;
-  margin:0 0 1.65rem;
+  font-size:clamp(1.16rem,3.2vw,1.44rem);
+  letter-spacing:.05em;
+  line-height:1.5;
+  margin:0 0 1.4rem;
+  padding-bottom:.65rem;
+  border-bottom:1px solid var(--line);
   color:var(--ink);
 }
 h2 .sn{
-  display:block;
-  margin:0 0 .35rem;
+  display:inline;
+  flex:none;
+  margin:0;
   font-family:var(--serif);
-  font-size:2.1rem;
+  font-size:1.38rem;
   font-weight:400;
-  letter-spacing:.14em;
+  letter-spacing:.08em;
   line-height:1;
-  color:var(--accent);
-  opacity:.85;
+  color:var(--muted);
 }
 p{
   margin:1rem 0;
@@ -483,16 +513,18 @@ figure.vis figcaption{
   background:var(--accent-soft);
   border-radius:2px;
 }
+.hcell.bring{color:var(--ink);font-weight:600}
+.hcell.bring::before{color:var(--muted)}
 .hcell.rem{
-  color:var(--green);
+  color:var(--accent);
   font-weight:700;
-  background:var(--green-soft);
+  background:var(--accent-soft);
   border-radius:2px;
 }
 .hcell.zero-cancel{
-  color:var(--rose);
-  font-weight:700;
-  background:var(--rose-soft);
+  color:var(--muted);
+  font-weight:600;
+  background:var(--line);
   border-radius:2px;
 }
 .hissan-vinculum{border-top:1.5px solid var(--ink)}
@@ -509,6 +541,8 @@ figure.vis figcaption{
   border-top:1px solid var(--line);
   font-size:.73rem;
 }
+.hissan-legend .hdot{display:none}
+.hissan-div-legend{display:none}
 
 /* Lab 4 bit toggle buttons */
 .bit-btn{
@@ -556,6 +590,7 @@ figure.vis figcaption{
 }
 
 @media (max-width:560px){
+  .topbar .sep,.topbar .crumb{display:none}
   .lab{padding:1.15rem .95rem}
   .lab-stage{padding:.8rem .65rem}
   .ch-header{margin-bottom:2.4rem;padding-bottom:2rem}

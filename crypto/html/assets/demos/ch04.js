@@ -67,8 +67,7 @@
     h += '</div></div>';
 
     h += '<div class="hissan-foot"><div class="hissan-legend">' +
-      '<span><i class="hdot" style="background:var(--rose)"></i>1 ⊕ 1 = 0（繰り上がり無しで打ち消し）</span>' +
-      '<span><i class="hdot" style="background:var(--accent)"></i>残った項</span>' +
+      '<span><i class="hdot" style="background:var(--rose)"></i>網掛けの 0 は 1 ⊕ 1 = 0 で打ち消された桁</span>' +
       '</div></div>';
     return h;
   }
@@ -139,9 +138,9 @@
     h += '</div></div>';
 
     h += '<div class="hissan-foot"><div class="hissan-legend">' +
-      '<span><i class="hdot" style="background:var(--rose)"></i>1 が偶数個重なって消えた桁（1 ⊕ 1 = 0）</span>' +
+      '<span><i class="hdot" style="background:var(--rose)"></i>網掛けの 0 は 1 が偶数個重なって打ち消された桁（1 ⊕ 1 = 0）</span>' +
       '<span><i class="hdot" style="background:var(--accent)"></i>' +
-      (a === 0 || b === 0 ? '0 を掛けたため積は 0' : '積の残った項（次数 = ' + CV.polyDeg(a) + ' + ' + CV.polyDeg(b) + ' = ' + CV.polyDeg(prod) + '）') +
+      (a === 0 || b === 0 ? '0 を掛けたため積は 0' : '次数 = ' + CV.polyDeg(a) + ' + ' + CV.polyDeg(b) + ' = ' + CV.polyDeg(prod)) +
       '</span>' +
       '</div></div>';
     return h;
@@ -414,7 +413,7 @@
       var check = CV.polyMul(dm.q, b) ^ dm.r;
       var ok = (check === a);
       h += '<div class="hissan-foot">';
-      h += '<div class="hissan-legend">' +
+      h += '<div class="hissan-legend hissan-div-legend">' +
         '<span><i class="hdot" style="background:var(--accent)"></i>商 Q</span>' +
         '<span><i class="hdot" style="background:var(--amber)"></i>XOR する B</span>' +
         '<span><i class="hdot" style="background:var(--blue)"></i>↓ A から下ろした桁</span>' +
