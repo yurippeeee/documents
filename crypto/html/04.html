@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/theme-ch04-mist.css?v=20261230f">
+<link rel="stylesheet" href="assets/theme-ch04-mist.css?v=20261230g">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -42,14 +42,15 @@
   </div>
 
   <nav class="toc-strip">
-    <a href="#s1">1. 足し算・引き算：普通の2進数 vs 多項式</a>
-    <a href="#s2">2. 掛け算：キャリーレス乗算（シフト＆XOR）</a>
-    <a href="#s3">3. GF(2) 多項式の割り算 ＆ 筆算ラボ</a>
-    <a href="#s4">4. 多項式の世界の「素数」＝既約多項式</a>
+    <a href="#s1">01 足し算</a>
+    <a href="#s2">02 引き算</a>
+    <a href="#s3">03 掛け算</a>
+    <a href="#s4">04 割り算</a>
+    <a href="#s5">05 既約多項式</a>
   </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>同じビット列で比較：普通の2進足し算 vs 多項式の足し算</h2>
+    <h2><span class="sn">01</span>足し算：普通の2進数 vs GF(2) 多項式</h2>
     <p>ビット列 <code>1011</code> を $1\cdot x^3 + 0\cdot x^2 + 1\cdot x + 1$ と読むと、各桁はそれぞれ独立した項の係数になるため、隣の桁へ繰り上がりません。同じ <code>1011 + 0111</code> を2つの世界で並べて比較します。</p>
 
     <figure class="vis">
@@ -74,12 +75,15 @@
       </div>
       <figcaption>各桁の係数が独立した $\mathrm{GF}(2)$（$\bmod 2$）の足し算なので、$1+1=0$ となっても隣の桁へ繰り上がらず、桁数が増えません。</figcaption>
     </figure>
+  </section>
 
-    <h3>なぜ「引き算」も足し算と同じ XOR になるのか</h3>
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>引き算：足し算と同じ XOR</h2>
+    <p>GF(2) 多項式の引き算は、足し算とまったく同じ XOR 演算になります。</p>
     <ul class="key-list">
       <li>係数の世界 $\mathrm{GF}(2)$ では $0+0=0$、$1+1=0$ のため、どんな多項式 $B$ も自分自身を足すと $0$ に戻る（$B + B = 0$）</li>
       <li>足すと $0$ に戻る逆元 $-B$ が $B$ 自身と一致する（$-B = B$）</li>
-      <li>したがって $A - B = A + (-B) = A + B = A \oplus B$ となる（上の例でも <code>1100 ⊕ 0111 = 1011</code> と元に戻る）</li>
+      <li>したがって $A - B = A + (-B) = A + B = A \oplus B$ となる（01節の例でも <code>1100 ⊕ 0111 = 1011</code> と元に戻る）</li>
     </ul>
 
     <div class="lab">
@@ -99,8 +103,8 @@
     </div>
   </section>
 
-  <section class="sec" id="s2">
-    <h2><span class="sn">02</span>掛け算も「繰り上がりなし」— シフトして XOR するだけ</h2>
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>掛け算：繰り上がりなしのシフトと XOR</h2>
     <p>掛け算も、小学校の筆算から繰り上がりだけを取り除いたものです。掛ける側（$B$）のビットが <code>1</code> の桁ごとに、掛けられる側（$A$）をその分だけ左へずらして（$x^k$ 倍して）並べ、最後にすべて XOR で足し合わせます。同じ <code>111 × 11</code> を2つの世界で比較します。</p>
 
     <figure class="vis">
@@ -154,8 +158,8 @@
     </div>
   </section>
 
-  <section class="sec" id="s3">
-    <h2><span class="sn">03</span>GF(2) 多項式の割り算（CRCと拡大体の心臓部）</h2>
+  <section class="sec" id="s4">
+    <h2><span class="sn">04</span>割り算：先頭の 1 を XOR で消す筆算</h2>
     <p>割り算も小学校の筆算とまったく同じです。「先頭の 1 を揃えて引き算（＝XOR）して消す」を、余りの次数が割る式より小さくなるまで繰り返すだけです。</p>
 
     <div class="lab">
@@ -176,10 +180,9 @@
     </div>
   </section>
 
-  <section class="sec" id="s4">
-    <h2><span class="sn">04</span>既約多項式 — 多項式の世界の「素数」を探す</h2>
+  <section class="sec" id="s5">
+    <h2><span class="sn">05</span>既約多項式：多項式の世界の「素数」</h2>
     <p>整数を素数で割った余りが体 $\mathrm{GF}(p)$ になったように、多項式をそれ以上因数分解できない多項式（既約多項式）で割った余りを作ると、$2^m$ 個の要素を持つ体 $\mathrm{GF}(2^m)$ が構成できます。</p>
-    <h3>既約多項式と原始多項式の違い</h3>
     <ul class="key-list">
       <li>既約多項式：それ以上因数分解できない多項式（多項式の世界の素数）。これで割った余りの世界は必ず体になる</li>
       <li>原始多項式：既約多項式のうち、$x$ のべき乗だけで $0$ 以外の全要素を一周できるもの</li>
