@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>12. 暗号の基礎概念と古典暗号 — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch12.js?v=20261227"></script>
 </head>
 <body>
@@ -30,23 +34,28 @@
       <span class="badge">CH 12 / 18</span>
     </div>
     <h1 class="ch-title">暗号の基礎概念と古典暗号</h1>
-    <p class="ch-lead">現代暗号の第一鉄則は<strong>「仕組み（アルゴリズム）はすべて公開し、鍵（Key）だけを秘密にする」</strong>ことです（ケルクホフスの原理）。まずは古典暗号の回転円盤と頻度分析を体験し、なぜ現代の数学が必要になったのかを見届けましょう。</p>
+    <p class="ch-lead">現代暗号の原則は、アルゴリズムを公開したうえで鍵だけを秘密にすることです（ケルクホフスの原理）。古典暗号の弱点と、理論上の理想であるワンタイムパッドを確認します。</p>
+    <ul class="key-list ch-points">
+      <li>ケルクホフスの原理：仕組みの秘密ではなく鍵の秘密に安全性を託す</li>
+      <li>頻度分析：文字出現率の偏りから単一換字暗号を解読する手法</li>
+      <li>ワンタイムパッド：理論上解読不可能な完全秘匿の条件</li>
+    </ul>
     <img class="ch-banner" src="assets/img/classic_cipher_disk.jpg" alt="回転する暗号円盤と文字頻度のスペクトルイラスト">
   </div>
 
-  <div class="goals">
-    <div class="goal-item"><div class="goal-num">1</div><div><b>ケルクホフスの原理</b><span>「秘密の設計」ではなく「鍵の秘密」に安全性を託す現代暗号のルール。</span></div></div>
-    <div class="goal-item"><div class="goal-num">2</div><div><b>文字の頻度分析</b><span>アルファベットの出現率の偏り（E・T・Aが多い）から暗号を解く体験。</span></div></div>
-    <div class="goal-item"><div class="goal-num">3</div><div><b>ワンタイムパッド（OTP）</b><span>理論上100%解読不能な「完全秘匿」を画像XORで体感する。</span></div></div>
-  </div>
+  <nav class="toc-strip">
+    <a href="#s1">01 シーザー暗号</a>
+    <a href="#s2">02 頻度分析</a>
+    <a href="#s3">03 ワンタイムパッド</a>
+  </nav>
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>シーザー暗号 — 文字盤の足し算 mod 26</h2>
-    <p>アルファベット A〜Z に 0〜25 の番号を振り、鍵 $k$ だけ時計回りにずらすのが<strong>シーザー暗号</strong>です。第1章の「時計の算数 $\bmod 26$」そのものですが、鍵の候補が25通りしかなく、文字の統計的な特徴もそのまま残ってしまいます。</p>
+    <p>アルファベット A〜Z に 0〜25 の番号を振り、鍵 $k$ だけ時計回りにずらすのがシーザー暗号です。第1章の合同算術 $\bmod 26$ そのものですが、鍵の候補が 25 通りしかなく、文字の統計的な特徴もそのまま残ります。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">回転するシーザー暗号円盤シミュレータ</span></div>
-      <p class="lab-desc">シフト量スライダーを動かすと内側の円盤が回転し、平文がリアルタイムで暗号文に変わります。</p>
+      <p class="lab-desc">シフト量スライダーを動かすと内側の円盤が回転し、平文が暗号文に変わります。</p>
       <div class="lab-stage"><canvas id="l121-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>平文（英字）</label><input id="l121-txt" type="text" value="HELLO CRYPTO"></div>
@@ -57,12 +66,12 @@
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>頻度分析 — 言語の「指紋」は隠せない</h2>
-    <p>英語の文章では、<strong>E（約12.7%）・T（約9.1%）・A（約8.2%）</strong>が圧倒的に多く出現します。1文字を別の1文字へ置き換えるだけの単一換字暗号では、この頻度グラフの山がそのまま横移動するだけなので、グラフを重ね合わせるだけで鍵がバレます。</p>
+    <h2><span class="sn">02</span>頻度分析 — 言語の統計的特徴</h2>
+    <p>英語の文章では E（約 12.7%）・T（約 9.1%）・A（約 8.2%）が多く出現します。1 文字を別の 1 文字へ置き換える単一換字暗号では、頻度分布の山がそのまま横移動するだけなので、標準頻度と重ね合わせることで鍵が特定できます。</p>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">文字頻度グラフで暗号を解読しよう！</span></div>
-      <p class="lab-desc">下の暗号文は、ある秘密の鍵でシフトされています。スライダーを動かして、塗りつぶしグラフの山を黄色い枠線（英語の標準頻度）にぴったり重ねてみてください！</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">文字頻度グラフによる暗号解読</span></div>
+      <p class="lab-desc">スライダーを動かして、暗号文の頻度グラフの山を英語の標準頻度に重ね合わせてみてください。</p>
       <div class="lab-stage"><canvas id="l122-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>試しに戻すシフト量<b id="l122-tv">0</b></label><input id="l122-try" type="range" min="0" max="25" value="0"></div>
@@ -72,16 +81,21 @@
   </section>
 
   <section class="sec" id="s3">
-    <h2><span class="sn">03</span>ワンタイムパッド — 数学的に証明された「完全秘匿」</h2>
-    <p>もし、<strong>①平文と同じ長さの、②完全にランダムな、③二度と使い回さない鍵 $K$</strong> を使って XOR（$C = M \oplus K$）すれば、暗号文 $C$ から平文 $M$ の情報を1ビットたりとも得ることは理論上不可能です（シャノンの完全秘匿定理）。</p>
-    <p>唯一の弱点は「平文と同じ長さの真の乱数鍵をどうやって相手に渡すか？」です。この難題を解決するために、次章から<strong>ストリーム暗号・AES・公開鍵暗号</strong>が登場します。</p>
+    <h2><span class="sn">03</span>ワンタイムパッド — 数学的な完全秘匿</h2>
+    <p>次の 3 条件を満たす鍵 $K$ で XOR（$C = M \oplus K$）すると、暗号文 $C$ から平文 $M$ の情報を 1 ビットも得られないことが証明されています（シャノンの完全秘匿定理）。</p>
+    <ul class="key-list">
+      <li>平文と同じ長さである</li>
+      <li>完全にランダムである</li>
+      <li>二度と使い回さない</li>
+    </ul>
+    <p>課題は「平文と同じ長さの真の乱数鍵を事前に安全に共有するコスト」であり、これを解決するために次章以降のストリーム暗号・AES・公開鍵暗号が登場します。</p>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">画像XORで見るワンタイムパッド</span></div>
-      <p class="lab-desc">「新しい乱数鍵を生成」を押すたびに暗号文の砂嵐パターンが完全に変わります。元の笑顔の痕跡は一切残りませんが、同じ鍵でXORすれば100%元通りです。</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">画像 XOR で見るワンタイムパッド</span></div>
+      <p class="lab-desc">「新しい乱数鍵を生成」を押すたびに暗号文のパターンが変わります。元の画像の痕跡は残らず、同じ鍵で XOR すれば完全に元に戻ります。</p>
       <div class="lab-stage"><canvas id="l123-canvas"></canvas></div>
       <div class="lab-ctrls">
-        <button class="lbtn primary" id="l123-new">🎲 新しい乱数鍵を生成</button>
+        <button class="lbtn primary" id="l123-new">新しい乱数鍵を生成</button>
       </div>
     </div>
   </section>

@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>16. RSA — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch16.js?v=20261227"></script>
 </head>
 <body>
@@ -30,47 +34,61 @@
       <span class="badge">CH 16 / 18</span>
     </div>
     <h1 class="ch-title">RSA 暗号</h1>
-    <p class="ch-lead"><strong>「開いた南京錠（公開鍵）をみんなに配り、鍵（秘密鍵）は自分だけが持つ」</strong>——事前に一度も会ったことのない相手と安全に通信できる公開鍵暗号の代表格が <strong>RSA</strong> です。第1章と第15章の数学だけで、鍵生成から復号・署名まですべて動かせます。</p>
+    <p class="ch-lead">暗号化に使う公開鍵と、復号に使う秘密鍵を分けることで、事前に秘密を共有していない相手とも安全に通信できる公開鍵暗号の代表方式が RSA です。</p>
+    <ul class="key-list ch-points">
+      <li>鍵生成：素数 $p, q$ から $n = pq$ と $\varphi(n)$ を作り、拡張互除法で $ed \equiv 1 \pmod{\varphi(n)}$ を解く</li>
+      <li>復号の根拠：オイラーの定理により $(M^e)^d = M^{1 + k\varphi(n)} \equiv M \pmod n$ となる</li>
+      <li>安全性の根拠：公開鍵 $n$ から素因数 $p, q$ を求める計算困難性</li>
+    </ul>
     <img class="ch-banner" src="assets/img/public_key_vault.jpg" alt="開いた南京錠と手元の秘密鍵・デジタル封印のイメージイラスト">
   </div>
 
-  <div class="goals">
-    <div class="goal-item"><div class="goal-num">1</div><div><b>鍵生成の3ステップ</b><span>素数 p, q → n = pq と φ(n) → 拡張互除法で ed ≡ 1 (mod φ(n)) を解く。</span></div></div>
-    <div class="goal-item"><div class="goal-num">2</div><div><b>なぜ元に戻るのか</b><span>オイラーの定理により (M^e)^d = M^(1+kφ(n)) ≡ M (mod n) になる！</span></div></div>
-    <div class="goal-item"><div class="goal-num">3</div><div><b>実務でのパディング（OAEP）</b><span>生のRSAに乱数を混ぜて安全に使う現代の標準設計を知る。</span></div></div>
-  </div>
+  <nav class="toc-strip">
+    <a href="#s1">01 共通鍵 vs 公開鍵</a>
+    <a href="#s2">02 RSA の鍵生成と復号</a>
+    <a href="#s3">03 素因数分解の計算量</a>
+  </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>同じ土俵で比較：共通鍵暗号（AES）vs 公開鍵暗号（RSA）</h2>
+    <h2><span class="sn">01</span>共通鍵暗号（AES）と公開鍵暗号（RSA）の役割分担</h2>
     <figure class="vis">
-      <svg viewBox="0 0 720 182">
-        <text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ「秘密の通信」での役割分担（実務では両方をハイブリッド併用！）</text>
-
-        <rect x="16" y="38" width="334" height="128" rx="12" fill="var(--surface2)" stroke="var(--blue)" stroke-width="1.8"/>
-        <text x="183" y="64" text-anchor="middle" fill="var(--blue)" font-weight="800" font-size="14">共通鍵暗号（AES・14章）</text>
-        <text x="183" y="90" text-anchor="middle" fill="var(--ink)" font-size="12.5">鍵：暗号化も復号も同じ1本の鍵</text>
-        <text x="183" y="114" text-anchor="middle" fill="var(--green)" font-weight="700" font-size="12.5">長所：超高速（数GB/秒で動画も暗号化）</text>
-        <text x="183" y="140" text-anchor="middle" fill="var(--rose)" font-size="12">弱点：最初の鍵をどうやって安全に渡す？</text>
-
-        <rect x="370" y="38" width="334" height="128" rx="12" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="2"/>
-        <text x="537" y="64" text-anchor="middle" fill="var(--violet)" font-weight="800" font-size="14">公開鍵暗号（RSA・この章）</text>
-        <text x="537" y="90" text-anchor="middle" fill="var(--ink)" font-size="12.5">鍵：公開鍵（南京錠）と秘密鍵（開ける鍵）のペア</text>
-        <text x="537" y="114" text-anchor="middle" fill="var(--accent)" font-weight="700" font-size="12.5">長所：初対面の相手にも安全に鍵を渡せる！</text>
-        <text x="537" y="140" text-anchor="middle" fill="var(--amber)" font-size="12">弱点：計算が重い → AESの鍵交換や署名に使う</text>
-      </svg>
-      <figcaption>インターネットでは、まず公開鍵暗号で「今回だけのAES鍵」を安全に共有し、本文の大量データは高速なAESで暗号化します。</figcaption>
+      <div class="cmp-cap">実務（HTTPS など）では両方をハイブリッド併用する</div>
+      <div class="cmp-grid">
+        <div class="cmp-card">
+          <div class="cmp-head">共通鍵暗号（AES・14章）</div>
+          <ul class="key-list" style="margin-top:0">
+            <li>暗号化も復号も同じ 1 本の鍵を使う</li>
+            <li>処理が非常に高速（数 GB/秒）</li>
+            <li>事前の鍵配送が課題</li>
+          </ul>
+        </div>
+        <div class="cmp-card cmp-focus">
+          <div class="cmp-head">公開鍵暗号（RSA・本章）</div>
+          <ul class="key-list" style="margin-top:0">
+            <li>公開鍵と秘密鍵のペアを使う</li>
+            <li>初対面の相手にも安全に鍵を渡せる</li>
+            <li>計算が重いため、AES 鍵の交換や署名に使う</li>
+          </ul>
+        </div>
+      </div>
+      <figcaption>まず公開鍵暗号でセッション用の AES 鍵を安全に共有し、本文データはその AES 鍵で高速に暗号化します。</figcaption>
     </figure>
+  </section>
 
-    <h2><span class="sn">02</span>RSA の全手順をリアルタイムで動かす</h2>
+  <section class="sec" id="s2">
+    <h2><span class="sn">02</span>RSA の鍵生成・暗号化・復号の手順</h2>
     <div class="math-card">
       <div class="mlabel">RSA の暗号化・復号と正しさの根拠</div>
-      $$C = M^e \bmod n, \qquad C^d = M^{ed} = M^{1 + k\,\varphi(n)} = M \cdot \bigl(M^{\varphi(n)}\bigr)^k \equiv M \cdot 1^k = M \pmod n$$
+      $$\begin{aligned}
+      C &= M^e \bmod n \\
+      C^d &= M^{ed} = M^{1 + k\,\varphi(n)} = M \cdot \bigl(M^{\varphi(n)}\bigr)^k \equiv M \cdot 1^k = M \pmod n
+      \end{aligned}$$
     </div>
-    <p>公開鍵 $(n, e)$ を知っていても、秘密鍵 $d$ を計算するには $\varphi(n) = (p-1)(q-1)$ が必要であり、そのためには <strong>$n$ を2つの素数 $p, q$ に素因数分解</strong>しなければなりません。</p>
+    <p>公開鍵 $(n, e)$ を知っていても、秘密鍵 $d$ を求めるには $\varphi(n) = (p-1)(q-1)$ が必要であり、そのためには $n$ を 2 つの素数 $p, q$ に素因数分解しなければなりません。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">RSA フルサイクル体験ラボ（鍵生成 → 暗号化 → 復号 → 署名）</span></div>
-      <p class="lab-desc">2つの素数 p, q と送りたい数値 M を選んでみてください。公開鍵で掛けた鍵が、秘密鍵のべき乗で見事に元へ戻ります！</p>
+      <p class="lab-desc">2 つの素数 p, q と平文の数値 M を変えると、公開鍵による暗号化と秘密鍵による復号の過程が更新されます。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
         <div class="fctrl"><label>素数 p</label>
           <select id="l161-p">
@@ -89,13 +107,13 @@
     </div>
   </section>
 
-  <section class="sec" id="s2">
-    <h2><span class="sn">03</span>掛け算は一瞬、素因数分解は永遠</h2>
-    <p>2つの素数を掛ける計算は小学生でもできますが、掛け合わせた結果 $n$ から元の素数を探すのは桁数が増えるにつれて爆発的に難しくなります。現代の標準は <strong>2048〜3072ビット</strong>（約600〜900桁）の $n$ です。</p>
+  <section class="sec" id="s3">
+    <h2><span class="sn">03</span>素因数分解の計算量と実務のパディング</h2>
+    <p>2 つの素数を掛ける計算は容易ですが、積 $n$ から元の素数を求める計算量は桁数が増えるにつれて急激に増大します。実務では 2048〜3072 ビット（約 600〜900 桁）の $n$ が標準です。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">小さな合成数の素因数分解スピード実験</span></div>
-      <p class="lab-desc">小さな n なら一瞬で素因数 p, q が見つかります。桁数が増えると試行回数が √n のペースで急増することを確かめてみてください。</p>
+      <p class="lab-desc">小さな n ならすぐ素因数が見つかりますが、桁数が増えると試行回数が $\sqrt{n}$ のペースで増えていきます。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
         <div class="fctrl" style="max-width:220px"><label>合成数 n</label><input id="l162-n" type="number" value="10403" min="15" max="9999999"></div>
         <button class="lbtn fac-preset" data-n="143">143 (11×13)</button>
@@ -105,10 +123,10 @@
       <div class="lab-out" id="l162-out"></div>
     </div>
 
-    <div class="callout violet">
-      <div class="ctitle">実務の鉄則：教科書どおりの「生RSA」は使わない</div>
-      <p>$C = M^e \bmod n$ は決定的なので、同じ平文 $M$ は毎回同じ暗号文になり、$C_1 C_2 = (M_1 M_2)^e$ という乗法性も残ります。実際のTLS/HTTPSでは必ずランダムな詰め物を混ぜる <strong>OAEP（暗号化）</strong> や <strong>PSS（署名）</strong> パディングと組み合わせて使います。</p>
-    </div>
+    <aside class="callout">
+      <div class="ctitle">余談：実務で使われるパディング（OAEP / PSS）</div>
+      <p>教科書どおりの $C = M^e \bmod n$（生 RSA）は決定的で、同じ平文が毎回同じ暗号文になるうえ $C_1 C_2 = (M_1 M_2)^e$ の乗法性も残ります。実際の TLS/HTTPS では必ず乱数を混ぜる OAEP（暗号化）や PSS（署名）パディングと組み合わせて使います。</p>
+    </aside>
   </section>
 
   <nav class="chnav">

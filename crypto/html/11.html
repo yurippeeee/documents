@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>11. リード・ソロモン符号 — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch11.js?v=20261227"></script>
 </head>
 <body>
@@ -30,48 +34,50 @@
       <span class="badge">CH 11 / 18</span>
     </div>
     <h1 class="ch-title">リード・ソロモン符号</h1>
-    <p class="ch-lead">角が破れても読める<strong>QRコード</strong>、傷がついても音が飛ばない<strong>CD/Blu-ray</strong>、そして深宇宙から写真を送る<strong>探査機</strong>。これらすべての主役が、1ビットではなく<strong>「1バイト（$\mathrm{GF}(2^8)$）単位」</strong>で直す<strong>リード・ソロモン（RS）符号</strong>です。</p>
+    <p class="ch-lead">QR コード、CD/Blu-ray、深宇宙探査機の通信で使われているのが、1 ビットではなく 1 バイト（$\mathrm{GF}(2^8)$）単位で訂正するリード・ソロモン（RS）符号です。</p>
     <img class="ch-banner" src="assets/img/ecc_deep_space.jpg" alt="宇宙通信とQRコードの誤り訂正イメージイラスト">
   </div>
 
   <nav class="toc-strip">
-    <a href="#s1">1. 同じ32ビット傷で比較：BCH vs RS符号</a>
-    <a href="#s2">2. 多項式補間で体験する消失訂正</a>
-    <a href="#s3">3. 巨大な傷を分散するインターリーブ</a>
-    <a href="#s4">4. 第II部のまとめ</a>
+    <a href="#s1">01 BCH との比較</a>
+    <a href="#s2">02 多項式補間</a>
+    <a href="#s3">03 インターリーブ</a>
+    <a href="#s4">04 第II部のまとめ</a>
   </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>同じ「32ビット連続破壊」で比較：なぜQRやCDはRS符号なのか？</h2>
-    <p>CDの傷やQRコードの汚れは、1ビットだけぽつんと壊れるのではなく、**何十ビットも連続して一気に壊れます（バースト誤り）**。同じ32ビットの傷に対して、1ビット単位の符号と1バイト単位のRS符号を並べて比べてみましょう。</p>
+    <h2><span class="sn">01</span>32 ビット連続破壊の比較：ビット単位の符号 vs バイト単位の RS 符号</h2>
+    <p>CD の傷や QR コードの汚れでは、何十ビットも連続して一気に壊れるバースト誤りが起こります。同じ 32 ビットの連続破壊に対する被害の数え方を比較します。</p>
 
     <figure class="vis">
-      <svg viewBox="0 0 720 180">
-        <text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ「32ビット連続破壊」を受けたときの被害カウントを比較</text>
-
-        <rect x="16" y="40" width="334" height="124" rx="12" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.8"/>
-        <text x="183" y="68" text-anchor="middle" fill="var(--rose)" font-weight="800" font-size="14">ビット単位の符号（BCHなど）</text>
-        <text x="183" y="96" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="13">1ビットずつ数える → 被害 32 箇所！</text>
-        <text x="183" y="124" text-anchor="middle" fill="var(--muted)" font-size="12">32箇所も直すには巨大な検査データが必要</text>
-        <text x="183" y="148" text-anchor="middle" fill="var(--rose)" font-weight="800" font-size="12.5">連続した傷にはめっぽう弱い ✗</text>
-
-        <rect x="370" y="40" width="334" height="124" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
-        <text x="537" y="68" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="14">バイト単位の RS 符号（GF(2⁸)）</text>
-        <text x="537" y="96" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="13">8ビット＝1文字 → 被害 たった 4 箇所！</text>
-        <text x="537" y="124" text-anchor="middle" fill="var(--muted)" font-size="12">1バイトの中が1bit壊れても8bit壊れても同じ「1箇所」</text>
-        <text x="537" y="148" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="12.5">バースト傷に圧倒的に強い ★</text>
-      </svg>
-      <figcaption>第5章で作った「1バイト＝1つの数になる拡大体 GF(2⁸)」が、ここで最強の武器として火を噴きます！</figcaption>
+      <div class="cmp-cap">同じ 32 ビット連続破壊を受けたときの被害箇所数の比較</div>
+      <div class="cmp-grid">
+        <div class="cmp-card">
+          <div class="cmp-head">ビット単位の符号（BCH など）</div>
+          <ul class="key-list" style="margin-top:0">
+            <li>1 ビットずつ数えるため、被害は 32 箇所になる</li>
+            <li>32 箇所を訂正するには大きな検査データが必要</li>
+          </ul>
+        </div>
+        <div class="cmp-card cmp-focus">
+          <div class="cmp-head">バイト単位の RS 符号（$\mathrm{GF}(2^8)$）</div>
+          <ul class="key-list" style="margin-top:0">
+            <li>8 ビット＝1 シンボルなので、被害は 4 箇所で済む</li>
+            <li>1 バイト内で 1 ビット壊れても 8 ビット壊れても同じ「1 箇所」</li>
+          </ul>
+        </div>
+      </div>
+      <figcaption>第5章で構成した 1 バイト＝1 要素の拡大体 $\mathrm{GF}(2^8)$ が、バースト誤り対策としてそのまま機能します。</figcaption>
     </figure>
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>直感でわかる本質：「多項式上の点を多めに送る」</h2>
-    <p>直線（1次式）は2点で決まり、放物線（2次式）は3点でただ1つに決まります。RS符号の本質は、<strong>$k$ 個のデータを係数とする $(k-1)$ 次多項式を作り、そのグラフ上の $n$ 個の点（$n &gt; k$）を送信する</strong>ことです。途中で最大 $n - k$ 個の点が消えても、残りの $k$ 点から曲線が100%完全復活します！</p>
+    <h2><span class="sn">02</span>多項式補間による消失訂正</h2>
+    <p>直線（1 次式）は 2 点で決まり、放物線（2 次式）は 3 点で一意に決まります。RS 符号の本質は、$k$ 個のデータを係数とする $(k-1)$ 次多項式を作り、そのグラフ上の $n$ 個の点（$n &gt; k$）を送ることです。最大 $n - k$ 個の点が欠けても、残りの $k$ 点から元の多項式を完全に復元できます。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">多項式補間で体験するリード・ソロモン消失訂正</span></div>
-      <p class="lab-desc">グラフ上の点 P0〜P6 をクリックして「消失（QRコードの汚れ）」させてみてください。4点消しても（残り3点あれば）緑の曲線と消えた点がピタリと復活します！</p>
+      <p class="lab-desc">グラフ上の点 P0〜P6 をクリックして消失させてみてください。4 点消しても（残り 3 点あれば）元の曲線と消えた点が復元されます。</p>
       <div class="lab-stage"><canvas id="l111-canvas" style="cursor:pointer"></canvas></div>
       <div class="lab-ctrls">
         <button class="lbtn" id="l111-reset">すべての点を復活</button>
@@ -81,12 +87,12 @@
   </section>
 
   <section class="sec" id="s3">
-    <h2><span class="sn">03</span>巨大な傷を分散して救う「インターリーブ」</h2>
-    <p>さらに送信前に複数ブロックのバイト順をシャッフルして並べる<strong>インターリーブ</strong>を組み合わせると、同じ連続バースト傷を受けても、受信側で元に戻したとき各ブロックに1バイトずつ薄く分散され、100%修復できるようになります！</p>
+    <h2><span class="sn">03</span>インターリーブによる連続傷の分散</h2>
+    <p>送信前に複数ブロックのバイト順を入れ替えて並べる（インターリーブ）と、通信路で連続したバースト傷を受けても、受信側で並びを戻したときに各ブロックへ 1 バイトずつ分散され、すべて修復できるようになります。</p>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">同じ連続傷で比較：そのまま送信 vs インターリーブ</span></div>
-      <p class="lab-desc">赤いバースト傷の位置と長さを動かして、①そのまま送信（ブロック全滅）と②インターリーブ（全員生還）を同じ条件で見比べてください。</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">連続傷の比較：そのまま送信 vs インターリーブ</span></div>
+      <p class="lab-desc">バースト傷の開始位置と長さを変えて、そのまま送信した場合とインターリーブした場合の被害分布を比較できます。</p>
       <div class="lab-stage" id="l112-vis"></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>バースト傷の開始位置<b id="l112-pv">4</b></label><input id="l112-pos" type="range" min="0" max="12" value="4"></div>
@@ -97,13 +103,13 @@
   </section>
 
   <section class="sec" id="s4">
-    <h2><span class="sn">04</span>第 II 部のまとめ — いよいよ暗号の世界へ！</h2>
+    <h2><span class="sn">04</span>第 II 部のまとめ</h2>
     <div class="sum-grid">
-      <div class="sum-card"><b>ハミング符号 (08)</b><p>超高速な1ビット訂正＋2ビット検出。サーバーECCメモリの標準。</p></div>
-      <div class="sum-card"><b>CRC (09)</b><p>軽量・バーストに強い誤り検出。Ethernet・USB・ZIPの標準。</p></div>
-      <div class="sum-card"><b>BCH / RS符号 (10–11)</b><p>強力な複数誤り訂正。SSD・QRコード・CD・宇宙通信の主役。</p></div>
+      <div class="sum-card"><b>ハミング符号（08）</b><p>高速な 1 ビット訂正＋2 ビット検出。サーバー ECC メモリの標準。</p></div>
+      <div class="sum-card"><b>CRC（09）</b><p>軽量でバースト誤りに強い誤り検出。Ethernet・USB・ZIP の標準。</p></div>
+      <div class="sum-card"><b>BCH / RS 符号（10–11）</b><p>複数誤り・バースト誤りの訂正。SSD・QR コード・CD・宇宙通信で採用。</p></div>
     </div>
-    <p>次章からは<strong>第 III 部「暗号」</strong>に入ります。第I部で作った $\mathrm{GF}(2^8)$ と合同算術が、今度は「秘密を守り、本物を証明する鎧」として再登場します！</p>
+    <p>次章からは第 III 部「暗号」に進みます。第 I 部で作った $\mathrm{GF}(2^8)$ と合同算術が、秘密の保護と認証の基盤として再び登場します。</p>
   </section>
 
   <nav class="chnav">

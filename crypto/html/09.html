@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>09. 巡回符号と CRC — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch09.js?v=20261227"></script>
 </head>
 <body>
@@ -27,57 +31,44 @@
   <div class="ch-header">
     <div class="ch-meta">
       <span class="badge p2">第 II 部 · 誤り検出・訂正</span>
-      <span class="badge">CH 09 / 18 ★実務最頻出</span>
+      <span class="badge">CH 09 / 18</span>
     </div>
     <h1 class="ch-title">巡回符号と CRC</h1>
-    <p class="ch-lead">Ethernet、USB、CAN、ZIP、PNG——実務のほぼすべての通信とファイル形式に入っている <strong>CRC（巡回冗長検査）</strong>の正体は、第4章で学んだ<strong>「$\mathrm{GF}(2)$ 多項式の割り算の余り」</strong>そのものです。</p>
+    <p class="ch-lead">Ethernet、USB、CAN、ZIP、PNG などの通信・ファイル形式で使われる CRC（巡回冗長検査）は、第4章で学んだ $\mathrm{GF}(2)$ 多項式の割り算の余りそのものです。</p>
   </div>
 
   <nav class="toc-strip">
-    <a href="#s1">1. 送信と受信の仕組み（1枚の図で）</a>
-    <a href="#s2">2. CRC送受信 ＆ バースト誤り検出ラボ</a>
-    <a href="#s3">3. 動くハードウェア回路（シフトレジスタ）</a>
-    <a href="#s4">4. 実務の罠とCRCの限界</a>
+    <a href="#s1">01 送受信の仕組み</a>
+    <a href="#s2">02 CRC 実験ラボ</a>
+    <a href="#s3">03 シフトレジスタ回路</a>
+    <a href="#s4">04 CRC の限界</a>
   </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>発想はたった1つ：「割り切れる形にして送る」</h2>
-    <p>送信したいデータ $M(x)$ の末尾に 0 を $r$ 個つけ、あらかじめ決めた $r$ 次の生成多項式 $G(x)$ で割った余り $R(x)$ を末尾に貼って送ります。すると送信フレーム全体 $T(x) = M(x)x^r \oplus R(x)$ は <strong>$G(x)$ でぴったり割り切れる（余り 0）</strong>ようになります。</p>
+    <h2><span class="sn">01</span>送信と受信の仕組み：「割り切れる形にして送る」</h2>
+    <p>送信データ $M(x)$ の末尾に 0 を $r$ 個付け、あらかじめ決めた $r$ 次の生成多項式 $G(x)$ で割った余り $R(x)$ を末尾に貼って送ります。送信フレーム全体 $T(x) = M(x)x^r \oplus R(x)$ は $G(x)$ で割り切れます。</p>
 
-    <figure class="vis">
-      <svg viewBox="0 0 720 170">
-        <rect x="16" y="28" width="210" height="106" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
-        <text x="121" y="54" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="13.5">① 送信側：余りを貼る</text>
-        <text x="121" y="82" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">R(x) = (M(x)·x^r) mod G(x)</text>
-        <text x="121" y="108" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="700" font-size="12">送信 T(x) = M(x)·x^r ⊕ R(x)</text>
-
-        <line x1="226" y1="81" x2="274" y2="81" stroke="var(--rose)" stroke-width="2" stroke-dasharray="4 3"/>
-        <text x="250" y="68" text-anchor="middle" fill="var(--rose)" font-size="11.5" font-weight="800">⊕E(x)</text>
-
-        <rect x="278" y="28" width="184" height="106" rx="12" fill="var(--surface2)" stroke="var(--amber)" stroke-width="1.8"/>
-        <text x="370" y="54" text-anchor="middle" fill="var(--amber)" font-weight="800" font-size="13.5">② 受信側：G(x)で割る</text>
-        <text x="370" y="82" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">(T(x) ⊕ E(x)) mod G(x)</text>
-        <text x="370" y="108" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="700" font-size="12">= E(x) mod G(x)</text>
-
-        <line x1="462" y1="81" x2="496" y2="81" stroke="var(--muted)" stroke-width="2"/>
-
-        <rect x="500" y="28" width="204" height="48" rx="10" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.6"/>
-        <text x="602" y="57" text-anchor="middle" fill="var(--green)" font-weight="800" font-size="12.5">余り = 0 → 正常受信 ✓</text>
-
-        <rect x="500" y="86" width="204" height="48" rx="10" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="1.6"/>
-        <text x="602" y="115" text-anchor="middle" fill="var(--rose)" font-weight="800" font-size="12.5">余り ≠ 0 → 誤り検出！再送</text>
-
-        <text x="360" y="156" text-anchor="middle" fill="var(--muted)" font-size="12">★ 長さ r ビット以下の連続破壊（バースト誤り）は絶対に G(x) の倍数にならないため、100% 検出できます！</text>
-      </svg>
-      <figcaption>送信側は余りを貼るだけ、受信側はそのまま G(x) で割って余りが 0 か見るだけ。これが CRC の全体像です。</figcaption>
-    </figure>
+    <div class="sum-grid">
+      <div class="sum-card">
+        <b>送信側：余りを貼る</b>
+        <p>$R(x) = (M(x)\cdot x^r) \bmod G(x)$ を計算し、$T(x) = M(x)x^r \oplus R(x)$ を送信する。</p>
+      </div>
+      <div class="sum-card">
+        <b>受信側：$G(x)$ で割る</b>
+        <p>受信語 $T(x) \oplus E(x)$ を $G(x)$ で割った余りは $E(x) \bmod G(x)$ になる。</p>
+      </div>
+      <div class="sum-card">
+        <b>判定とバースト誤り</b>
+        <p>余り $= 0$ なら正常、余り $\neq 0$ なら誤り検出。長さ $r$ ビット以下の連続誤りは必ず $G(x)$ で割り切れず 100% 検出される。</p>
+      </div>
+    </div>
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>CRC 送受信 ＆ バースト誤り検出を体験しよう</h2>
+    <h2><span class="sn">02</span>CRC 送受信とバースト誤り検出の実験</h2>
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">CRC 送受信 ＆ バースト誤り検出シミュレータ</span></div>
-      <p class="lab-desc">送信フレームの好きなビットをクリックして壊したり、「⚡ rビット連続破壊」ボタンで連続ノイズをぶつけてみてください。r ビット以下の連続破壊は100%見抜きます！</p>
+      <p class="lab-desc">送信フレームのビットをクリックして反転させるか、「rビット連続破壊」ボタンを押して、長さ r ビット以下の連続誤りが必ず検出される様子を確認できます。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
         <div class="fctrl"><label>送信データ（2進）</label><input id="l91-msg" type="text" value="11010011"></div>
         <div class="fctrl"><label>生成多項式 G(x)</label>
@@ -87,7 +78,7 @@
             <option value="100101">CRC-5: x⁵ + x² + 1 (100101)</option>
           </select>
         </div>
-        <button class="lbtn" id="l91-burst">⚡ rビット連続破壊</button>
+        <button class="lbtn" id="l91-burst">rビット連続破壊</button>
         <button class="lbtn" id="l91-clear">ノイズ消去</button>
       </div>
       <div class="lab-stage"><div class="bit-row" id="l91-tx"></div></div>
@@ -96,16 +87,16 @@
   </section>
 
   <section class="sec" id="s3">
-    <h2><span class="sn">03</span>ハードウェア回路（シフトレジスタ）で1ビットずつ割る</h2>
-    <p>チップの中では多項式の割り算を<strong>フリップフロップ $r$ 個と XOR ゲート数個</strong>だけでリアルタイム実行します。ビットが1本届くたびに左へずらし、はみ出したビットが 1 なら生成多項式のタップ位置へ XOR を返すだけです。</p>
+    <h2><span class="sn">03</span>ハードウェア回路（シフトレジスタ）による 1 ビット除算</h2>
+    <p>ハードウェアでは、フリップフロップ $r$ 個と数個の XOR ゲートだけで多項式の除算をリアルタイム実行します。ビットが 1 本入るたびに左へシフトし、はみ出したビットが 1 なら生成多項式のタップ位置へ XOR を帰還します。</p>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">動く CRC-4 ハードウェア回路アニメーター</span></div>
-      <p class="lab-desc">「⏭ 1クロック進める」を押すたびに、入力ビットが右から入り、帰還線が黄色く光ってレジスタの値が更新されます。</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">CRC-4 ハードウェア回路アニメーター</span></div>
+      <p class="lab-desc">「1クロック進める」を押すたびに、入力ビットが右から入り、帰還線を通してレジスタの値が更新されます。</p>
       <div class="lab-stage"><svg id="l92-svg" viewBox="0 0 700 240"></svg></div>
       <div class="lab-ctrls">
-        <button class="lbtn primary" id="l92-step">⏭ 1クロック進める</button>
-        <button class="lbtn" id="l92-all">⏩ 最後まで一気に計算</button>
+        <button class="lbtn primary" id="l92-step">1クロック進める</button>
+        <button class="lbtn" id="l92-all">最後まで一気に計算</button>
         <button class="lbtn" id="l92-reset">リセット</button>
       </div>
       <div class="lab-out" id="l92-out"></div>
@@ -113,15 +104,12 @@
   </section>
 
   <section class="sec" id="s4">
-    <h2><span class="sn">04</span>実務でハマる罠と CRC の限界</h2>
-    <div class="callout rose">
-      <div class="ctitle">⚠ CRC は「悪意ある書き換え」は防げない！</div>
-      <p>CRCには秘密鍵がないため、第三者がデータを書き換えたあと自分で新しいCRCを計算し直して貼り替えられます。偶然の通信ノイズ対策には最強ですが、改ざん防止には第18章の <strong>HMAC・デジタル署名</strong>が必要です。</p>
-    </div>
-    <div class="callout amber">
-      <div class="ctitle">同じ CRC-32 なのに値が合わないときのチェックリスト</div>
-      <p>多項式が同じでも、①初期値（<code>0x0000</code> か <code>0xFFFF</code> か）、②ビット反転（RefIn / RefOut）、③最終XOR値（XorOut）の4点が揃わないと計算結果が一致しません。</p>
-    </div>
+    <h2><span class="sn">04</span>CRC の限界と改ざん検知との違い</h2>
+    <p>CRC には秘密鍵がないため、第三者がデータを書き換えたあとに新しい CRC を計算し直して貼り替えることができます。偶然の通信ノイズ検出には適していますが、悪意ある改ざんを防ぐには第18章の HMAC やデジタル署名が必要です。</p>
+    <aside class="callout">
+      <div class="ctitle">余談：同じ CRC-32 なのに実装間で値が一致しないときの確認点</div>
+      <p>生成多項式が同じでも、初期値（<code>0x0000</code> か <code>0xFFFF</code> か）、入力・出力のビット反転（RefIn / RefOut）、最終 XOR 値（XorOut）の 4 パラメータが揃わないと計算結果が一致しません。</p>
+    </aside>
   </section>
 
   <nav class="chnav">

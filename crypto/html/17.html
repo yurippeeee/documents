@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>17. DH と楕円曲線暗号 — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch17.js?v=20261227"></script>
 </head>
 <body>
@@ -30,23 +34,22 @@
       <span class="badge">CH 17 / 18</span>
     </div>
     <h1 class="ch-title">DH と楕円曲線暗号</h1>
-    <p class="ch-lead">現代のTLS 1.3（HTTPS）やSSH、暗号資産の主役は、RSAよりもずっと短い鍵（256ビット）で同等以上の安全性を実現する<strong>楕円曲線暗号（ECC）</strong>です。まずは「絵の具の混合」で鍵交換の魔法を掴み、続いて曲線上の「点の足し算」を動かしてみましょう。</p>
+    <p class="ch-lead">現在の TLS 1.3（HTTPS）や SSH では、RSA より大幅に短い鍵（256 ビット）で同等の安全性を実現する楕円曲線暗号（ECC）が主流です。ディフィー・ヘルマン鍵交換の仕組みと、楕円曲線上の点の加算を扱います。</p>
     <img class="ch-banner" src="assets/img/part3_crypto.jpg" alt="公開鍵交換と楕円曲線上の接線・割線のイメージイラスト">
   </div>
 
-  <div class="goals">
-    <div class="goal-item"><div class="goal-num">1</div><div><b>ディフィー・ヘルマン（DH）鍵交換</b><span>みんなが見ている通信路で、2人だけの秘密鍵を作り出す魔法。</span></div></div>
-    <div class="goal-item"><div class="goal-num">2</div><div><b>楕円曲線の「点の足し算」</b><span>2点を通る直線の3つ目の交点を上下反転する幾何学ルール。</span></div></div>
-    <div class="goal-item"><div class="goal-num">3</div><div><b>なぜ鍵が短くて済むのか</b><span>RSA-3072 と同等の強度を、たった 256ビット（1/12）で達成！</span></div></div>
-  </div>
+  <nav class="toc-strip">
+    <a href="#s1">01 DH 鍵交換</a>
+    <a href="#s2">02 楕円曲線と点の加算</a>
+  </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>ディフィー・ヘルマン鍵交換 — 絵の具とべき乗の魔法</h2>
-    <p>Alice と Bob が「共通の黄色い絵の具（公開パラメータ $p, g$）」を持っています。Alice は自分の秘密の色 $a$ を混ぜて公開し、Bob は自分の秘密の色 $b$ を混ぜて公開します。最後に相手から届いた混合色に、もう一度自分の秘密の色を混ぜると——<strong>2人の手元にはまったく同じ「黄＋a＋b」の共有鍵</strong>が完成します！</p>
+    <h2><span class="sn">01</span>ディフィー・ヘルマン鍵交換（DH）</h2>
+    <p>Alice と Bob が公開パラメータ $p, g$ を共有します。Alice は自分の秘密 $a$ から $A = g^a \bmod p$ を公開し、Bob は秘密 $b$ から $B = g^b \bmod p$ を公開します。互いに相手から届いた値を自分の秘密でべき乗すると、両者の手元に同じ共有鍵 $S = g^{ab} \bmod p$ が得られます。</p>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">DH 鍵交換シミュレータ（絵の具の混合 ＋ 離散対数）</span></div>
-      <p class="lab-desc">Alice の秘密 a と Bob の秘密 b を自由に動かしてみてください。中央の公開通信路を通るのは A と B だけなのに、左右の共有鍵 S が常にピタリと一致します！</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">DH 鍵交換シミュレータ</span></div>
+      <p class="lab-desc">Alice の秘密 a と Bob の秘密 b を変えても、公開通信路を通るのは A と B だけであり、左右の共有鍵 S が常に一致します。</p>
       <div class="lab-stage"><svg id="l171-svg" viewBox="0 0 680 250"></svg></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>Alice の秘密 a<b id="l171-av">6</b></label><input id="l171-a" type="range" min="2" max="20" value="6"></div>
@@ -57,31 +60,31 @@
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>楕円曲線 — 曲線の上の「点の足し算」で群を作る</h2>
-    <p>方程式 $y^2 = x^3 + ax + b$ が描く滑らかな曲線の上では、驚くことに<strong>「点どうしの足し算」が完璧な可換群（第2章！）</strong>を作ります。ルールはたった2ステップです。</p>
-    <ol>
-      <li>曲線上の2点 $P, Q$ を結ぶ直線を引く（同じ点なら接線を引く）。</li>
-      <li>曲線とぶつかる<strong>3つ目の交点 $-R$</strong> を、$x$ 軸について上下反転させた点を <strong>$P + Q$</strong> と定義する！</li>
-    </ol>
-    <p>この操作を使って基準点 $G$ を $k$ 回足した点 $Q = kG$ を計算するのは（繰り返し2倍算で）一瞬ですが、$Q$ と $G$ から秘密の回数 $k$ を逆算する問題（<strong>ECDLP</strong>）は極めて困難です。</p>
+    <h2><span class="sn">02</span>楕円曲線 — 点の足し算が作る群</h2>
+    <p>方程式 $y^2 = x^3 + ax + b$ の曲線上の点は、次の 2 ステップの加算ルールによって可換群（第2章）を成します。</p>
+    <ul class="key-list">
+      <li>曲線上の 2 点 $P, Q$ を結ぶ直線を引く（$P = Q$ のときは接線を引く）</li>
+      <li>曲線との 3 つ目の交点 $-R$ を、$x$ 軸に関して上下反転させた点を $P + Q$ と定義する</li>
+    </ul>
+    <p>基準点 $G$ を $k$ 回足した点 $Q = kG$ は繰り返し 2 倍算で高速に計算できますが、$Q$ と $G$ から $k$ を逆算する問題（ECDLP）は極めて困難です。</p>
 
     <figure class="vis">
-      <svg viewBox="0 0 720 150">
-        <text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ「128ビット相当の安全性」を達成するための鍵の長さ比較</text>
-        <text x="24" y="64" fill="var(--amber)" font-weight="800" font-size="13">RSA（3072 bit）</text>
-        <rect x="160" y="44" width="530" height="28" rx="7" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
-        <text x="425" y="63" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="12.5">3072 bit（約 925 桁・通信も計算も重い）</text>
-
-        <text x="24" y="114" fill="var(--accent)" font-weight="800" font-size="13">楕円曲線（256 bit）</text>
-        <rect x="160" y="94" width="44" height="28" rx="7" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.6"/>
-        <text x="218" y="113" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="12.5">たった 256 bit！（RSA の 1/12 の短さで同等強度 ★）</text>
-      </svg>
-      <figcaption>スマホ・HTTPS（TLS 1.3）・IoTマイコンで楕円曲線（P-256 や Curve25519）が主役になった最大の理由が一目でわかります。</figcaption>
+      <div class="cmp-cap">同じ 128 ビット相当の安全性を満たす鍵長の比較</div>
+      <div class="cmp-grid">
+        <div class="cmp-card">
+          <div class="cmp-head">RSA（3072 bit）</div>
+          <p class="cmp-text">約 925 桁の整数を扱うため、通信量も計算量も大きい。</p>
+        </div>
+        <div class="cmp-card cmp-focus">
+          <div class="cmp-head">楕円曲線暗号（256 bit）</div>
+          <p class="cmp-text">RSA の 1/12 の鍵長で同等の強度を得られるため、HTTPS（TLS 1.3）や組込み機器の主流になっている。</p>
+        </div>
+      </div>
     </figure>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">ぬるぬる動く！楕円曲線「点の足し算 P + Q」ラボ</span></div>
-      <p class="lab-desc">点 P と点 Q の x 座標をスライダーで動かしてみてください。P と Q を近づけてぴったり重ねると、割線が美しい「接線（2倍算 2P）」へ切り替わります！</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">楕円曲線「点の足し算 P + Q」ラボ</span></div>
+      <p class="lab-desc">点 P と点 Q の x 座標を動かしてみてください。P と Q を重ねると割線が接線（2 倍算 2P）へ切り替わります。</p>
       <div class="lab-stage"><canvas id="l172-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>点 P の座標<b id="l172-pv"></b></label><input id="l172-xp" type="range" min="-205" max="220" value="-145"></div>

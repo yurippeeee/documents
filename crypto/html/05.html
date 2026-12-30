@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>05. 拡大体 GF(2^m) — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch05.js?v=20261227"></script>
 </head>
 <body>
@@ -30,47 +34,53 @@
       <span class="badge">CH 05 / 18</span>
     </div>
     <h1 class="ch-title">拡大体 GF(2^m)</h1>
-    <p class="ch-lead">第3章の宿題「1バイト＝256通りで完璧に四則演算が閉じる世界」をついに完成させます。作り方は驚くほどシンプル——<strong>整数の代わりに多項式を、素数の代わりに既約多項式で割って余りを取るだけ</strong>です！</p>
+    <p class="ch-lead">第3章の課題だった「1バイト＝256通りで四則演算が閉じる体」を構成します。整数の代わりに多項式を、素数の代わりに既約多項式で割って余りを取ることで得られます。</p>
   </div>
 
   <nav class="toc-strip">
-    <a href="#s1">1. GF(p) と GF(2^m) の完全対比</a>
-    <a href="#s2">2. パワーリングで掛け算・割り算＝回転！</a>
-    <a href="#s3">3. AES の 1バイト体 GF(2⁸) と xtime</a>
-    <a href="#s4">4. 第I部のまとめ</a>
+    <a href="#s1">01 GF(p) との対比</a>
+    <a href="#s2">02 パワーリング</a>
+    <a href="#s3">03 AES の GF(2⁸)</a>
+    <a href="#s4">04 第I部のまとめ</a>
   </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>第3章とまったく同じ設計図で比較する</h2>
+    <h2><span class="sn">01</span>素数体 $\mathrm{GF}(p)$ と拡大体 $\mathrm{GF}(2^m)$ の対比</h2>
     <figure class="vis">
-      <svg viewBox="0 0 720 175">
-        <text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">まったく同じ構造：「割る相手」を素数から既約多項式へ取り替えるだけ</text>
-
-        <rect x="20" y="38" width="310" height="122" rx="14" fill="var(--surface2)" stroke="var(--blue)" stroke-width="1.6"/>
-        <text x="175" y="64" text-anchor="middle" fill="var(--blue)" font-weight="800" font-size="14">第3章：素数体 GF(p)</text>
-        <text x="175" y="90" text-anchor="middle" fill="var(--ink)" font-size="13">対象：整数</text>
-        <text x="175" y="114" text-anchor="middle" fill="var(--ink)" font-size="13">法：素数 p（割れない数）</text>
-        <text x="175" y="140" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="12">余り＝ 0〜p−1 の p 個</text>
-
-        <text x="360" y="106" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="22">⟹</text>
-
-        <rect x="390" y="38" width="310" height="122" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
-        <text x="545" y="64" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="14">第5章：拡大体 GF(2^m)</text>
-        <text x="545" y="90" text-anchor="middle" fill="var(--ink)" font-size="13">対象：GF(2) 多項式（ビット列）</text>
-        <text x="545" y="114" text-anchor="middle" fill="var(--ink)" font-size="13">法：m次既約多項式（割れない式）</text>
-        <text x="545" y="140" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="700" font-size="12">余り＝ mビット列すべて 2^m 個！</text>
-      </svg>
-      <figcaption>m = 8 にすれば、0x00〜0xFF の256バイトが1つの完全な「体」になり、QRコード（RS符号）でも AES暗号でもそのまま使えます。</figcaption>
+      <div class="cmp-cap">「割る相手」を素数から既約多項式へ取り替えた対応関係</div>
+      <div class="cmp-grid">
+        <div class="cmp-card">
+          <div class="cmp-head">第3章：素数体 GF(p)</div>
+          <ul class="key-list" style="margin-top:0">
+            <li>対象：整数</li>
+            <li>法：素数 $p$（それ以上割れない数）</li>
+            <li>余り：$0 \sim p-1$ の $p$ 個</li>
+          </ul>
+        </div>
+        <div class="cmp-card cmp-focus">
+          <div class="cmp-head">第5章：拡大体 GF(2^m)</div>
+          <ul class="key-list" style="margin-top:0">
+            <li>対象：GF(2) 多項式（ビット列）</li>
+            <li>法：$m$ 次の既約多項式（割れない式）</li>
+            <li>余り：$m$ ビット列すべて $2^m$ 個</li>
+          </ul>
+        </div>
+      </div>
+      <figcaption>$m = 8$ にすれば <code>0x00</code>〜<code>0xFF</code> の 256 バイトがそのまま体になり、QR コード（RS 符号）や AES 暗号で使えます。</figcaption>
     </figure>
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>原始元 $\alpha$ のリング — 掛け算は時計回り、割り算は反時計回り</h2>
-    <p>原始多項式 $x^3 + x + 1$ を使って 3ビットの体 $\mathrm{GF}(2^3)$ を作ります。根を $\alpha$ とおくと 0 以外の7個すべてが $\alpha^0, \alpha^1, \dots, \alpha^6$ で表現できます。すると、面倒な多項式の<strong>掛け算は「時計回りに進めるだけ」</strong>、<strong>割り算は「反時計回りに戻すだけ」</strong>に早変わりします！</p>
+    <h2><span class="sn">02</span>原始元 $\alpha$ のリング — 掛け算と割り算の回転表現</h2>
+    <p>原始多項式 $x^3 + x + 1$ を使って 3 ビットの体 $\mathrm{GF}(2^3)$ を作ります。根を $\alpha$ とおくと 0 以外の 7 個すべてが $\alpha^0, \alpha^1, \dots, \alpha^6$ で表せます。</p>
+    <ul class="key-list">
+      <li>掛け算：指数を足す（リング上を時計回りに進める）</li>
+      <li>割り算：指数を引く（リング上を反時計回りに戻す）</li>
+    </ul>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">GF(2³) パワーリング 乗算・除算シミュレータ</span></div>
-      <p class="lab-desc">掛け算と割り算を切り替えてスライダーを動かしてみてください。リング上の回転だけで四則演算がすべて完結します！</p>
+      <p class="lab-desc">掛け算と割り算を切り替えてスライダーを動かすと、リング上の回転だけで乗除算が完結する様子を確認できます。</p>
       <div class="lab-stage"><canvas id="l51-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>1つ目の数<b id="l51-e1v">α^2</b></label><input id="l51-e1" type="range" min="0" max="6" value="2"></div>
@@ -87,12 +97,21 @@
   </section>
 
   <section class="sec" id="s3">
-    <h2><span class="sn">03</span>AES の 1バイト体 $\mathrm{GF}(2^8)$ と <code>xtime</code></h2>
-    <p>世界標準暗号 <strong>AES</strong> では、既約多項式 $x^8 + x^4 + x^3 + x + 1$（16進 <code>0x11B</code>）を法とする $\mathrm{GF}(2^8)$ を使います。あるバイトに $x$ を掛ける操作（<code>xtime</code>）は、<strong>① 左に1ビットずらす → ② もし最上位が 1 ではみ出たら <code>0x1B</code> を XOR する</strong>だけ。表引きなしで高速かつ安全（キャッシュの実行時間差から秘密が漏れない）に実装できます。</p>
+    <h2><span class="sn">03</span>AES の 1 バイト体 $\mathrm{GF}(2^8)$ と <code>xtime</code></h2>
+    <p>AES では、既約多項式 $x^8 + x^4 + x^3 + x + 1$（16進 <code>0x11B</code>）を法とする $\mathrm{GF}(2^8)$ を使います。あるバイトに $x$ を掛ける操作（<code>xtime</code>）は次の2手順で実装できます。</p>
+    <ul class="key-list">
+      <li>左に 1 ビットシフトする</li>
+      <li>最上位ビットが 1 ではみ出た場合だけ <code>0x1B</code> を XOR する</li>
+    </ul>
+
+    <aside class="callout">
+      <div class="ctitle">余談：表引きを使わない実装上の利点</div>
+      <p><code>xtime</code> によるビット演算は、ルックアップテーブル参照によるキャッシュの実行時間差（タイミング攻撃）を避けながら高速に計算できます。</p>
+    </aside>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">AES GF(2⁸) 1バイト乗算 ＆ xtime ステップ可視化</span></div>
-      <p class="lab-desc">16進バイト A と B（初期値は AES 仕様書の例 0x57 × 0x83 = 0xC1）を変えて、各段のシフトと XOR を確認できます。</p>
+      <p class="lab-desc">16進バイト A と B（初期値は AES 仕様書の例 0x57 × 0x83 = 0xC1）を変えると、各段のシフトと XOR を確認できます。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
         <div class="fctrl"><label>バイト A（16進 00〜FF）</label><input id="l52-a" type="text" value="57" maxlength="2"></div>
         <div class="fctrl"><label>バイト B（16進 00〜FF）</label><input id="l52-b" type="text" value="83" maxlength="2"></div>
@@ -103,11 +122,8 @@
   </section>
 
   <section class="sec" id="s4">
-    <h2><span class="sn">04</span>第 I 部のまとめ — すべての土台が完成！</h2>
-    <div class="callout">
-      <div class="ctitle">ここまでの5章で手に入った共通エンジン</div>
-      <p>有限体の要素数は必ず $p^m$ 個になり、同じサイズなら構造は本質的にただ1つ（ガロアの定理）です。次章からは、この強力な道具を使って<strong>第 II 部「壊れたデータを直す（誤り訂正）」</strong>の世界へ進みます。</p>
-    </div>
+    <h2><span class="sn">04</span>第 I 部のまとめ</h2>
+    <p>有限体の要素数は必ず素数べき $p^m$ 個になり、同じ要素数であれば構造は本質的に1つに決まります（ガロアの定理）。次章からは、この有限体を土台にして第 II 部「誤り検出・訂正」へ進みます。</p>
   </section>
 
   <nav class="chnav">

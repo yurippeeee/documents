@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>06. 誤り訂正の基礎 — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch06.js?v=20261227"></script>
 </head>
 <body>
@@ -30,64 +34,51 @@
       <span class="badge">CH 06 / 18</span>
     </div>
     <h1 class="ch-title">誤り訂正の基礎</h1>
-    <p class="ch-lead">通信の途中で 0 と 1 がひっくり返っても、なぜ元のデータに戻せるのでしょう？ 秘密はたった1つ——<strong>「使ってよいビット列（符号語）をわざと少なく絞り、お互いを遠く離して配置する」</strong>ことです。</p>
+    <p class="ch-lead">通信の途中で 0 と 1 が反転しても元のデータに戻せるのは、使ってよいビット列（符号語）をわざと絞り、お互いを遠く離して配置しているからです。</p>
     <img class="ch-banner" src="assets/img/part2_ecc.jpg" alt="ノイズで乱れたパケットが誤り訂正のプリズムを通って復元されるイラスト">
   </div>
 
   <nav class="toc-strip">
-    <a href="#s1">1. 同じ3ビット空間で3方式を比較</a>
-    <a href="#s2">2. 3D立方体でハミング距離と訂正球を体験</a>
-    <a href="#s3">3. ノイズ通信路シミュレーション</a>
+    <a href="#s1">01 3方式の比較</a>
+    <a href="#s2">02 ハミング距離と訂正球</a>
+    <a href="#s3">03 ノイズ通信路</a>
   </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>同じ「3ビット（8通り）」で比べる：なぜ離すと直せるのか？</h2>
-    <p>2つのビット列で異なる桁の個数を<strong>ハミング距離</strong>といいます。まったく同じ 3ビット空間（全8通り）の中で、使う符号語の個数を絞ると距離 $d_{\min}$ が広がり、できることが劇的に変わります。</p>
+    <h2><span class="sn">01</span>ハミング距離と 3 方式の比較（3 ビット空間）</h2>
+    <p>2つのビット列で異なる桁の個数をハミング距離といいます。同じ 3 ビット空間（全 8 通り）の中で使う符号語を絞ると、最小距離 $d_{\min}$ が広がり、検出・訂正能力が変わります。</p>
 
-    <figure class="vis">
-      <svg viewBox="0 0 720 220">
-        <text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">同じ3ビット空間（8通り）での3方式比較：使う数を絞るほど距離 d が広がる</text>
-
-        <rect x="16" y="40" width="220" height="164" rx="12" fill="var(--surface2)" stroke="var(--rose)" stroke-width="1.6"/>
-        <text x="126" y="66" text-anchor="middle" fill="var(--rose)" font-weight="800" font-size="14">① 対策なし（全8個）</text>
-        <text x="126" y="92" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">000, 001, 010, …, 111</text>
-        <text x="126" y="122" text-anchor="middle" fill="var(--rose)" font-family="var(--mono)" font-weight="800" font-size="14">最小距離 d = 1</text>
-        <text x="126" y="150" text-anchor="middle" fill="var(--muted)" font-size="12">1bit壊れると即べつの語に</text>
-        <text x="126" y="176" text-anchor="middle" fill="var(--rose)" font-weight="700" font-size="12.5">検出 0bit ／ 訂正 0bit</text>
-
-        <rect x="250" y="40" width="220" height="164" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.6"/>
-        <text x="360" y="66" text-anchor="middle" fill="var(--amber)" font-weight="800" font-size="14">② 偶数パリティ（4個）</text>
-        <text x="360" y="92" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">000, 011, 101, 110</text>
-        <text x="360" y="122" text-anchor="middle" fill="var(--amber)" font-family="var(--mono)" font-weight="800" font-size="14">最小距離 d = 2</text>
-        <text x="360" y="150" text-anchor="middle" fill="var(--muted)" font-size="12">1bit壊れると仲間外れに</text>
-        <text x="360" y="176" text-anchor="middle" fill="var(--amber)" font-weight="700" font-size="12.5">検出 1bit ✓ ／ 訂正 0bit</text>
-
-        <rect x="484" y="40" width="220" height="164" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
-        <text x="594" y="66" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="14">③ 3回繰り返し（2個）</text>
-        <text x="594" y="92" text-anchor="middle" fill="var(--ink)" font-family="var(--mono)" font-size="12">000,  111</text>
-        <text x="594" y="122" text-anchor="middle" fill="var(--accent)" font-family="var(--mono)" font-weight="800" font-size="14">最小距離 d = 3</text>
-        <text x="594" y="150" text-anchor="middle" fill="var(--muted)" font-size="12">1bit壊れても元のほうが近い</text>
-        <text x="594" y="176" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="12.5">検出 2bit ✓ ／ 訂正 1bit ★</text>
-      </svg>
-      <figcaption>最小距離 d が決まれば「検出できるのは d−1 ビットまで」「訂正できるのは (d−1)/2 ビットまで」という黄金公式が成り立ちます。</figcaption>
-    </figure>
+    <div class="sum-grid">
+      <div class="sum-card">
+        <b>対策なし（全 8 個・$d_{\min}=1$）</b>
+        <p><code>000, 001, …, 111</code>。1 ビット壊れるとすぐ別の符号語になるため、検出 0 bit・訂正 0 bit。</p>
+      </div>
+      <div class="sum-card">
+        <b>偶数パリティ（4 個・$d_{\min}=2$）</b>
+        <p><code>000, 011, 101, 110</code>。1 ビット壊れると符号語外へ出るため、検出 1 bit・訂正 0 bit。</p>
+      </div>
+      <div class="sum-card">
+        <b>3 回繰り返し（2 個・$d_{\min}=3$）</b>
+        <p><code>000, 111</code>。1 ビット壊れても元の符号語の方が近いため、検出 2 bit・訂正 1 bit。</p>
+      </div>
+    </div>
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>立方体の上で「訂正球（縄張り）」を触って確かめる</h2>
+    <h2><span class="sn">02</span>立方体上のハミング距離と訂正球</h2>
     <div class="math-card">
-      <div class="mlabel">誤り検出・訂正の黄金公式</div>
+      <div class="mlabel">最小距離と検出・訂正限界の関係</div>
       $$\text{検出限界} = d_{\min} - 1, \qquad \text{訂正限界 } t = \left\lfloor \frac{d_{\min} - 1}{2} \right\rfloor$$
     </div>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">3D立方体 ハミング距離 ＆ 訂正球シミュレータ</span></div>
-      <p class="lab-desc">立方体の頂点（000〜111）をクリックしてみてください！上の②（d=2）と③（d=3）を切り替えると、訂正球が重ならないから1点に直せることが目でわかります。</p>
+      <p class="lab-desc">立方体の頂点（000〜111）をクリックしてください。偶数パリティ（d=2）と 3 回繰り返し（d=3）を切り替えると、訂正球が重ならないときに一意に復元できることがわかります。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
         <div class="fctrl" style="max-width:360px"><label>符号の種類</label>
           <select id="l61-mode">
-            <option value="rep" selected>③ 3回繰り返し符号（000, 111 ／ d=3 → 1bit訂正可）</option>
-            <option value="par">② 偶数パリティ符号（000, 011, 101, 110 ／ d=2 → 検出のみ）</option>
+            <option value="rep" selected>3回繰り返し符号（000, 111 ／ d=3 → 1bit訂正可）</option>
+            <option value="par">偶数パリティ符号（000, 011, 101, 110 ／ d=2 → 検出のみ）</option>
           </select>
         </div>
       </div>
@@ -98,14 +89,14 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>ノイズ通信路シミュレーションとトレードオフ</h2>
-    <p>3回・5回と繰り返せば誤り率は劇的に下がりますが、データ量も3倍・5倍に膨れ上がります。では「データ量をあまり増やさずに、距離 $d_{\min}$ を大きく稼ぐ賢い方法」はないのでしょうか？ それが次章からの<strong>線形符号・ハミング符号・リードソロモン符号</strong>です！</p>
+    <p>3 回・5 回と繰り返せば誤り率は下がりますが、データ量も 3 倍・5 倍に増えます。データ量を大きく増やさずに最小距離 $d_{\min}$ を確保する構成が、次章からの線形符号・ハミング符号・リード・ソロモン符号です。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">ノイズ通信路 ＆ 多数決訂正シミュレータ</span></div>
-      <p class="lab-desc">通信路のノイズ確率 p を変えて、対策なし・3回反復・5回反復で赤いエラーがどれだけ消えるか実験してみてください。</p>
+      <p class="lab-desc">通信路のビット反転確率 p を変えて、対策なし・3回反復・5回反復で誤りがどれだけ減るかを比較できます。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
         <div class="fctrl"><label>ビット反転確率 p<b id="l62-pv">10%</b></label><input id="l62-p" type="range" min="1" max="40" value="10"></div>
-        <button class="lbtn primary" id="l62-btn">🎲 もう1回送信</button>
+        <button class="lbtn primary" id="l62-btn">もう1回送信</button>
       </div>
       <div class="lab-stage" id="l62-vis"></div>
       <div class="lab-out" id="l62-out"></div>

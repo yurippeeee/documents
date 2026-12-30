@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>01. 合同算術とユークリッドの互除法 — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch01.js?v=20261227"></script>
 </head>
 <body>
@@ -30,42 +34,37 @@
       <span class="badge">CH 01 / 18</span>
     </div>
     <h1 class="ch-title">合同算術とユークリッドの互除法</h1>
-    <p class="ch-lead">
-      私たちが学校で習った数は「どこまでも果てしなく続く直線」でしたが、暗号や誤り訂正の舞台は<strong>「ぐるっと一周して 0 に戻る、時計の文字盤のような世界」</strong>です。
-      この章では「時計の算数で＋・−・×・÷をすると何が起きるのか？」を1つずつ実験しながら、割り算の正体（逆元）とユークリッドの互除法までを一本道で完成させます。
-    </p>
+    <p class="ch-lead">暗号や誤り訂正で扱うのは、直線上に無限に続く数ではなく、時計の文字盤のように一周して 0 に戻る有限の数です。</p>
+    <ul class="key-list ch-points">
+      <li>余りが同じ数を同じ位置とみなす合同算術（mod）</li>
+      <li>割り算の代わりとなる乗法逆元と、その存在条件（互いに素）</li>
+      <li>大きな法でも逆元を求められる拡張ユークリッドの互除法</li>
+    </ul>
     <img class="ch-banner" src="assets/img/part1_math.jpg" alt="時計の文字盤と有限体の数学イメージ">
   </div>
 
   <nav class="toc-strip">
-    <a href="#s1">1. 時計の算数（mod）</a>
-    <a href="#s2">2. なぜ「割り算」だけ壊れるのか</a>
-    <a href="#s3">3. 割り算の代わり＝逆元（ジャンプ実験）</a>
-    <a href="#s4">4. 互除法で逆元を一発で作る</a>
-    <a href="#s5">5. この章のまとめ</a>
+    <a href="#s1">01 時計の算数</a>
+    <a href="#s2">02 割り算の破綻</a>
+    <a href="#s3">03 乗法逆元</a>
+    <a href="#s4">04 ユークリッドの互除法</a>
+    <a href="#s5">05 まとめ</a>
   </nav>
 
   <!-- Section 1 -->
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>時計の算数（mod）— ぐるっと一周する世界</h2>
-    <p>
-      いま <strong>10時</strong> だとして、<strong>5時間後</strong> は何時でしょう？
-      ふつうの足し算なら $10 + 5 = 15$ ですが、時計は12時間で一周するので「<strong>3時</strong>」を指します。
-      さらに12時間後の <strong>27</strong> も、12時間前の <strong>$-9$</strong> も、文字盤の上ではみんな同じ「3の位置」に重なります。
-    </p>
-    <p>
-      コンピュータの中の数も同じです。たとえば 8ビットの整数は 0〜255 の 256 通りしかなく、255 に 1 を足すと 0 に戻ります。
-      このように、<strong>「$m$ で割った余りが同じ数を、同じ位置の仲間とみなす算数」</strong>を<strong>合同算術</strong>と呼び、次のように書きます。
-    </p>
+    <h2><span class="sn">01</span>時計の算数（mod）— 一周して 0 に戻る世界</h2>
+    <p>いま 10時だとして、5時間後は 3時です。ふつうの足し算では $10 + 5 = 15$ ですが、時計は 12 時間で一周するため 3 の位置に戻ります。さらに 12 時間後の 27 も、12 時間前の $-9$ も、文字盤の上ではすべて同じ 3 の位置に重なります。</p>
+    <p>コンピュータの整数も同じ構造を持っています。8ビット整数は 0〜255 の 256 通りしかなく、255 に 1 を足すと 0 に戻ります。$m$ で割った余りが同じ数を同じ仲間とみなす算数を合同算術と呼び、次のように書きます。</p>
 
     <div class="math-card">
-      <div class="mlabel">書き方のルール（たった1つ）</div>
-      $$15 \equiv 3 \pmod{12} \qquad \text{意味：「15 と 3 は、12時間時計で同じ場所にある（12で割った余りが同じ）」}$$
+      <div class="mlabel">合同式の記法</div>
+      $$15 \equiv 3 \pmod{12} \qquad \text{（15 と 3 は 12 で割った余りが同じ）}$$
     </div>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">動く時計の算数シミュレータ</span></div>
-      <p class="lab-desc">時計の目盛り（法 m）や計算を変えて「回転再生」を押してみてください。どれだけ大きく回っても、必ず 0〜m−1 のどこかに着地します。</p>
+      <p class="lab-desc">時計の目盛り（法 m）や演算を変えて「回転再生」を押すと、どれだけ大きく回っても 0〜m−1 の位置に着地することを確かめられます。</p>
       <div class="lab-stage"><canvas id="l1-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>時計の目盛り m<b id="l1-mv">12</b></label><input id="l1-m" type="range" min="3" max="24" value="12"></div>
@@ -80,113 +79,69 @@
 
   <!-- Section 2 -->
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>＋・−・× は完璧に動くのに、「÷」だけ壊れる！</h2>
-    <p>
-      時計の算数で一番うれしいのは、<strong>「同じ場所にある数どうしなら、どっちを使って計算しても答えが同じ場所になる」</strong>ことです。
-      たとえば 12時間時計では <strong>15 と 3 は同じ「3時」</strong>ですよね。
-      では、この「15」と「3」に対して、<strong>まったく同じ条件で ＋・−・×・÷ の4つを試して比較</strong>してみましょう。
-    </p>
+    <h2><span class="sn">02</span>四則演算の比較：割り算だけそのままでは成り立たない</h2>
+    <p>12時間時計では 15 と 3 は同じ「3時」を表します（$15 \equiv 3 \pmod{12}$）。この 15 と 3 に同じ四則演算を施した結果を比較します。</p>
 
-    <figure class="vis">
-      <svg viewBox="0 0 720 305">
-        <text x="360" y="24" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14.5">同じ条件で実験：12時間時計では「15」も「3」も同じ 3時（15 ≡ 3 mod 12）</text>
-        <text x="360" y="45" text-anchor="middle" fill="var(--muted)" font-size="12.5">同じ「3時」に、それぞれ同じ計算をしたとき、答えは同じ場所に着地するか？</text>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr><th>演算</th><th>15 に対する結果</th><th>3 に対する結果</th><th>判定</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>足し算（+4）</td><td><code>15 + 4 = 19 ≡ 7</code></td><td><code>3 + 4 = 7 ≡ 7</code></td><td>一致</td></tr>
+          <tr><td>引き算（−4）</td><td><code>15 − 4 = 11 ≡ 11</code></td><td><code>3 − 4 = −1 ≡ 11</code></td><td>一致</td></tr>
+          <tr><td>掛け算（×2）</td><td><code>15 × 2 = 30 ≡ 6</code></td><td><code>3 × 2 = 6 ≡ 6</code></td><td>一致</td></tr>
+          <tr><td>割り算（÷3）</td><td><code>15 ÷ 3 = 5</code></td><td><code>3 ÷ 3 = 1</code></td><td style="color:var(--rose)">不一致（5 ≠ 1）</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-        <!-- Row 1: Addition -->
-        <rect x="16" y="62" width="688" height="50" rx="10" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.4"/>
-        <text x="36" y="92" fill="var(--accent)" font-weight="800" font-size="14">＋ 足し算（+4）</text>
-        <text x="195" y="92" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">15 + 4 = 19  →  <tspan fill="var(--accent)" font-weight="800">7時</tspan></text>
-        <text x="415" y="92" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">3 + 4 = 7   →  <tspan fill="var(--accent)" font-weight="800">7時</tspan></text>
-        <rect x="606" y="73" width="84" height="28" rx="7" fill="var(--green-soft)"/>
-        <text x="648" y="92" text-anchor="middle" fill="var(--green)" font-weight="800" font-size="12.5">一致 ✓</text>
-
-        <!-- Row 2: Subtraction -->
-        <rect x="16" y="122" width="688" height="50" rx="10" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.4"/>
-        <text x="36" y="152" fill="var(--accent)" font-weight="800" font-size="14">− 引き算（−4）</text>
-        <text x="195" y="152" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">15 − 4 = 11  →  <tspan fill="var(--accent)" font-weight="800">11時</tspan></text>
-        <text x="415" y="152" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">3 − 4 = −1  →  <tspan fill="var(--accent)" font-weight="800">11時</tspan></text>
-        <rect x="606" y="133" width="84" height="28" rx="7" fill="var(--green-soft)"/>
-        <text x="648" y="152" text-anchor="middle" fill="var(--green)" font-weight="800" font-size="12.5">一致 ✓</text>
-
-        <!-- Row 3: Multiplication -->
-        <rect x="16" y="182" width="688" height="50" rx="10" fill="var(--surface2)" stroke="var(--accent)" stroke-width="1.4"/>
-        <text x="36" y="212" fill="var(--accent)" font-weight="800" font-size="14">× 掛け算（×2）</text>
-        <text x="195" y="212" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">15 × 2 = 30  →  <tspan fill="var(--accent)" font-weight="800">6時</tspan></text>
-        <text x="415" y="212" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">3 × 2 = 6   →  <tspan fill="var(--accent)" font-weight="800">6時</tspan></text>
-        <rect x="606" y="193" width="84" height="28" rx="7" fill="var(--green-soft)"/>
-        <text x="648" y="212" text-anchor="middle" fill="var(--green)" font-weight="800" font-size="12.5">一致 ✓</text>
-
-        <!-- Row 4: Division -->
-        <rect x="16" y="242" width="688" height="54" rx="10" fill="var(--rose-soft)" stroke="var(--rose)" stroke-width="2"/>
-        <text x="36" y="274" fill="var(--rose)" font-weight="800" font-size="14">÷ 割り算（÷3）</text>
-        <text x="195" y="274" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">15 ÷ 3 = 5   →  <tspan fill="var(--rose)" font-weight="800">5時</tspan></text>
-        <text x="415" y="274" fill="var(--ink)" font-family="var(--mono)" font-size="13.5">3 ÷ 3 = 1   →  <tspan fill="var(--rose)" font-weight="800">1時</tspan></text>
-        <rect x="606" y="255" width="84" height="28" rx="7" fill="var(--rose)"/>
-        <text x="648" y="274" text-anchor="middle" fill="#fff" font-weight="800" font-size="12.5">別物に ✗</text>
-      </svg>
-      <figcaption>まったく同じ「3時」（15 と 3）を 3 で割ったのに、答えが「5時」と「1時」に分裂してしまいました！（そもそも 3÷2 = 1.5 のように整数にならない問題もあります。）</figcaption>
-    </figure>
-
-    <p>
-      なぜ割り算だけ壊れるのでしょう？ 理由はシンプルで、<strong>「12の倍数（周回数の差）」まで一緒に割られてしまい、12の倍数ではなくなってしまうから</strong>です。
-      15 と 3 の差は「12（ちょうど1周）」ですが、両方を 3 で割ると差が「4（1周の1/3）」に縮んでしまい、文字盤上で別の場所へズレてしまいます。
-    </p>
+    <ul class="key-list">
+      <li>足し算・引き算・掛け算では、12 の倍数（周回数の差）がそのまま保たれるため、途中で余りに置き換えても結果が変わらない</li>
+      <li>割り算では周回数の差（12）まで一緒に 3 で割られて 4 に縮んでしまい、同じ位置だったはずの数が別の位置へ分裂する</li>
+    </ul>
   </section>
 
   <!-- Section 3 -->
   <section class="sec" id="s3">
-    <h2><span class="sn">03</span>割り算の代わり＝「掛けると 1 に戻る数（逆元）」</h2>
-    <p>
-      ふつうの算数で「5で割る」とは、「$\frac{1}{5}$ を掛ける（つまり<strong>5に掛けると 1 になる数</strong>を掛ける）」ことと同じです。
-      時計の世界には分数の $\frac{1}{5}$ はありませんが、<strong>「5に掛けるとちょうど 1時 に着地する整数」</strong>なら探せるかもしれません！
-    </p>
-    <p>
-      実際、12時間時計で <strong>5 × 5 = 25</strong> を計算すると、2周してちょうど <strong>1時</strong> に着地します（$5 \times 5 \equiv 1 \pmod{12}$）。
-      だから12時間時計の世界では、<strong>「5で割る」代わりに「5を掛ける」</strong>ことができます。この「掛けると 1 になる相棒」を<strong>乗法逆元（逆元）</strong>と呼びます。
-    </p>
-
-    <div class="callout amber">
-      <div class="ctitle">では、どんな数でも「1時」に着地できるのか？</div>
-      <p>いいえ！ 下のラボで <strong>12時間時計の「a = 5」と「a = 4」</strong>を比べてみてください。なぜ「互いに素（共通の約数が1だけ）」でないと逆元が存在しないのか、時計の上のジャンプ図で一発で納得できます。</p>
-    </div>
+    <h2><span class="sn">03</span>割り算の代わり：乗法逆元と互いに素の条件</h2>
+    <p>通常の算数で「5 で割る」とは、「5 に掛けると 1 になる数（$\frac{1}{5}$）を掛ける」ことと同じです。時計の世界に分数はありませんが、掛けて 1 になる整数を探せば割り算の代わりになります。</p>
+    <ul class="key-list">
+      <li>12時間時計では $5 \times 5 = 25 \equiv 1 \pmod{12}$ なので、5 の逆元は 5 自身になる</li>
+      <li>このように $a \cdot x \equiv 1 \pmod m$ を満たす $x$ を $a$ の乗法逆元（逆元）と呼ぶ</li>
+      <li>逆元が存在するのは $a$ と $m$ の最大公約数が 1（互いに素）のときだけ</li>
+    </ul>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">時計ジャンプ実験 — なぜ「互いに素」だと割り算できるのか？</span></div>
-      <p class="lab-desc">0からスタートして「a ずつジャンプ（a×1, a×2, a×3…）」した軌跡を描きます。1に着地できれば逆元あり、ループに閉じ込められて1を踏めなければ逆元なしです！</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">時計ジャンプ実験 — 逆元が存在する条件</span></div>
+      <p class="lab-desc">0 からスタートして a ずつジャンプした軌跡を描きます。1 に着地できれば逆元があり、ループに閉じ込められて 1 を踏めなければ逆元はありません。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
         <div class="fctrl"><label>時計の目盛り m<b id="l2-mv">12</b></label><input id="l2-m" type="range" min="4" max="20" value="12"></div>
         <div class="fctrl"><label>割りたい数 a<b id="l2-av">5</b></label><input id="l2-a" type="range" min="1" max="11" value="5"></div>
-        <button class="lbtn j-preset" data-m="12" data-a="5">例: m=12, a=5（OK）</button>
-        <button class="lbtn j-preset" data-m="12" data-a="4">例: m=12, a=4（NG）</button>
-        <button class="lbtn j-preset" data-m="13" data-a="4">例: m=13(素数), a=4</button>
+        <button class="lbtn j-preset" data-m="12" data-a="5">m=12, a=5（OK）</button>
+        <button class="lbtn j-preset" data-m="12" data-a="4">m=12, a=4（NG）</button>
+        <button class="lbtn j-preset" data-m="13" data-a="4">m=13(素数), a=4</button>
       </div>
       <div class="lab-stage"><canvas id="l2-canvas"></canvas></div>
       <div class="lab-out" id="l2-out"></div>
     </div>
 
-    <p>
-      ボタンの「<strong>例: m=13（素数）</strong>」も押してみてください。時計の目盛り $m$ が<strong>素数</strong>なら、1 から $m-1$ のどの数を選んでも絶対に共通の約数を持たないため、<strong>0以外のすべての数で割り算ができる完璧な世界</strong>になります（これが第3章の有限体 $\mathrm{GF}(p)$ です！）。
-    </p>
+    <p>目盛り $m$ が素数（例：$m=13$）であれば、$1$ から $m-1$ のどの数とも共通の約数を持たないため、0 以外のすべての数に逆元が存在します（第3章の有限体 $\mathrm{GF}(p)$）。</p>
   </section>
 
   <!-- Section 4 -->
   <section class="sec" id="s4">
-    <h2><span class="sn">04</span>巨大な時計で逆元を一発で見つける「ユークリッドの互除法」</h2>
-    <p>
-      12時間時計なら 1 から 11 まで全部掛けてみれば逆元が見つかります。しかし RSA などの現代暗号で使う時計は<strong>600桁</strong>もの巨大な目盛りを持っています。順番に試していては宇宙が終わるまで見つかりません。
-    </p>
-    <p>
-      そこで登場するのが、紀元前300年頃から知られる<strong>ユークリッドの互除法</strong>です。やることは驚くほどシンプルで、<strong>「2つの数を縦横とする長方形から、作れる最大の正方形をどんどん切り落としていく」</strong>だけです。
-    </p>
+    <h2><span class="sn">04</span>ユークリッドの互除法による逆元の計算</h2>
+    <p>12時間時計なら総当たりで逆元を探せますが、RSA 暗号では 600 桁を超える法を使うため総当たりは不可能です。ユークリッドの互除法を使うと、2つの数を縦横とする長方形から最大の正方形を切り落とす手順だけで、最大公約数と逆元を高速に求められます。</p>
 
     <div class="sum-grid">
-      <div class="sum-card"><b>① 図の意味（正方形の切り出し）</b><p>長方形（例: 26×7）から最大の正方形（7×7）を 3個切り出すことは、割り算 <code>26 = 3×7 + 5</code> とまったく同じです。最後にぴったり敷き詰めた正方形の1辺が最大公約数です。</p></div>
-      <div class="sum-card"><b>② 式の意味（逆元を作る代入）</b><p>各段の式を「<code>余り ＝ 大きい辺 − 個数 × 小さい辺</code>」に変形し、前の段の式をそのまま代入していくと、最後に必ず <code>a×x + m×y = 1</code> が現れます。この <code>x</code> がそのまま逆元です！</p></div>
+      <div class="sum-card"><b>図の意味（正方形の切り出し）</b><p>長方形（例: 26×7）から最大の正方形（7×7）を 3 個切り出す操作は、割り算 <code>26 = 3×7 + 5</code> と同じです。最後にぴったり敷き詰めた正方形の1辺が最大公約数になります。</p></div>
+      <div class="sum-card"><b>式の意味（逆元を作る代入）</b><p>各段の式を「余り ＝ 大きい辺 − 個数 × 小さい辺」に変形し、前の段の式を順に代入していくと <code>a×x + m×y = 1</code> が得られ、この <code>x</code> が逆元になります。</p></div>
     </div>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">長方形タイリング ↔ 割り算 ↔ 逆元の代入 連動ラボ</span></div>
-      <p class="lab-desc">図の正方形の色（①②③…）と、下の表の行の色が1対1で対応しています。<strong>「▶ 次の段」や表の行をクリック</strong>すると、「↔横を切る → ↕縦を切る → ↔横を切る…」のリレーと、余りが図のどの辺なのかが赤い寸法線で光ります！</p>
+      <p class="lab-desc">図の正方形（①②③…）と下の表の行が1対1で対応しています。「次の段」や表の行をクリックすると、切り出しの順序と余りの辺が強調表示されます。</p>
       <div class="lab-stage"><canvas id="l3-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>逆元を求めたい数 a<b id="l3-av">7</b></label><input id="l3-a" type="range" min="2" max="55" value="7"></div>
@@ -202,13 +157,13 @@
 
   <!-- Section 5 -->
   <section class="sec" id="s5">
-    <h2><span class="sn">05</span>この章で手に入れた3つの武器（四則演算の完成！）</h2>
-    <div class="sum-grid">
-      <div class="sum-card"><b>① 時計の算数（mod）</b><p>＋・−・×はいつでも余りを取ってよい。全18章すべての土台。</p></div>
-      <div class="sum-card"><b>② 逆元（割り算の正体）</b><p>掛けると1に戻る数。時計ジャンプで見た通り gcd(a, m) = 1 のときだけ存在する。</p></div>
-      <div class="sum-card"><b>③ 拡張ユークリッド互除法</b><p>長方形の正方形切り出し（横→縦→横…）をたどれば、巨大な時計でも逆元が一発で求まる。</p></div>
-    </div>
-    <p>これで時計の世界の<strong>＋・−・×・÷がすべてそろいました</strong>。次章では、m=13（全部割れる時計）と m=12（割れない数がある時計）の違いを、数学の3つの言葉<strong>「群・環・体」</strong>でスッキリ整理します。</p>
+    <h2><span class="sn">05</span>まとめ</h2>
+    <ul class="key-list">
+      <li>合同算術（mod）：足し算・引き算・掛け算は途中で余りに置き換えても結果が変わらない</li>
+      <li>乗法逆元：掛けると 1 に戻る整数であり、$\gcd(a, m) = 1$ のときだけ存在する</li>
+      <li>拡張ユークリッドの互除法：大きな法でも逆元を直接計算できる</li>
+    </ul>
+    <p>次章では、0 以外すべてで割れる時計（素数）と割れない数がある時計（合成数）の違いを、群・環・体という3つの構造で整理します。</p>
   </section>
 
   <nav class="chnav">

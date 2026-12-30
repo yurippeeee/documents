@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>13. ストリーム暗号と LFSR — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch13.js?v=20261227"></script>
 </head>
 <body>
@@ -30,32 +34,41 @@
       <span class="badge">CH 13 / 18</span>
     </div>
     <h1 class="ch-title">ストリーム暗号と LFSR</h1>
-    <p class="ch-lead">ワンタイムパッドの「長大な鍵」を、短い秘密鍵（種）からリアルタイムに無限に生成するアイデアが<strong>ストリーム暗号</strong>です。その基本回路である <strong>LFSR（線形帰還シフトレジスタ）</strong>を動かして、原始多項式が生む最長周期と、線形性ゆえの注意点を学びます。</p>
+    <p class="ch-lead">短い秘密鍵（種）から長い鍵列を逐次生成して XOR する方式がストリーム暗号です。基本回路である LFSR（線形帰還シフトレジスタ）の周期と、暗号利用時の注意点を扱います。</p>
+    <ul class="key-list ch-points">
+      <li>原始多項式に対応するタップ構成で最大周期 $2^L - 1$（M 系列）が得られる</li>
+      <li>LFSR 単体は線形な漸化式のため、$2L$ ビットの入出力から内部状態が逆算される</li>
+      <li>同じ鍵ストリームを 2 回使うと XOR で鍵が相殺されるため、使い捨て初期値（Nonce）が必須になる</li>
+    </ul>
   </div>
 
-  <div class="goals">
-    <div class="goal-item"><div class="goal-num">1</div><div><b>LFSRと原始多項式</b><span>タップの選び方次第で周期が最大 2^L − 1（M系列）になる不思議。</span></div></div>
-    <div class="goal-item"><div class="goal-num">2</div><div><b>なぜLFSR単体は暗号に向かないか</b><span>線形な漸化式は連立方程式（2Lビット）で内部状態が逆算できてしまう。</span></div></div>
-    <div class="goal-item"><div class="goal-num">3</div><div><b>Nonce（使い捨て初期値）の重要性</b><span>同じ鍵ストリームを2回使うと XOR で鍵が消えてしまう理由を体験。</span></div></div>
-  </div>
+  <nav class="toc-strip">
+    <a href="#s1">01 LFSR と原始多項式</a>
+    <a href="#s2">02 線形性と鍵の再利用</a>
+  </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>LFSR — 第4章の原始多項式が作る擬似乱数</h2>
-    <p>長さ $L$ のシフトレジスタで、選んだタップ位置のビットを XOR して左端へ戻す回路を <strong>LFSR</strong> と呼びます。実はこのタップ位置が<strong>原始多項式</strong>と一致するとき、レジスタは全ゼロ以外の <strong>$2^L - 1$ 通りすべての状態</strong>を1回ずつ通過する最長周期の列（<strong>M系列</strong>）を生成します！ GNSS（GPS）の衛星識別コードや通信のスクランブラでも大活躍する超重要回路です。</p>
+    <h2><span class="sn">01</span>LFSR — 原始多項式が作る最長周期列</h2>
+    <p>長さ $L$ のシフトレジスタで、選んだタップ位置のビットを XOR して左端へ戻す回路を LFSR と呼びます。タップ位置が第4章の原始多項式と一致するとき、レジスタは全ゼロ以外の $2^L - 1$ 通りすべての状態を 1 回ずつ通過する最長周期の列（M 系列）を生成します。</p>
+
+    <aside class="callout">
+      <div class="ctitle">余談：通信・測位での M 系列の利用</div>
+      <p>LFSR 単体は現代暗号の鍵生成には使いませんが、GNSS（GPS）の衛星識別コードや無線通信のスクランブラなど、周期と相関特性を活かす分野で広く使われています。</p>
+    </aside>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">5ビット LFSR タップ切替 ＆ 周期ビジュアライザ</span></div>
-      <p class="lab-desc">タップ（x¹〜x⁵）のON/OFFを切り替えて「31回回す」を押してみてください。原始多項式（例: x²とx⁵がON）だと最大周期31の美しいM系列が出力されます！</p>
+      <p class="lab-desc">タップ（x¹〜x⁵）の ON/OFF を切り替えて「31回回す」を押すと、原始多項式（例: x² と x⁵ が ON）で最大周期 31 の M 系列が出ることを確認できます。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
         <div>
-          <div style="font-size:.76rem;color:var(--muted);margin-bottom:5px">帰還タップのON/OFF（クリックで変更）</div>
+          <div style="color:var(--muted);margin-bottom:5px">帰還タップの ON/OFF（クリックで変更）</div>
           <div class="bit-row" id="l131-taps"></div>
         </div>
       </div>
       <div class="lab-stage"><canvas id="l131-canvas"></canvas></div>
       <div class="lab-ctrls">
-        <button class="lbtn primary" id="l131-step">⏭ 1ステップ</button>
-        <button class="lbtn" id="l131-run">⏩ 31回回す</button>
+        <button class="lbtn primary" id="l131-step">1ステップ</button>
+        <button class="lbtn" id="l131-run">31回回す</button>
         <button class="lbtn" id="l131-reset">リセット</button>
       </div>
       <div class="lab-out" id="l131-out"></div>
@@ -63,15 +76,16 @@
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>ストリーム暗号の2大注意点 — 線形性と鍵の再利用</h2>
-    <div class="callout amber">
-      <div class="ctitle">① LFSR そのままでは暗号に使えない</div>
-      <p>LFSR の出力は過去のビットの単純な XOR（1次式）なので、平文と暗号文の対応が $2L$ ビット分かれば、連立方程式を解くだけで内部状態とタップが完全に復元されます。現代のストリーム暗号（<strong>ChaCha20</strong> や <strong>AES-CTR</strong>）は、加算・回転・XORを組み合わせた強力な非線形変換を使います。</p>
-    </div>
+    <h2><span class="sn">02</span>ストリーム暗号の注意点：線形性と鍵の再利用</h2>
+    <ul class="key-list">
+      <li>LFSR の出力は過去ビットの単純な XOR（1 次式）のため、平文と暗号文の対応が $2L$ ビット分かれば連立方程式で内部状態とタップが復元される</li>
+      <li>現代のストリーム暗号（ChaCha20 や AES-CTR）では、加算・回転・XOR などを組み合わせた非線形変換を用いる</li>
+      <li>同じ鍵ストリーム $K$ を 2 つの平文に使い回すと、暗号文どうしの XOR で鍵 $K$ が相殺されて平文どうしの XOR が露出する</li>
+    </ul>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">② なぜ同じ鍵ストリームを2回使ってはいけないのか？</span></div>
-      <p class="lab-desc">2つのメッセージに同じ鍵ストリーム K を XOR して暗号化すると、暗号文どうしを XOR した瞬間に鍵 K が相殺されて消えてしまいます。</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">同じ鍵ストリームを再利用したときの XOR 相殺</span></div>
+      <p class="lab-desc">2 つのメッセージに同じ鍵ストリーム K を XOR して暗号化すると、暗号文どうしの XOR で鍵 K が消えることを確認できます。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
         <div class="fctrl"><label>平文1（6文字）</label><input id="l132-m1" type="text" value="HELLO!" maxlength="6"></div>
         <div class="fctrl"><label>平文2（6文字）</label><input id="l132-m2" type="text" value="SECRET" maxlength="6"></div>

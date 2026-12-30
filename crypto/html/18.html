@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>18. ハッシュ・MAC・デジタル署名 — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261227f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
-<script defer src="assets/common.js?v=20261227"></script>
+<script defer src="assets/common.js?v=20261229b"></script>
 <script defer src="assets/demos/ch18.js?v=20261227"></script>
 </head>
 <body>
@@ -27,33 +31,34 @@
   <div class="ch-header">
     <div class="ch-meta">
       <span class="badge p3">第 III 部 · 暗号</span>
-      <span class="badge">CH 18 / 18 · FINAL</span>
+      <span class="badge">CH 18 / 18</span>
     </div>
     <h1 class="ch-title">ハッシュ・MAC・デジタル署名</h1>
-    <p class="ch-lead">最終章のテーマは<strong>「このデータは本当に本人から届き、1ビットも書き換えられていないか？」</strong>という完全性と認証の保証です。暗号学的ハッシュの雪崩効果、誕生日のパラドックス、そしてデジタル署名の検証までを体感して、全18章を締めくくります。</p>
+    <p class="ch-lead">最終章では、データが本人から届いたことと改ざんされていないこと（完全性・認証）を保証する仕組みを扱います。</p>
   </div>
 
-  <div class="goals">
-    <div class="goal-item"><div class="goal-num">1</div><div><b>雪崩効果（Avalanche Effect）</b><span>入力をたった1文字変えただけで、出力の256ビットが約半分まるごと激変する。</span></div></div>
-    <div class="goal-item"><div class="goal-num">2</div><div><b>誕生日のパラドックス</b><span>なぜ128ビットではなく256ビット（SHA-256）が必要なのかをグラフで理解。</span></div></div>
-    <div class="goal-item"><div class="goal-num">3</div><div><b>HMAC と デジタル署名</b><span>共通鍵で守るMACと、公開鍵で第三者にも証明できる署名の違いを整理。</span></div></div>
-  </div>
+  <nav class="toc-strip">
+    <a href="#s1">01 ハッシュ関数</a>
+    <a href="#s2">02 誕生日のパラドックス</a>
+    <a href="#s3">03 MAC とデジタル署名</a>
+    <a href="#s4">04 HTTPS の全体構成</a>
+  </nav>
 
   <section class="sec" id="s1">
-    <h2><span class="sn">01</span>暗号学的ハッシュ関数 — データの短い「指紋」</h2>
-    <p>どんな長さのデータからも固定長（例: 256ビット）の指紋を取り出す関数を<strong>暗号学的ハッシュ関数</strong>（SHA-256、SHA-3 など）と呼びます。以下の3条件を満たす必要があります。</p>
-    <ul>
-      <li><strong>一方向性（原像計算困難性）</strong>：ハッシュ値から元のメッセージを逆算できない。</li>
-      <li><strong>第2原像計算困難性</strong>：ある文書と同じハッシュになる別文書を作れない。</li>
-      <li><strong>衝突困難性</strong>：同じハッシュ値になる2つの異なる文書のペアを見つけられない。</li>
+    <h2><span class="sn">01</span>暗号学的ハッシュ関数</h2>
+    <p>任意長のデータから固定長（例：256 ビット）の出力を得る関数を暗号学的ハッシュ関数（SHA-256、SHA-3 など）と呼び、次の 3 条件を満たします。</p>
+    <ul class="key-list">
+      <li>一方向性（原像計算困難性）：ハッシュ値から元の入力を逆算できない</li>
+      <li>第 2 原像計算困難性：ある文書と同じハッシュになる別文書を作れない</li>
+      <li>衝突困難性：同じハッシュ値になる 2 つの異なる文書のペアを見つけられない</li>
     </ul>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">256ビット ハッシュ雪崩効果ビジュアライザ</span></div>
-      <p class="lab-desc">入力2の末尾を「1文字だけ」変えてみてください（例: ! を ? に）。256ビットの比較マップで、約半分のビットが一斉に黄色く反転します！</p>
+      <p class="lab-desc">入力 2 の末尾を 1 文字変えると、出力 256 ビットのうち約半分が反転する（雪崩効果）ことを確認できます。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
         <div class="fctrl"><label>入力テキスト 1</label><input id="l181-t1" type="text" value="Hello Cryptography!"></div>
-        <div class="fctrl"><label>入力テキスト 2（1文字変えてみよう）</label><input id="l181-t2" type="text" value="Hello Cryptography?"></div>
+        <div class="fctrl"><label>入力テキスト 2（1文字変えて比較）</label><input id="l181-t2" type="text" value="Hello Cryptography?"></div>
       </div>
       <div class="lab-stage" id="l181-vis"></div>
       <div class="lab-out" id="l181-out"></div>
@@ -61,13 +66,13 @@
   </section>
 
   <section class="sec" id="s2">
-    <h2><span class="sn">02</span>誕生日のパラドックス — 衝突は $2^{n/2}$ 回で起きる</h2>
-    <p>クラスに何人集まれば「誕生日が同じ2人組」が50%以上の確率で現れるでしょう？ 365日もあるのに、答えはたったの<strong>23人</strong>（$\approx \sqrt{365}$）です。人数 $k$ に対して比較できるペアの数が $k(k-1)/2$ と2乗で増えるからです。</p>
-    <p>同じ原理により、$n$ ビットのハッシュでは $2^n$ 回ではなく <strong>$2^{n/2}$ 回</strong> の試行で衝突ペアが見つかります。だからこそ現代標準は <strong>256ビット（衝突探索に $2^{128}$ 回必要）</strong>が選ばれています。</p>
+    <h2><span class="sn">02</span>誕生日のパラドックスと出力長（256 ビット）</h2>
+    <p>365 日の中で「誕生日が同じ 2 人組」が 50% 以上の確率で現れる人数は 23 人（$\approx \sqrt{365}$）です。人数 $k$ に対して比較するペア数が $k(k-1)/2$ と 2 乗で増えるためです。</p>
+    <p>同じ原理により、$n$ ビットのハッシュでは $2^n$ 回ではなく $2^{n/2}$ 回の試行で衝突が見つかります。そのため、128 ビット相当の衝突耐性を確保するには 256 ビット（SHA-256）が必要になります。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">誕生日のパラドックス 確率カーブ実験</span></div>
-      <p class="lab-desc">人数スライダーを 23 人、40 人、50 人と動かして、衝突確率がどれほど急激に 100% へ駆け上がるか見てみましょう。</p>
+      <p class="lab-desc">人数スライダーを 23 人・40 人・50 人と動かすと、衝突確率が急上昇する様子を確認できます。</p>
       <div class="lab-stage"><canvas id="l182-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>集まった人数 k<b id="l182-kv">23 人</b></label><input id="l182-k" type="range" min="2" max="70" value="23"></div>
@@ -77,67 +82,38 @@
   </section>
 
   <section class="sec" id="s3">
-    <h2><span class="sn">03</span>MAC（HMAC）と デジタル署名 — 改ざんを100%見抜く</h2>
+    <h2><span class="sn">03</span>MAC（HMAC）とデジタル署名</h2>
     <div class="tbl-wrap">
       <table class="dtbl">
         <thead><tr><th>技術</th><th>使う鍵</th><th>できること</th><th>主な用途</th></tr></thead>
         <tbody>
-          <tr><td><b>CRC（9章）</b></td><td>なし</td><td>偶然の通信ノイズを検出</td><td>Ethernet, USB, ZIP</td></tr>
-          <tr><td><b>HMAC</b></td><td>共通鍵（秘密）</td><td>メッセージの改変検知＋当事者認証</td><td>API認証, JWT, TLS内部</td></tr>
-          <tr><td><b>デジタル署名</b></td><td>秘密鍵で署名<br>公開鍵で検証</td><td>改変検知＋本人証明＋<strong>第三者への否認防止</strong></td><td>HTTPS証明書, OSアップデート, ブロックチェーン</td></tr>
+          <tr><td>CRC（9章）</td><td>なし</td><td>偶然の通信ノイズを検出</td><td>Ethernet, USB, ZIP</td></tr>
+          <tr><td>HMAC</td><td>共通鍵（秘密）</td><td>改ざん検知＋当事者認証</td><td>API 認証, JWT, TLS 内部</td></tr>
+          <tr><td>デジタル署名</td><td>秘密鍵で署名／公開鍵で検証</td><td>改ざん検知＋本人証明＋第三者への否認防止</td><td>HTTPS 証明書, OS 更新, 署名文書</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">デジタル署名 ＆ 書き換え検知フロー体験</span></div>
-      <p class="lab-desc">送信側が原文に署名したあと、下の「届いた文書」の数字を1文字だけ書き換えてみてください。公開鍵による検証が一瞬で不一致を検知します！</p>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">デジタル署名 ＆ 改ざん検知フロー</span></div>
+      <p class="lab-desc">「届いた文書」の数字を 1 文字書き換えると、公開鍵による検証が不一致を検知します。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.8rem">
-        <div class="fctrl"><label>① 送信側の原文（秘密鍵で署名）</label><input id="l183-orig" type="text" value="振込金額 10000円"></div>
-        <div class="fctrl"><label>② 届いた文書（ここを書き換えて実験！）</label><input id="l183-recv" type="text" value="振込金額 10000円"></div>
+        <div class="fctrl"><label>送信側の原文（秘密鍵で署名）</label><input id="l183-orig" type="text" value="振込金額 10000円"></div>
+        <div class="fctrl"><label>届いた文書（書き換えて比較）</label><input id="l183-recv" type="text" value="振込金額 10000円"></div>
       </div>
       <div class="lab-out" id="l183-out"></div>
     </div>
   </section>
 
   <section class="sec" id="s4">
-    <h2><span class="sn">04</span>全18章完走！HTTPS通信の1秒間にすべてが合体する</h2>
-    <figure class="vis">
-      <svg viewBox="0 0 720 185">
-        <text x="360" y="22" text-anchor="middle" fill="var(--ink)" font-weight="800" font-size="14">私たちが普段開く「https://」の裏側で、全18章がこう連携している！</text>
-        <rect x="16" y="42" width="160" height="104" rx="12" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="1.8"/>
-        <text x="96" y="68" text-anchor="middle" fill="var(--violet)" font-weight="800" font-size="13">① サーバー確認</text>
-        <text x="96" y="94" text-anchor="middle" fill="var(--ink)" font-size="12">デジタル署名＋ハッシュ</text>
-        <text x="96" y="122" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11">CH 15, 16, 18</text>
-
-        <text x="188" y="98" text-anchor="middle" fill="var(--muted)" font-weight="800">→</text>
-
-        <rect x="198" y="42" width="160" height="104" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
-        <text x="278" y="68" text-anchor="middle" fill="var(--accent)" font-weight="800" font-size="13">② 共通鍵を作る</text>
-        <text x="278" y="94" text-anchor="middle" fill="var(--ink)" font-size="12">楕円曲線 DH 鍵交換</text>
-        <text x="278" y="122" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11">CH 01–03, 17</text>
-
-        <text x="370" y="98" text-anchor="middle" fill="var(--muted)" font-weight="800">→</text>
-
-        <rect x="380" y="42" width="160" height="104" rx="12" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.8"/>
-        <text x="460" y="68" text-anchor="middle" fill="var(--blue)" font-weight="800" font-size="13">③ 本文を高速暗号化</text>
-        <text x="460" y="94" text-anchor="middle" fill="var(--ink)" font-size="12">AES-GCM (GF(2⁸))</text>
-        <text x="460" y="122" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11">CH 04–05, 14, 18</text>
-
-        <text x="552" y="98" text-anchor="middle" fill="var(--muted)" font-weight="800">→</text>
-
-        <rect x="562" y="42" width="142" height="104" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
-        <text x="633" y="68" text-anchor="middle" fill="var(--amber)" font-weight="800" font-size="13">④ 電波・回線送信</text>
-        <text x="633" y="94" text-anchor="middle" fill="var(--ink)" font-size="12">CRC＋誤り訂正符号</text>
-        <text x="633" y="122" text-anchor="middle" fill="var(--muted)" font-family="var(--mono)" font-size="11">CH 06–11</text>
-
-        <text x="360" y="170" text-anchor="middle" fill="var(--muted)" font-size="12">そしてそのすべての土台にあるのが、第I部で学んだ「有限体（ガロア体）」です！</text>
-      </svg>
-    </figure>
-    <div class="callout">
-      <div class="ctitle">🎉 全18章完走おめでとうございます！</div>
-      <p>第1章の「時計の算数（mod）」から出発し、誤り訂正符号と現代暗号の両方を一本の道でつなぎ切りました。気になった章のシミュレータをいつでも開いて実験してみてください。</p>
+    <h2><span class="sn">04</span>HTTPS 通信における全 18 章の連携</h2>
+    <div class="sum-grid">
+      <div class="sum-card"><b>1. サーバー確認</b><p>デジタル署名＋ハッシュ（CH 15, 16, 18）</p></div>
+      <div class="sum-card"><b>2. 共通鍵の共有</b><p>楕円曲線 DH 鍵交換（CH 01–03, 17）</p></div>
+      <div class="sum-card"><b>3. 本文の高速暗号化</b><p>AES-GCM と $\mathrm{GF}(2^8)$（CH 04–05, 14, 18）</p></div>
+      <div class="sum-card"><b>4. 物理・回線層の送信</b><p>CRC と誤り訂正符号（CH 06–11）</p></div>
     </div>
+    <p>第1章の合同算術（mod）と有限体（ガロア体）を土台として、誤り訂正符号と現代暗号が一本の体系としてつながります。</p>
   </section>
 
   <nav class="chnav">
