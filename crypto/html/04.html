@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/theme-ch04-mist.css?v=20261230d">
+<link rel="stylesheet" href="assets/theme-ch04-mist.css?v=20261230e">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -75,14 +75,12 @@
       <figcaption>各桁の係数が独立した $\mathrm{GF}(2)$（$\bmod 2$）の足し算なので、$1+1=0$ となっても隣の桁へ繰り上がらず、桁数が増えません。</figcaption>
     </figure>
 
-    <div class="callout">
-      <div class="ctitle">なぜ「引き算」も足し算と同じ XOR になるのか</div>
-      <ul class="key-list">
-        <li>係数の世界 $\mathrm{GF}(2)$ では $0+0=0$、$1+1=0$ のため、どんな多項式 $B$ も自分自身を足すと $0$ に戻る（$B + B = 0$）</li>
-        <li>足すと $0$ に戻る逆元 $-B$ が $B$ 自身と一致する（$-B = B$）</li>
-        <li>したがって $A - B = A + (-B) = A + B = A \oplus B$ となる（上の例でも <code>1100 ⊕ 0111 = 1011</code> と元に戻る）</li>
-      </ul>
-    </div>
+    <h3>なぜ「引き算」も足し算と同じ XOR になるのか</h3>
+    <ul class="key-list">
+      <li>係数の世界 $\mathrm{GF}(2)$ では $0+0=0$、$1+1=0$ のため、どんな多項式 $B$ も自分自身を足すと $0$ に戻る（$B + B = 0$）</li>
+      <li>足すと $0$ に戻る逆元 $-B$ が $B$ 自身と一致する（$-B = B$）</li>
+      <li>したがって $A - B = A + (-B) = A + B = A \oplus B$ となる（上の例でも <code>1100 ⊕ 0111 = 1011</code> と元に戻る）</li>
+    </ul>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">GF(2) 多項式の足し算・引き算 筆算ラボ（A ⊕ B）</span></div>
@@ -132,13 +130,12 @@
       <figcaption>式の展開 $(x^2+x+1)(x+1) = x^3 + (1\oplus 1)x^2 + (1\oplus 1)x + 1 = x^3 + 1$ が、ビットの左シフトと XOR の筆算と完全に一致します。</figcaption>
     </figure>
 
-    <div class="callout">
-      <div class="ctitle">キャリーレス乗算（carry-less multiplication）の要点</div>
-      <ul class="key-list">
-        <li>積の次数は必ず2つの次数の和になる（$\deg(A \times B) = \deg A + \deg B$。上の例なら $2 + 1 = 3$ 次）</li>
-        <li>AES-GCM や CRC で多用されるため、最近の CPU には専用命令（<code>PCLMULQDQ</code> など）が内蔵されている</li>
-      </ul>
-    </div>
+    <p>繰り上がりが起きないため、0 でない多項式の積の次数は必ず2つの次数の和になります（$\deg(A \times B) = \deg A + \deg B$。上の例なら $2 + 1 = 3$ 次）。</p>
+
+    <aside class="callout">
+      <div class="ctitle">余談：CPU の専用命令 PCLMULQDQ</div>
+      <p>この繰り上がりなし掛け算（キャリーレス乗算）は AES-GCM や CRC の高速化で多用されるため、最近の CPU には専用命令（<code>PCLMULQDQ</code> など）がハードウェアとして内蔵されています。</p>
+    </aside>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">GF(2) 多項式の掛け算 筆算ラボ（キャリーレス乗算 A × B）</span></div>
@@ -182,13 +179,11 @@
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>既約多項式 — 多項式の世界の「素数」を探す</h2>
     <p>整数を素数で割った余りが体 $\mathrm{GF}(p)$ になったように、多項式をそれ以上因数分解できない多項式（既約多項式）で割った余りを作ると、$2^m$ 個の要素を持つ体 $\mathrm{GF}(2^m)$ が構成できます。</p>
-    <div class="callout violet">
-      <div class="ctitle">既約多項式と原始多項式の違い</div>
-      <ul class="key-list">
-        <li>既約多項式：それ以上因数分解できない多項式（多項式の世界の素数）。これで割った余りの世界は必ず体になる</li>
-        <li>原始多項式：既約多項式のうち、$x$ のべき乗だけで $0$ 以外の全要素を一周できるもの</li>
-      </ul>
-    </div>
+    <h3>既約多項式と原始多項式の違い</h3>
+    <ul class="key-list">
+      <li>既約多項式：それ以上因数分解できない多項式（多項式の世界の素数）。これで割った余りの世界は必ず体になる</li>
+      <li>原始多項式：既約多項式のうち、$x$ のべき乗だけで $0$ 以外の全要素を一周できるもの</li>
+    </ul>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 4</span><span class="lab-title">既約・原始多項式 インタラクティブ判定器</span></div>

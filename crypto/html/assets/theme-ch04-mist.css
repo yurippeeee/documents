@@ -269,6 +269,15 @@ h2 .sn{
   line-height:1;
   color:var(--accent);
 }
+h3{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:var(--fs-head);
+  letter-spacing:.03em;
+  line-height:1.45;
+  margin:2.2rem 0 .7rem;
+  color:var(--ink);
+}
 p{margin:1rem 0;font-size:var(--fs-body);color:var(--ink)}
 code{
   font-family:var(--mono);
@@ -279,34 +288,34 @@ code{
   border-radius:3px;
 }
 
-/* Figures & HTML Comparison Calculations (unified Body tier) */
+/* Figures & HTML Comparison Calculations (borderless editorial flow) */
 figure.vis{
   margin:2rem 0;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:4px;
-  padding:1.35rem 1.25rem 1.15rem;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  padding:0;
   box-shadow:none;
 }
 .cmp-cap{
   font-size:var(--fs-body);
-  color:var(--ink);
-  margin:0 0 1rem;
-  text-align:center;
+  color:var(--muted);
+  margin:0 0 .9rem;
+  text-align:left;
 }
 .cmp-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:.9rem;
+  gap:1.1rem;
 }
 @media (max-width:640px){.cmp-grid{grid-template-columns:1fr}}
 .cmp-card{
-  background:var(--surface2);
-  border:1px solid var(--line);
+  background:var(--surface);
+  border:0;
   border-radius:4px;
-  padding:1rem;
+  padding:1.05rem 1.15rem;
 }
-.cmp-card.cmp-focus{border-color:var(--line-strong)}
+.cmp-card.cmp-focus{background:var(--surface)}
 .cmp-head{
   font-size:var(--fs-body);
   color:var(--muted);
@@ -365,20 +374,20 @@ figure.vis{
 .cmp-note sup{font-size:.7em;vertical-align:super;line-height:0}
 
 figure.vis figcaption{
-  margin-top:1.05rem;
-  padding-top:.85rem;
-  border-top:1px solid var(--line);
+  margin-top:.85rem;
+  padding-top:0;
+  border-top:0;
   font-size:var(--fs-body);
   line-height:1.85;
   color:var(--muted);
 }
 
-/* Callouts (Title = Heading tier, Content = Body tier) */
+/* Callouts: reserved strictly for side notes / 余談 */
 .callout,.callout.violet,.callout.amber,.callout.rose{
-  margin:1.8rem 0;
-  padding:1.3rem 1.45rem;
+  margin:2rem 0;
+  padding:1.25rem 1.4rem;
   border-radius:4px;
-  border:1px solid var(--line);
+  border:1px solid var(--line-strong);
   border-left:1px solid var(--line-strong);
   background:var(--surface2);
 }
@@ -389,26 +398,27 @@ figure.vis figcaption{
   letter-spacing:.03em;
   line-height:1.45;
   color:var(--ink);
-  margin-bottom:.6rem;
+  margin-bottom:.5rem;
 }
 .callout p{font-size:var(--fs-body);line-height:1.9;color:var(--muted)}
 
-/* Interactive Labs (Title = Heading tier, everything else = Body tier) */
+/* Interactive Labs: flat in main flow (no outer box wrapping inner box) */
 .lab{
-  margin:2.4rem 0;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:4px;
-  padding:1.5rem 1.4rem;
+  margin:2.6rem 0 0;
+  background:transparent;
+  border:0;
+  border-top:1px solid var(--line);
+  border-radius:0;
+  padding:2rem 0 0;
   box-shadow:none;
 }
 .lab-head{
   flex-direction:column;
   align-items:flex-start;
-  gap:.2rem;
-  margin-bottom:.85rem;
-  padding-bottom:.8rem;
-  border-bottom:1px solid var(--line);
+  gap:.15rem;
+  margin-bottom:.75rem;
+  padding-bottom:0;
+  border-bottom:0;
 }
 .lab-tag{
   font-family:var(--serif);
@@ -471,12 +481,12 @@ figure.vis figcaption{
 }
 .fctrl input[type=text]:focus,.fctrl select:focus{outline:none;border-color:var(--ink)}
 
-/* Stage & Readout (Body tier) */
+/* Stage & Readout (single quiet frosted sheet, no outer frame) */
 .lab-stage{
-  background:color-mix(in srgb,var(--surface-solid) 55%,transparent);
-  border:1px solid var(--line);
-  border-radius:3px;
-  padding:1.1rem 1rem;
+  background:var(--surface);
+  border:0;
+  border-radius:4px;
+  padding:1.15rem 1.05rem;
 }
 .lab-out{
   margin-top:1rem;
@@ -585,8 +595,8 @@ figure.vis figcaption{
 
 @media (max-width:560px){
   .topbar .sep,.topbar .crumb{display:none}
-  .lab{padding:1.1rem .9rem}
-  .lab-stage{padding:.8rem .65rem}
+  .lab{padding:1.6rem 0 0}
+  .lab-stage{padding:.85rem .7rem}
   .ch-header{margin-bottom:2.4rem;padding-bottom:2rem}
   section.sec{margin:3rem 0;padding-top:2.2rem}
   .hcell{width:24px;height:28px;font-size:var(--fs-body)}
