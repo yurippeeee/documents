@@ -382,6 +382,95 @@ table.dtbl th{
 table.dtbl td{font-size:var(--fs-body);border-bottom:1px solid var(--line)}
 table.dtbl td code{background:transparent;border:0;padding:0;white-space:nowrap}
 
+/* Responsive Euclidean algorithm steps (CH01 LAB 3) */
+.euc-list{
+  display:flex;
+  flex-direction:column;
+  border-top:1px solid var(--line);
+}
+.euc-step{
+  padding:.85rem .9rem;
+  border-bottom:1px solid var(--line);
+  border-left:3px solid transparent;
+  cursor:pointer;
+  transition:background .18s ease-out,border-color .18s ease-out;
+}
+.euc-step:hover{background:var(--surface)}
+.euc-step.is-active{
+  background:var(--surface-solid);
+  border-left-color:var(--accent);
+}
+.euc-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.5rem .85rem;
+  margin-bottom:.5rem;
+}
+.euc-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  font-weight:600;
+  color:var(--ink);
+  font-size:var(--fs-body);
+}
+.euc-dot{
+  width:10px;
+  height:10px;
+  border-radius:2px;
+  flex:none;
+}
+.euc-sq{
+  color:var(--muted);
+  font-size:var(--fs-body);
+}
+.euc-tag{
+  margin-left:auto;
+  color:var(--accent);
+  font-weight:600;
+  font-size:var(--fs-body);
+  letter-spacing:.04em;
+}
+.euc-body{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:.35rem;
+}
+@media (min-width:680px){
+  .euc-body{
+    grid-template-columns:1fr 1fr;
+    gap:.4rem 1.2rem;
+  }
+}
+.euc-col{
+  display:flex;
+  flex-direction:column;
+  gap:.28rem;
+}
+.euc-line{
+  display:flex;
+  align-items:baseline;
+  gap:.6rem;
+  line-height:1.65;
+  font-size:var(--fs-body);
+}
+.euc-lbl{
+  flex:none;
+  width:3.2em;
+  color:var(--muted);
+  font-size:var(--fs-body);
+}
+.euc-expr{
+  font-family:var(--mono);
+  font-size:var(--fs-body);
+  color:var(--ink);
+  word-break:break-word;
+}
+.euc-sub{color:var(--muted)}
+.euc-res{color:var(--accent);font-weight:600}
+.euc-note{color:var(--muted);font-size:var(--fs-body)}
+
 /* Figures & HTML Comparison Calculations (borderless editorial flow) */
 figure.vis{
   margin:2rem 0;

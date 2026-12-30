@@ -429,38 +429,46 @@
         ctx.fillText('全体表示：↔横 → ↕縦 → ↔横… と交互に切り出して、最後の正方形の辺 ＝ gcd(' + A + ', ' + M + ') = ' + info.gcd, 320, 284);
       }
 
-      // Build table with explicit ↔横 / ↕縦 labels!
-      var html = '<table class="dtbl"><thead><tr><th>段・切る向き</th><th>① どの辺を切って、どの辺が余るか</th><th>② 前の段を代入して a=' + A + ', m=' + M + ' で整理</th></tr></thead><tbody>';
+      // Build responsive step list (stacks cleanly on mobile without 1-char vertical wrapping)
+      var html = '<div class="euc-list">';
       list.forEach(function(st, idx){
         var col = palette[idx % palette.length];
         var isGoal = (st.r === info.gcd && idx === list.length - 2);
         var isLast = (st.r === 0);
-        var dirIcon = st.dir === 'H' ? '↔ 横' : '↕ 縦';
-        var rowBg = (activeStep === idx) ? 'background:var(--amber-soft);' : (isGoal ? 'background:var(--accent-soft);' : '');
+        var isActive = (activeStep === idx);
+        var dirIcon = st.dir === 'H' ? '↔ 横を切る' : '↕ 縦を切る';
+        var cls = 'euc-step euc-row' + (isActive ? ' is-active' : '') + (isGoal ? ' is-goal' : '');
 
-        var col1 = '<span style="display:inline-flex;align-items:center;gap:5px;font-weight:800;color:' + col + '">' +
-          '<span style="width:12px;height:12px;border-radius:3px;background:' + col + ';display:inline-block"></span>' +
-          badges[idx] + ' ' + dirIcon + 'を切る</span>' +
-          '<br><small style="color:var(--muted)">' + st.small + '×' + st.small + ' を ' + st.q + '個</small>';
+        var head = '<div class="euc-head">' +
+          '<span class="euc-badge">' + badges[idx] + ' ' + dirIcon + '</span>' +
+          '<span class="euc-sq">' + st.small + '×' + st.small + ' を ' + st.q + '個</span>' +
+          (isGoal ? '<span class="euc-tag">ゴール</span>' : '') +
+          '</div>';
 
-        var col2 = '<code>' + st.bigLabel + st.big + ' = ' + st.q + '×(' + st.smallLabel + st.small + ') + <b style="color:' + (isLast ? 'var(--green)' : 'var(--rose)') + '">' + (isLast ? '0' : '余り(' + st.bigLabel + ')' + st.r) + '</b></code>' +
-          (isLast ? '<br><small style="color:var(--green);font-weight:700">ぴったり終了！最後の辺 ' + st.small + ' が gcd</small>'
-                  : '<br><small style="color:var(--muted)">変形 → <b style="color:var(--rose)">余り(' + st.bigLabel + ') ' + st.r + '</b> = ' + st.big + ' − ' + st.q + '×' + st.small + '</small>');
+        var divBlock = '<div class="euc-col">' +
+          '<div class="euc-line"><span class="euc-lbl">割り算</span><span class="euc-expr">' +
+            st.bigLabel + st.big + ' = ' + st.q + '×(' + st.smallLabel + st.small + ') + ' +
+            (isLast ? '0' : '余り(' + st.bigLabel + ')' + st.r) +
+          '</span></div>' +
+          (isLast
+            ? '<div class="euc-line"><span class="euc-lbl">終了</span><span class="euc-note">最後の辺 ' + st.small + ' が最大公約数</span></div>'
+            : '<div class="euc-line"><span class="euc-lbl">変形</span><span class="euc-expr">余り ' + st.r + ' = ' + st.big + ' − ' + st.q + '×' + st.small + '</span></div>') +
+          '</div>';
 
-        var col3 = '';
+        var subBlock = '<div class="euc-col">';
         if (isLast) {
-          col3 = '<small style="color:var(--muted)">（1つ前の段で目標の gcd=' + info.gcd + ' の式は完成済み）</small>';
+          subBlock += '<div class="euc-line"><span class="euc-lbl">整理</span><span class="euc-note">1つ前の段で gcd = ' + info.gcd + ' の式は完成済み</span></div>';
         } else {
           var subExpr = '(' + fmtLin(st.sBig, st.tBig, A, M) + ') − ' + st.q + '×(' + fmtLin(st.sSm, st.tSm, A, M) + ')';
           var resExpr = fmtLin(st.sR, st.tR, A, M);
-          col3 = '<small style="color:var(--muted);font-family:var(--mono)">' + st.r + ' = ' + subExpr + '</small><br>' +
-            '<code><b>' + st.r + ' = ' + resExpr + '</b></code>' +
-            (isGoal ? ' <span style="color:var(--accent);font-weight:800">★ゴール！</span>' : '');
+          subBlock += '<div class="euc-line"><span class="euc-lbl">代入</span><span class="euc-expr euc-sub">' + st.r + ' = ' + subExpr + '</span></div>' +
+            '<div class="euc-line"><span class="euc-lbl">整理</span><span class="euc-expr euc-res">' + st.r + ' = ' + resExpr + '</span></div>';
         }
+        subBlock += '</div>';
 
-        html += '<tr class="euc-row" data-step="' + idx + '" style="cursor:pointer;' + rowBg + '"><td>' + col1 + '</td><td>' + col2 + '</td><td>' + col3 + '</td></tr>';
+        html += '<div class="' + cls + '" data-step="' + idx + '">' + head + '<div class="euc-body">' + divBlock + subBlock + '</div></div>';
       });
-      html += '</tbody></table>';
+      html += '</div>';
       steps3.innerHTML = html;
 
       steps3.querySelectorAll('.euc-row').forEach(function(tr){
