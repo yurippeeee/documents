@@ -1,4 +1,4 @@
-/* Chapter 04 Trial Theme: Serene Mist Editorial (inspired by kalappo Lab. / tkofficial.jp) */
+/* Chapter 04 Trial Theme: Serene Mist Editorial (strict 3-tier typography: title / head / body) */
 :root{
   --bg:#cfdddd;
   --band:#d8e4e4;
@@ -11,7 +11,7 @@
   --line:rgba(44,51,53,.14);
   --line-strong:rgba(44,51,53,.32);
 
-  /* True monochrome ink + single steel-teal accent (no unnecessary red/yellow) */
+  /* Monochrome ink + single steel-teal accent */
   --accent:#4f7983;
   --accent-soft:rgba(116,154,163,.16);
   --amber:#5f6f72;
@@ -25,6 +25,11 @@
   --green:#4f7983;
   --green-soft:rgba(116,154,163,.15);
   --btn-pri-ink:#f2f6f6;
+
+  /* Strict 3-tier type scale: Title / Heading / Body */
+  --fs-title:clamp(1.75rem,4.5vw,2.25rem);
+  --fs-head:1.1875rem;   /* 19px */
+  --fs-body:0.9375rem;   /* 15px */
 
   --shadow:none;
   --radius:4px;
@@ -89,25 +94,19 @@
   --shadow:none;
 }
 
-/* Base typography & atmospheric background */
+/* Base */
 html{font-feature-settings:"palt"}
 body{
   background:linear-gradient(180deg,var(--bg) 0%,var(--band) 48%,var(--bg) 100%);
   color:var(--ink);
   font-family:var(--sans);
-  font-size:15px;
-  line-height:1.95;
+  font-size:var(--fs-body);
+  line-height:1.9;
   letter-spacing:.03em;
 }
+.progress-bar{height:1.5px;background:var(--ink);opacity:.42}
 
-/* Subtle hairline reading progress (no neon gradient) */
-.progress-bar{
-  height:1.5px;
-  background:var(--ink);
-  opacity:.42;
-}
-
-/* Minimal translucent topbar */
+/* Topbar (all body tier) */
 .topbar{
   background:color-mix(in srgb,var(--bg) 82%,transparent);
   border-bottom:1px solid var(--line);
@@ -116,59 +115,50 @@ body{
 .topbar .brand{
   font-family:var(--serif);
   font-weight:500;
-  font-size:.98rem;
-  letter-spacing:.22em;
+  font-size:var(--fs-body);
+  letter-spacing:.2em;
   color:var(--ink);
 }
 .topbar .sep{color:var(--faint);font-weight:300}
 .topbar .crumb{
   font-family:var(--sans);
-  font-size:.78rem;
+  font-size:var(--fs-body);
   font-weight:400;
-  letter-spacing:.08em;
+  letter-spacing:.04em;
   color:var(--muted);
 }
 .icon-btn{
   font-family:var(--sans);
-  font-size:.72rem;
-  letter-spacing:.12em;
+  font-size:var(--fs-body);
+  letter-spacing:.06em;
   border-radius:999px;
-  padding:.36rem .95rem;
+  padding:.3rem .9rem;
   border:1px solid var(--line);
   background:var(--surface);
   color:var(--ink);
   transition:background .25s ease-out,color .25s ease-out,border-color .25s ease-out;
 }
-.icon-btn:hover{
-  background:var(--ink);
-  color:var(--bg);
-  border-color:var(--ink);
-}
+.icon-btn:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-/* Generous editorial container */
+/* Container */
 .wrap{
   max-width:var(--maxw);
-  padding:clamp(3.2rem,8vw,5.4rem) clamp(1.1rem,4.5vw,2rem) 6rem;
+  padding:clamp(3rem,7vw,5rem) clamp(1.1rem,4.5vw,2rem) 6rem;
 }
 
-/* Centered literary chapter header (kalappo Lab. hero rhythm) */
+/* Tier 1: Chapter Header */
 .ch-header{
   text-align:center;
-  margin-bottom:3.4rem;
-  padding-bottom:2.6rem;
+  margin-bottom:3.2rem;
+  padding-bottom:2.4rem;
   border-bottom:1px solid var(--line);
 }
-.ch-meta{
-  justify-content:center;
-  gap:.9rem;
-  margin-bottom:1.15rem;
-}
+.ch-meta{justify-content:center;gap:1rem;margin-bottom:1rem}
 .badge,.badge.p1{
   font-family:var(--serif);
-  font-size:.82rem;
+  font-size:var(--fs-body);
   font-weight:400;
-  letter-spacing:.22em;
-  text-transform:uppercase;
+  letter-spacing:.16em;
   padding:0;
   border:0;
   border-radius:0;
@@ -178,10 +168,10 @@ body{
 .ch-title{
   font-family:var(--serif);
   font-weight:400;
-  font-size:clamp(1.85rem,5vw,2.65rem);
-  letter-spacing:.12em;
+  font-size:var(--fs-title);
+  letter-spacing:.1em;
   line-height:1.35;
-  margin:.2rem 0 1.35rem;
+  margin:.2rem 0 1.25rem;
   color:var(--ink);
 }
 .ch-title::after{
@@ -190,75 +180,64 @@ body{
   width:42px;
   height:1px;
   background:var(--line-strong);
-  margin:1.35rem auto 0;
+  margin:1.25rem auto 0;
 }
 .ch-lead{
-  max-width:580px;
+  max-width:600px;
   margin:0 auto;
-  font-size:.93rem;
-  line-height:2;
+  font-size:var(--fs-body);
+  line-height:1.95;
   color:var(--muted);
   text-align:left;
 }
-.key-list{
-  list-style:none;
-  margin:.9rem 0 0;
-  padding:0;
-}
+
+/* Bullet list for extracted key points (Body tier) */
+.key-list{list-style:none;margin:.85rem 0 0;padding:0}
 .key-list li{
   position:relative;
-  padding-left:1.1rem;
+  padding-left:1.2rem;
   margin:.45rem 0;
-  font-size:.88rem;
+  font-size:var(--fs-body);
   line-height:1.85;
   color:var(--ink);
 }
-.key-list li::before{
-  content:"—";
-  position:absolute;
-  left:0;
-  color:var(--faint);
-}
+.key-list li::before{content:"—";position:absolute;left:0;color:var(--faint)}
 .ch-points{
-  max-width:580px;
-  margin:1.1rem auto 0;
+  max-width:600px;
+  margin:1rem auto 0;
   text-align:left;
-  padding-top:.9rem;
+  padding-top:.85rem;
   border-top:1px solid var(--line);
 }
 
-/* Quiet TOC index (like kalappo news list / frosted pills) */
+/* TOC (Body tier) */
 .toc-strip{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:.65rem;
-  margin:0 0 3.6rem;
+  margin:0 0 3.4rem;
   padding:0;
   background:transparent;
   border:0;
 }
-@media (max-width:580px){.toc-strip{grid-template-columns:1fr}}
+@media (max-width:640px){.toc-strip{grid-template-columns:1fr}}
 .toc-strip a{
-  font-size:.8rem;
-  letter-spacing:.06em;
+  font-size:var(--fs-body);
+  letter-spacing:.03em;
   color:var(--ink);
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:999px;
-  padding:.62rem 1.15rem;
+  padding:.58rem 1.1rem;
   text-align:center;
   transition:background .25s ease-out,color .25s ease-out,border-color .25s ease-out;
 }
-.toc-strip a:hover{
-  background:var(--ink);
-  color:var(--bg);
-  border-color:var(--ink);
-}
+.toc-strip a:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-/* Sections & Garamond editorial headings */
+/* Sections & Tier 2: Headings */
 section.sec{
-  margin:4.2rem 0;
-  padding-top:3.2rem;
+  margin:4rem 0;
+  padding-top:3rem;
   border-top:1px solid var(--line);
   scroll-margin-top:72px;
 }
@@ -268,14 +247,14 @@ h2{
   text-align:left;
   display:flex;
   align-items:baseline;
-  gap:.72rem;
+  gap:.65rem;
   font-family:var(--serif);
   font-weight:400;
-  font-size:clamp(1.16rem,3.2vw,1.44rem);
-  letter-spacing:.05em;
+  font-size:var(--fs-head);
+  letter-spacing:.04em;
   line-height:1.5;
-  margin:0 0 1.4rem;
-  padding-bottom:.65rem;
+  margin:0 0 1.35rem;
+  padding-bottom:.6rem;
   border-bottom:1px solid var(--line);
   color:var(--ink);
 }
@@ -284,48 +263,120 @@ h2 .sn{
   flex:none;
   margin:0;
   font-family:var(--serif);
-  font-size:1.38rem;
+  font-size:var(--fs-head);
   font-weight:400;
   letter-spacing:.08em;
   line-height:1;
   color:var(--muted);
 }
-p{
-  margin:1rem 0;
-  color:var(--ink);
-}
-p strong{font-weight:600}
+p{margin:1rem 0;font-size:var(--fs-body);color:var(--ink)}
 code{
   font-family:var(--mono);
-  font-size:.86em;
+  font-size:var(--fs-body);
   background:var(--surface);
   border:1px solid var(--line);
-  padding:.05em .42em;
+  padding:.02em .38em;
   border-radius:3px;
 }
 
-/* Figures: frosted sheet, zero heavy shadow */
+/* Figures & HTML Comparison Calculations (unified Body tier) */
 figure.vis{
   margin:2rem 0;
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:4px;
-  padding:1.45rem 1.25rem 1.2rem;
+  padding:1.35rem 1.25rem 1.15rem;
   box-shadow:none;
 }
+.cmp-cap{
+  font-size:var(--fs-body);
+  color:var(--ink);
+  margin:0 0 1rem;
+  text-align:center;
+}
+.cmp-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.9rem;
+}
+@media (max-width:640px){.cmp-grid{grid-template-columns:1fr}}
+.cmp-card{
+  background:var(--surface2);
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:1rem;
+}
+.cmp-card.cmp-focus{border-color:var(--line-strong)}
+.cmp-head{
+  font-size:var(--fs-body);
+  color:var(--muted);
+  margin-bottom:.8rem;
+  padding-bottom:.45rem;
+  border-bottom:1px solid var(--line);
+}
+.cmp-card.cmp-focus .cmp-head{color:var(--ink)}
+.cmp-calc{
+  font-family:var(--mono);
+  font-size:var(--fs-body);
+  line-height:1.75;
+  overflow-x:auto;
+}
+.cmp-row{
+  display:flex;
+  align-items:center;
+  white-space:nowrap;
+}
+.cmp-op{
+  width:1.4em;
+  flex:none;
+  text-align:center;
+  color:var(--muted);
+}
+.cmp-bits{
+  display:inline-flex;
+  align-items:center;
+}
+.cmp-bits span{
+  width:1.45em;
+  height:1.75em;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ink);
+}
+.cmp-rule .cmp-bits{border-bottom:1.5px solid var(--ink)}
+.cmp-res{margin-top:.15rem}
+.cmp-res .cmp-bits span{font-weight:700}
+.cmp-acc .cmp-bits span{color:var(--accent)}
+.cmp-acc .cmp-note{color:var(--accent);font-weight:600}
+.cmp-bits span.cmp-faint{color:var(--faint);font-weight:400}
+.cmp-bits span.cmp-cancel{
+  color:var(--muted);
+  background:var(--line);
+  border-radius:2px;
+  font-weight:600;
+}
+.cmp-note{
+  margin-left:.65rem;
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:var(--fs-body);
+}
+.cmp-note sup{font-size:.7em;vertical-align:super;line-height:0}
+
 figure.vis figcaption{
-  margin-top:1.1rem;
+  margin-top:1.05rem;
   padding-top:.85rem;
   border-top:1px solid var(--line);
-  font-size:.82rem;
+  font-size:var(--fs-body);
   line-height:1.85;
   color:var(--muted);
 }
 
-/* Callouts: remove AI 4px left stripe, use serene translucent panel */
+/* Callouts (Title = Heading tier, Content = Body tier) */
 .callout,.callout.violet,.callout.amber,.callout.rose{
   margin:1.8rem 0;
-  padding:1.35rem 1.5rem;
+  padding:1.3rem 1.45rem;
   border-radius:4px;
   border:1px solid var(--line);
   border-left:1px solid var(--line-strong);
@@ -333,172 +384,147 @@ figure.vis figcaption{
 }
 .callout .ctitle{
   font-family:var(--serif);
-  font-weight:500;
-  font-size:.98rem;
-  letter-spacing:.06em;
+  font-weight:400;
+  font-size:var(--fs-head);
+  letter-spacing:.04em;
   color:var(--ink);
-  margin-bottom:.55rem;
+  margin-bottom:.5rem;
 }
-.callout p{font-size:.88rem;line-height:1.9;color:var(--muted)}
-.callout p strong{color:var(--ink)}
+.callout p{font-size:var(--fs-body);line-height:1.9;color:var(--muted)}
 
-/* Interactive Labs: flat frosted monograph surface, no neon border or nested chaos */
+/* Interactive Labs (Title = Heading tier, everything else = Body tier) */
 .lab{
   margin:2.4rem 0;
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:4px;
-  padding:1.6rem 1.5rem;
+  padding:1.5rem 1.4rem;
   box-shadow:none;
 }
 .lab-head{
   flex-direction:column;
   align-items:flex-start;
-  gap:.25rem;
-  margin-bottom:.9rem;
-  padding-bottom:.85rem;
+  gap:.2rem;
+  margin-bottom:.85rem;
+  padding-bottom:.8rem;
   border-bottom:1px solid var(--line);
 }
 .lab-tag{
   font-family:var(--serif);
-  font-size:.78rem;
+  font-size:var(--fs-body);
   font-weight:400;
-  letter-spacing:.22em;
-  text-transform:uppercase;
+  letter-spacing:.18em;
   background:transparent;
-  color:var(--accent);
+  color:var(--muted);
   padding:0;
   border-radius:0;
 }
 .lab-title{
   font-family:var(--serif);
-  font-weight:500;
-  font-size:1.12rem;
-  letter-spacing:.06em;
+  font-weight:400;
+  font-size:var(--fs-head);
+  letter-spacing:.04em;
   color:var(--ink);
 }
 .lab-desc{
-  font-size:.83rem;
+  font-size:var(--fs-body);
   line-height:1.85;
   color:var(--muted);
-  margin:0 0 1.1rem;
+  margin:0 0 1.05rem;
 }
 
-/* Soft frosted pill buttons (tkofficial.jp signature CTA feel) */
-.lbtn{
+/* Controls & Buttons (Body tier) */
+.lbtn,.l4-preset,.l41-preset,.hissan-bar .lbtn{
   font-family:var(--sans);
-  font-size:.74rem;
+  font-size:var(--fs-body);
   font-weight:400;
-  letter-spacing:.05em;
+  letter-spacing:.03em;
   border:1px solid var(--line);
   background:var(--surface);
   color:var(--ink);
-  padding:.42rem .95rem;
+  padding:.36rem .88rem;
   border-radius:999px;
   transition:background .22s ease-out,color .22s ease-out,border-color .22s ease-out;
 }
-.lbtn:hover{
-  background:var(--ink);
-  color:var(--bg);
-  border-color:var(--ink);
-}
-.lbtn.primary{
-  background:var(--ink);
-  border-color:var(--ink);
-  color:var(--btn-pri-ink);
-}
-.lbtn.primary:hover{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:#fff;
-}
-.lbtn.active{
-  background:var(--accent-soft);
-  border-color:var(--accent);
-  color:var(--ink);
-}
+.lbtn:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbtn.primary{background:var(--ink);border-color:var(--ink);color:var(--btn-pri-ink)}
+.lbtn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.lbtn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
 
-/* Clean minimal inputs */
 .fctrl label{
   font-family:var(--sans);
-  font-size:.73rem;
-  letter-spacing:.05em;
+  font-size:var(--fs-body);
+  letter-spacing:.02em;
   color:var(--muted);
 }
 .fctrl input[type=text],.fctrl input[type=number],.fctrl select{
   font-family:var(--mono);
-  font-size:.88rem;
-  letter-spacing:.08em;
-  padding:.52rem .75rem;
+  font-size:var(--fs-body);
+  letter-spacing:.06em;
+  padding:.48rem .72rem;
   border-radius:3px;
   border:1px solid var(--line-strong);
   background:color-mix(in srgb,var(--surface-solid) 65%,transparent);
   color:var(--ink);
-  transition:border-color .2s;
 }
-.fctrl input[type=text]:focus,.fctrl select:focus{
-  outline:none;
-  border-color:var(--ink);
-}
+.fctrl input[type=text]:focus,.fctrl select:focus{outline:none;border-color:var(--ink)}
 
-/* Flatten stage & readout so there are no triple-nested dashed boxes */
+/* Stage & Readout (Body tier) */
 .lab-stage{
   background:color-mix(in srgb,var(--surface-solid) 55%,transparent);
   border:1px solid var(--line);
   border-radius:3px;
-  padding:1.15rem 1.05rem;
+  padding:1.1rem 1rem;
 }
 .lab-out{
   margin-top:1rem;
-  padding:.95rem .25rem 0;
+  padding:.9rem .2rem 0;
   border-radius:0;
   background:transparent;
   border:0;
   border-top:1px solid var(--line);
   font-family:var(--mono);
-  font-size:.82rem;
+  font-size:var(--fs-body);
   line-height:1.85;
   color:var(--muted);
 }
 .lab-out code{background:var(--surface2)}
-.lab-out .ok{color:var(--green);font-weight:600}
+.lab-out .ok{color:var(--accent);font-weight:600}
 .lab-out .warn{color:var(--rose);font-weight:600}
-.lab-out .hi{color:var(--ink);font-weight:700}
-.lab-out .am{color:var(--accent);font-weight:600}
+.lab-out .hi{color:var(--accent);font-weight:700}
+.lab-out .am{color:var(--ink);font-weight:600}
 .lab-out .vi{color:var(--ink);font-weight:600}
 
-/* Calm, restrained 筆算 styling (low-chroma ink + steel-teal + dusty rose) */
+/* 筆算 (strictly unified Body tier — identical size to comparison cards & prose!) */
 .hissan-bar{
   border-bottom:1px solid var(--line);
   padding-bottom:.75rem;
   margin-bottom:.9rem;
 }
+.hissan-bar > span,.hissan-step-ind{font-size:var(--fs-body) !important}
+.hissan-board{font-size:var(--fs-body)}
 .hissan-badge{
   font-family:var(--sans);
-  font-size:.66rem;
-  font-weight:500;
-  letter-spacing:.08em;
+  font-size:var(--fs-body);
+  font-weight:400;
+  letter-spacing:.03em;
   border-radius:2px;
-  padding:.18rem .48rem;
+  padding:.1rem .4rem;
   border:1px solid var(--line);
   background:transparent;
   color:var(--muted);
 }
 .hissan-badge.q{color:var(--accent);background:var(--accent-soft);border-color:transparent}
-.hissan-badge.r{color:var(--green);background:var(--green-soft);border-color:transparent}
+.hissan-badge.r{color:var(--accent);background:var(--accent-soft);border-color:transparent}
 .hissan-badge.p{color:var(--ink);background:var(--surface2);border-color:var(--line)}
 
-.hissan-div-bits{color:var(--ink);font-weight:700}
-.hissan-op{color:var(--muted);font-weight:600}
-.hcell{font-weight:600}
+.hissan-div-bits{color:var(--ink);font-weight:700;font-size:var(--fs-body)}
+.hissan-op{color:var(--muted);font-weight:600;font-size:var(--fs-body)}
+.hcell{width:28px;height:30px;font-size:var(--fs-body);font-weight:600}
+.hcell.pow{height:24px;line-height:24px;font-size:var(--fs-body);font-weight:400;color:var(--faint)}
 .hcell.q1{color:var(--accent);font-weight:700}
-.hcell.q-focus{
-  background:var(--ink);
-  color:var(--bg);
-  border-radius:2px;
-  box-shadow:none;
-}
-.hcell.op{color:var(--muted);font-weight:600}
+.hcell.q-focus{background:var(--ink);color:var(--bg);border-radius:2px;box-shadow:none}
+.hcell.op{color:var(--muted);font-weight:600;font-size:var(--fs-body)}
 .hcell.sub{color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--ink)}
 .hcell.sub-lead{
   color:var(--ink);
@@ -507,26 +533,13 @@ figure.vis figcaption{
   background:var(--accent-soft);
   border-radius:2px 2px 0 0;
 }
-.hcell.lead{
-  color:var(--ink);
-  font-weight:700;
-  background:var(--accent-soft);
-  border-radius:2px;
-}
+.hcell.lead{color:var(--ink);font-weight:700;background:var(--accent-soft);border-radius:2px}
 .hcell.bring{color:var(--ink);font-weight:600}
 .hcell.bring::before{color:var(--muted)}
-.hcell.rem{
-  color:var(--accent);
-  font-weight:700;
-  background:var(--accent-soft);
-  border-radius:2px;
-}
-.hcell.zero-cancel{
-  color:var(--muted);
-  font-weight:600;
-  background:var(--line);
-  border-radius:2px;
-}
+.hcell.rem{color:var(--accent);font-weight:700;background:var(--accent-soft);border-radius:2px}
+.hcell.zero-cancel{color:var(--muted);font-weight:600;background:var(--line);border-radius:2px}
+.hnote{font-size:var(--fs-body);margin-left:14px}
+.hnote code{font-size:var(--fs-body)}
 .hissan-vinculum{border-top:1.5px solid var(--ink)}
 .hissan-rule{border-bottom:1.5px solid var(--ink)}
 .hissan-step-msg{
@@ -534,36 +547,29 @@ figure.vis figcaption{
   background:var(--surface);
   border:1px solid var(--line);
   border-left:2px solid var(--accent);
-  font-size:.8rem;
-  line-height:1.75;
+  font-size:var(--fs-body);
+  line-height:1.8;
 }
-.hissan-foot{
-  border-top:1px solid var(--line);
-  font-size:.73rem;
-}
+.hissan-foot{border-top:1px solid var(--line);font-size:var(--fs-body)}
+.hissan-verify{font-size:var(--fs-body)}
 .hissan-legend .hdot{display:none}
 .hissan-div-legend{display:none}
 
-/* Lab 4 bit toggle buttons */
+/* Lab 4 bit toggle buttons (Body tier) */
 .bit-btn{
+  width:46px;height:52px;
+  font-size:var(--fs-body);
   border-radius:3px;
   border:1px solid var(--line-strong);
   background:var(--surface);
   font-weight:600;
 }
-.bit-btn.one{
-  background:var(--ink);
-  border-color:var(--ink);
-  color:var(--bg);
-}
-.bit-btn.one small{color:var(--bg);opacity:.72}
+.bit-btn small{font-size:var(--fs-body);font-weight:400;line-height:1.1}
+.bit-btn.one{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.bit-btn.one small{color:var(--bg);opacity:.78}
 
-/* Chapter footer navigation: frosted hairline cards */
-.chnav{
-  margin-top:4.5rem;
-  padding-top:2.2rem;
-  border-top:1px solid var(--line);
-}
+/* Chapter footer nav */
+.chnav{margin-top:4.5rem;padding-top:2.2rem;border-top:1px solid var(--line)}
 .chnav a{
   border-radius:4px;
   background:var(--surface);
@@ -571,28 +577,18 @@ figure.vis figcaption{
   padding:1.1rem 1.25rem;
   transition:background .25s ease-out,border-color .25s ease-out;
 }
-.chnav a:hover{
-  background:var(--surface-solid);
-  border-color:var(--ink);
-}
-.chnav small{
-  font-family:var(--serif);
-  font-size:.76rem;
-  font-weight:400;
-  letter-spacing:.18em;
-  color:var(--muted);
-}
-.chnav b{
-  font-family:var(--serif);
-  font-weight:500;
-  font-size:1rem;
-  letter-spacing:.05em;
-}
+.chnav a:hover{background:var(--surface-solid);border-color:var(--ink)}
+.chnav small{font-family:var(--serif);font-size:var(--fs-body);font-weight:400;letter-spacing:.12em;color:var(--muted)}
+.chnav b{font-family:var(--serif);font-weight:400;font-size:var(--fs-head);letter-spacing:.04em}
 
 @media (max-width:560px){
   .topbar .sep,.topbar .crumb{display:none}
-  .lab{padding:1.15rem .95rem}
+  .lab{padding:1.1rem .9rem}
   .lab-stage{padding:.8rem .65rem}
   .ch-header{margin-bottom:2.4rem;padding-bottom:2rem}
   section.sec{margin:3rem 0;padding-top:2.2rem}
+  .hcell{width:24px;height:28px;font-size:var(--fs-body)}
+  .hcell.pow{height:22px;line-height:22px;font-size:var(--fs-body)}
+  .lab-stage svg.hissan-paren,.hissan-paren{width:12px;height:30px}
+  .hnote{margin-left:10px;font-size:var(--fs-body)}
 }

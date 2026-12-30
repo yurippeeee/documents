@@ -42,7 +42,7 @@
     var ps = ss.padStart(n, '0').split('').map(Number);
     var aLead = n - sa.length, bLead = n - sb.length, sLead = n - ss.length;
 
-    var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:76px">';
+    var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:96px">';
     h += renderPowRow(n);
 
     // A row
@@ -78,7 +78,7 @@
     var aLead = n - sa.length, bLead = n - sb.length, pLead = n - sp.length;
     var onesCount = new Array(n).fill(0);
 
-    var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:76px">';
+    var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:96px">';
     h += renderPowRow(n);
 
     // A row
@@ -262,7 +262,7 @@
       var activeIdx = (stepLimit !== null && total > 0) ? (shown - 1) : focusStep;
       var maxQCol = (stepLimit !== null && total > 0) ? steps[shown - 1].qCol : n;
 
-      var hlw = Math.max(74, m * 13 + 24);
+      var hlw = Math.max(96, m * 15 + 26);
       var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:' + hlw + 'px">';
       h += renderPowRow(n);
 
