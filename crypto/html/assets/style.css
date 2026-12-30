@@ -465,7 +465,7 @@ table.dtbl tbody tr:last-child td{border-bottom:0}
 @media (max-width:560px){
   .lab{padding:.9rem .75rem}
   .lab-stage{padding:.65rem .55rem}
-  .l41-preset{font-size:.7rem;padding:.34rem .55rem}
+  .l4-preset,.l41-preset{font-size:.7rem;padding:.34rem .55rem}
   .hcell{width:22px;height:27px;font-size:.84rem}
   .hcell.pow{height:18px;line-height:18px;font-size:.6rem}
   .lab-stage svg.hissan-paren,.hissan-paren{width:11px;height:29px}

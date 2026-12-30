@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>04. 多項式と既約多項式 — 見て・動かしてわかる 暗号と誤り訂正</title>
-<link rel="stylesheet" href="assets/style.css?v=20261229b">
+<link rel="stylesheet" href="assets/style.css?v=20261230a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
 <script defer src="katex/contrib/copy-tex.min.js"></script>
 <script defer src="assets/common.js?v=20261229b"></script>
-<script defer src="assets/demos/ch04.js?v=20261229b"></script>
+<script defer src="assets/demos/ch04.js?v=20261230a"></script>
 </head>
 <body>
 <div class="progress-bar"></div>
@@ -71,6 +71,22 @@
       <div class="ctitle">なぜ「引き算」も足し算と同じ XOR になるのか？</div>
       <p>係数の世界 $\mathrm{GF}(2)$ では $0+0=0$、$1+1=0$ なので、<strong>どんな多項式 $B$ も自分自身を足すと必ず $0$ に戻ります</strong>（$B + B = 0$）。</p>
       <p>第2章の「足し算の逆元（足すと $0$ に戻る相棒 $-B$）」が <strong>$B$ 自身と一致する</strong>（$-B = B$）ため、$A - B = A + (-B) = A + B = A \oplus B$ となります。上の例でも、結果の <code>1100</code> にもう一度 <code>0111</code> を XOR すると、元の <code>1011</code> に戻ることが確かめられます。</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">GF(2) 多項式の足し算・引き算 筆算ラボ（A ⊕ B）</span></div>
+      <p class="lab-desc">2進ビット列 A と B を変えてみてください。1 ⊕ 1 = 0 で繰り上がりなしに打ち消し合う桁と、もう1回 B を XOR すると A に戻る（引き算＝足し算）様子を確かめられます。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.65rem">
+        <button class="lbtn l4-preset l4a-preset" data-a="1011" data-b="0111">1011 ⊕ 0111（図の例）</button>
+        <button class="lbtn l4-preset l4a-preset" data-a="1100" data-b="0111">1100 ⊕ 0111（元に戻る確認）</button>
+        <button class="lbtn l4-preset l4a-preset" data-a="110101" data-b="1011">110101 ⊕ 1011</button>
+      </div>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl"><label>多項式 A（2進・最大12ビット）</label><input id="l4a-a" type="text" value="1011" spellcheck="false" autocomplete="off"></div>
+        <div class="fctrl"><label>多項式 B（2進・最大12ビット）</label><input id="l4a-b" type="text" value="0111" spellcheck="false" autocomplete="off"></div>
+      </div>
+      <div class="lab-stage" id="l4a-stage"></div>
+      <div class="lab-out" id="l4a-out"></div>
     </div>
   </section>
 
@@ -167,7 +183,23 @@
     <div class="callout">
       <div class="ctitle">キャリーレス乗算（carry-less multiplication）の 2 つのポイント</div>
       <p>① <strong>次数の法則</strong>：繰り上がりが起きないため、積の次数は必ず<strong>「2つの次数の足し算」</strong>になります（$\deg(A \times B) = \deg A + \deg B$。上の例なら $2 + 1 = 3$ 次）。<br>
-      ② <strong>ハードウェアでも主役</strong>：この演算は AES-GCM や CRC の心臓部なので、最近の CPU には専用のキャリーレス乗算命令（<code>PCLMULQDQ</code> など）が内蔵されています。下のラボの<strong>「掛け算の筆算 (A × B)」タブ</strong>で好きなビット列の筆算も試せます！</p>
+      ② <strong>ハードウェアでも主役</strong>：この演算は AES-GCM や CRC の心臓部なので、最近の CPU には専用のキャリーレス乗算命令（<code>PCLMULQDQ</code> など）が内蔵されています。</p>
+    </div>
+
+    <div class="lab">
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">GF(2) 多項式の掛け算 筆算ラボ（キャリーレス乗算 A × B）</span></div>
+      <p class="lab-desc">B の各ビットに合わせて A を左シフトし、繰り上がりなし（XOR）で縦にまとめる筆算をリアルタイム表示します。</p>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.65rem">
+        <button class="lbtn l4-preset l4m-preset" data-a="111" data-b="11">111 × 11（図の例）</button>
+        <button class="lbtn l4-preset l4m-preset" data-a="1011" data-b="101">1011 × 101</button>
+        <button class="lbtn l4-preset l4m-preset" data-a="110101" data-b="1011">110101 × 1011</button>
+      </div>
+      <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
+        <div class="fctrl"><label>多項式 A（2進・最大8ビット）</label><input id="l4m-a" type="text" value="111" spellcheck="false" autocomplete="off"></div>
+        <div class="fctrl"><label>多項式 B（2進・最大8ビット）</label><input id="l4m-b" type="text" value="11" spellcheck="false" autocomplete="off"></div>
+      </div>
+      <div class="lab-stage" id="l4m-stage"></div>
+      <div class="lab-out" id="l4m-out"></div>
     </div>
   </section>
 
@@ -176,13 +208,13 @@
     <p>割り算も小学校の筆算とまったく同じです。「先頭の 1 を揃えて引き算（＝XOR）して消す」を、余りの次数が割る式より小さくなるまで繰り返すだけです。</p>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">GF(2) 多項式ビット電卓 ＆ 割り算ステップ</span></div>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">GF(2) 多項式の割り算 筆算ラボ（A ÷ B）</span></div>
       <p class="lab-desc">2進ビット列 A と B を自由に書き換えてみてください。各段で先頭ビットが XOR で消えていく筆算プロセスをリアルタイム表示します（各段をクリック・またはステップボタンで1段ずつ確認できます）。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.65rem">
-        <button class="lbtn l41-preset" data-a="110101" data-b="1011">110101 ÷ 1011（標準）</button>
-        <button class="lbtn l41-preset" data-a="1101000" data-b="1011">1101000 ÷ 1011（4段）</button>
-        <button class="lbtn l41-preset" data-a="100101" data-b="1011">100101 ÷ 1011（商に0が立つ）</button>
-        <button class="lbtn l41-preset" data-a="110001" data-b="1011">110001 ÷ 1011（割り切れ）</button>
+        <button class="lbtn l4-preset l41-preset" data-a="110101" data-b="1011">110101 ÷ 1011（標準）</button>
+        <button class="lbtn l4-preset l41-preset" data-a="1101000" data-b="1011">1101000 ÷ 1011（4段）</button>
+        <button class="lbtn l4-preset l41-preset" data-a="100101" data-b="1011">100101 ÷ 1011（商に0が立つ）</button>
+        <button class="lbtn l4-preset l41-preset" data-a="110001" data-b="1011">110001 ÷ 1011（割り切れ）</button>
       </div>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
         <div class="fctrl"><label>割られる多項式 A（2進・最大12ビット）</label><input id="l41-a" type="text" value="110101" spellcheck="false" autocomplete="off"></div>
@@ -202,7 +234,7 @@
     </div>
 
     <div class="lab">
-      <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">既約・原始多項式 インタラクティブ判定器</span></div>
+      <div class="lab-head"><span class="lab-tag">LIVE LAB 4</span><span class="lab-title">既約・原始多項式 インタラクティブ判定器</span></div>
       <p class="lab-desc">係数のビットボタンをクリックして 0 / 1 を切り替えてみてください。因数分解できるか、既約か、さらに原始多項式かを瞬時に判定します。</p>
       <div class="lab-ctrls" style="margin-top:0;margin-bottom:.85rem">
         <div class="fctrl" style="max-width:220px"><label>多項式の次数</label>

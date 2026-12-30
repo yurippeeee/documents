@@ -1,45 +1,226 @@
-// Chapter 04 Interactive Labs: GF(2) Polynomial Calculator & Irreducibility Checker
+// Chapter 04 Interactive Labs: GF(2) Polynomial Add / Mul / Div (筆算) & Irreducibility Checker
 (function(){
-  // --- LAB 1: GF(2) Polynomial Arithmetic & Long Division (筆算) ---
+  // --- Shared GF(2) Polynomial Helpers ---
+  function parseRawBits(s, maxLen){
+    var clean = String(s || '').replace(/[^01]/g, '').slice(0, maxLen);
+    if (!clean) return null;
+    return parseInt(clean, 2);
+  }
+
+  function polyHtml(p){
+    if (p === 0) return '0';
+    var terms = [];
+    for (var i = CV.polyDeg(p); i >= 0; i--) {
+      if ((p >> i) & 1) {
+        if (i === 0) terms.push('1');
+        else if (i === 1) terms.push('x');
+        else terms.push('x<sup>' + i + '</sup>');
+      }
+    }
+    return terms.join(' + ');
+  }
+
+  function powLabel(exp){
+    if (exp === 0) return '1';
+    if (exp === 1) return 'x';
+    return 'x<sup>' + exp + '</sup>';
+  }
+
+  function renderPowRow(n){
+    var h = '<div class="hissan-row"><div class="hissan-left"></div><div class="hissan-cells">';
+    for (var c = 0; c < n; c++) {
+      h += '<span class="hcell pow">' + powLabel(n - 1 - c) + '</span>';
+    }
+    return h + '</div></div>';
+  }
+
+  function renderAddHissan(a, b, sum){
+    var sa = a.toString(2), sb = b.toString(2), ss = sum.toString(2);
+    var n = Math.max(sa.length, sb.length, ss.length);
+    var pa = sa.padStart(n, '0').split('').map(Number);
+    var pb = sb.padStart(n, '0').split('').map(Number);
+    var ps = ss.padStart(n, '0').split('').map(Number);
+    var aLead = n - sa.length, bLead = n - sb.length, sLead = n - ss.length;
+
+    var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:76px">';
+    h += renderPowRow(n);
+
+    // A row
+    h += '<div class="hissan-row"><div class="hissan-left"><span class="hissan-badge">A</span></div><div class="hissan-cells">';
+    for (var c = 0; c < n; c++) h += '<span class="hcell div">' + (c < aLead ? '' : pa[c]) + '</span>';
+    h += '</div><div class="hnote">' + polyHtml(a) + '</div></div>';
+
+    // ⊕ B row
+    h += '<div class="hissan-row"><div class="hissan-left"><span class="hissan-op">⊕</span><span class="hissan-badge">B</span></div><div class="hissan-cells hissan-rule">';
+    for (var c2 = 0; c2 < n; c2++) h += '<span class="hcell" style="color:var(--amber)">' + (c2 < bLead ? '' : pb[c2]) + '</span>';
+    h += '</div><div class="hnote">' + polyHtml(b) + '</div></div>';
+
+    // Result row
+    h += '<div class="hissan-row" style="margin-top:2px"><div class="hissan-left"><span class="hissan-badge q">A ⊕ B</span></div><div class="hissan-cells">';
+    for (var c3 = 0; c3 < n; c3++) {
+      var cancelled = (pa[c3] === 1 && pb[c3] === 1);
+      var cls = cancelled ? 'zero-cancel' : (c3 >= sLead ? 'res' : 'cancel');
+      var ch = (c3 >= sLead || cancelled) ? ps[c3] : '';
+      h += '<span class="hcell ' + cls + '">' + ch + '</span>';
+    }
+    h += '</div><div class="hnote"><span class="hq">' + polyHtml(sum) + '</span></div></div>';
+    h += '</div></div>';
+
+    h += '<div class="hissan-foot"><div class="hissan-legend">' +
+      '<span><i class="hdot" style="background:var(--rose)"></i>1 ⊕ 1 = 0（繰り上がり無しで打ち消し）</span>' +
+      '<span><i class="hdot" style="background:var(--accent)"></i>残った項</span>' +
+      '</div></div>';
+    return h;
+  }
+
+  function renderMulHissan(a, b, prod){
+    var sa = a.toString(2), sb = b.toString(2), sp = prod.toString(2);
+    var n = Math.max(sa.length, sb.length, sp.length);
+    var aLead = n - sa.length, bLead = n - sb.length, pLead = n - sp.length;
+    var onesCount = new Array(n).fill(0);
+
+    var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:76px">';
+    h += renderPowRow(n);
+
+    // A row
+    h += '<div class="hissan-row"><div class="hissan-left"><span class="hissan-badge">A</span></div><div class="hissan-cells">';
+    for (var c = 0; c < n; c++) h += '<span class="hcell div">' + (c < aLead ? '' : sa[c - aLead]) + '</span>';
+    h += '</div><div class="hnote">' + polyHtml(a) + '</div></div>';
+
+    // × B row
+    h += '<div class="hissan-row"><div class="hissan-left"><span class="hissan-op">×</span><span class="hissan-badge">B</span></div><div class="hissan-cells hissan-rule">';
+    for (var c2 = 0; c2 < n; c2++) h += '<span class="hcell" style="color:var(--amber)">' + (c2 < bLead ? '' : sb[c2 - bLead]) + '</span>';
+    h += '</div><div class="hnote">' + polyHtml(b) + '</div></div>';
+
+    // Partial product rows (for each 1 bit of B from LSB to MSB)
+    var bDeg = CV.polyDeg(b);
+    var partRows = [];
+    for (var k = 0; k <= bDeg; k++) {
+      if (!((b >> k) & 1)) continue;
+      partRows.push(k);
+    }
+
+    if (a === 0 || partRows.length === 0) {
+      h += '<div class="hissan-row"><div class="hissan-left"></div><div class="hissan-cells hissan-rule">';
+      for (var cz = 0; cz < n; cz++) h += '<span class="hcell">' + (cz === n - 1 ? '0' : '') + '</span>';
+      h += '</div><div class="hnote">0 を掛けるので 0</div></div>';
+    } else {
+      partRows.forEach(function(k, idx){
+        var isLastPart = (idx === partRows.length - 1);
+        var startCol = n - (sa.length + k);
+        var endA = startCol + sa.length;
+        h += '<div class="hissan-row"><div class="hissan-left">' + (idx > 0 ? '<span class="hissan-op">⊕</span>' : '') + '</div>';
+        h += '<div class="hissan-cells' + (isLastPart ? ' hissan-rule' : '') + '">';
+        for (var cp = 0; cp < n; cp++) {
+          if (cp >= startCol && cp < endA) {
+            var bit = sa[cp - startCol];
+            if (bit === '1') onesCount[cp]++;
+            h += '<span class="hcell">' + bit + '</span>';
+          } else if (cp >= endA) {
+            h += '<span class="hcell part-pad">0</span>';
+          } else {
+            h += '<span class="hcell"></span>';
+          }
+        }
+        h += '</div><div class="hnote">← B の <b>' + powLabel(k) + '</b> の項' + (k ? '（' + k + '桁左へ）' : '（そのまま）') + '</div></div>';
+      });
+    }
+
+    // Final product row
+    h += '<div class="hissan-row" style="margin-top:2px"><div class="hissan-left"><span class="hissan-badge p">A × B</span></div><div class="hissan-cells">';
+    for (var cf = 0; cf < n; cf++) {
+      var cancelled = (onesCount[cf] >= 2 && onesCount[cf] % 2 === 0);
+      var bitF = cf < pLead ? '0' : sp[cf - pLead];
+      var clsF = cancelled ? 'zero-cancel' : (cf >= pLead ? 'res' : 'cancel');
+      var chF = (cf >= pLead || cancelled) ? bitF : '';
+      h += '<span class="hcell ' + clsF + '">' + chF + '</span>';
+    }
+    h += '</div><div class="hnote"><span class="hq">' + polyHtml(prod) + '</span></div></div>';
+    h += '</div></div>';
+
+    h += '<div class="hissan-foot"><div class="hissan-legend">' +
+      '<span><i class="hdot" style="background:var(--rose)"></i>1 が偶数個重なって消えた桁（1 ⊕ 1 = 0）</span>' +
+      '<span><i class="hdot" style="background:var(--accent)"></i>' +
+      (a === 0 || b === 0 ? '0 を掛けたため積は 0' : '積の残った項（次数 = ' + CV.polyDeg(a) + ' + ' + CV.polyDeg(b) + ' = ' + CV.polyDeg(prod) + '）') +
+      '</span>' +
+      '</div></div>';
+    return h;
+  }
+
+  // --- LAB 1: GF(2) Polynomial Addition / Subtraction (筆算) ---
+  var addStage = document.getElementById('l4a-stage');
+  if (addStage) {
+    var aaEl = document.getElementById('l4a-a'), abEl = document.getElementById('l4a-b'), addOut = document.getElementById('l4a-out');
+    function updAdd(){
+      var a = parseRawBits(aaEl.value, 12);
+      var b = parseRawBits(abEl.value, 12);
+      if (a === null || b === null) {
+        addStage.innerHTML = '<div style="font-size:.84rem;color:var(--rose);font-weight:700;padding:.4rem .2rem">A と B に 0 と 1 のビット列を入力してください。</div>';
+        addOut.innerHTML = '有効な 2進ビット列を入力すると、足し算・引き算の筆算が表示されます。';
+        return;
+      }
+      var sum = a ^ b;
+      var back = sum ^ b;
+      addStage.innerHTML = renderAddHissan(a, b, sum);
+      addOut.innerHTML =
+        'A(x) = <span class="vi">' + polyHtml(a) + '</span> (<code>' + a.toString(2) + '</code>) ／ ' +
+        'B(x) = <span class="am">' + polyHtml(b) + '</span> (<code>' + b.toString(2) + '</code>)<br>' +
+        '足し算・引き算 A ⊕ B (= A − B) = <span class="hi">' + polyHtml(sum) + '</span> (<code>' + sum.toString(2) + '</code>)<br>' +
+        'もう一度 B を XOR：(<code>' + sum.toString(2) + '</code> ⊕ <code>' + b.toString(2) + '</code>) = <code>' + back.toString(2) + '</code> <span class="ok">= A ✓</span>';
+    }
+    aaEl.addEventListener('input', updAdd);
+    abEl.addEventListener('input', updAdd);
+    document.querySelectorAll('.l4a-preset').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        aaEl.value = btn.getAttribute('data-a');
+        abEl.value = btn.getAttribute('data-b');
+        updAdd();
+      });
+    });
+    updAdd();
+  }
+
+  // --- LAB 2: GF(2) Polynomial Carry-less Multiplication (筆算) ---
+  var mulStage = document.getElementById('l4m-stage');
+  if (mulStage) {
+    var maEl = document.getElementById('l4m-a'), mbEl = document.getElementById('l4m-b'), mulOut = document.getElementById('l4m-out');
+    function updMul(){
+      var a = parseRawBits(maEl.value, 8);
+      var b = parseRawBits(mbEl.value, 8);
+      if (a === null || b === null) {
+        mulStage.innerHTML = '<div style="font-size:.84rem;color:var(--rose);font-weight:700;padding:.4rem .2rem">A と B に 0 と 1 のビット列を入力してください。</div>';
+        mulOut.innerHTML = '有効な 2進ビット列を入力すると、キャリーレス乗算の筆算が表示されます。';
+        return;
+      }
+      var prod = CV.polyMul(a, b);
+      var degLine = (a === 0 || b === 0)
+        ? '0 を掛けたため積は 0'
+        : '次数チェック：deg A (' + CV.polyDeg(a) + ') + deg B (' + CV.polyDeg(b) + ') = <span class="ok">' + CV.polyDeg(prod) + ' 次 ✓</span>';
+      mulStage.innerHTML = renderMulHissan(a, b, prod);
+      mulOut.innerHTML =
+        'A(x) = <span class="vi">' + polyHtml(a) + '</span> (<code>' + a.toString(2) + '</code>) ／ ' +
+        'B(x) = <span class="am">' + polyHtml(b) + '</span> (<code>' + b.toString(2) + '</code>)<br>' +
+        '掛け算 A × B = <span class="hi">' + polyHtml(prod) + '</span> (<code>' + prod.toString(2) + '</code>)<br>' +
+        degLine;
+    }
+    maEl.addEventListener('input', updMul);
+    mbEl.addEventListener('input', updMul);
+    document.querySelectorAll('.l4m-preset').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        maEl.value = btn.getAttribute('data-a');
+        mbEl.value = btn.getAttribute('data-b');
+        updMul();
+      });
+    });
+    updMul();
+  }
+
+  // --- LAB 3: GF(2) Polynomial Long Division (筆算) ---
   var l1Out = document.getElementById('l41-out');
   if (l1Out) {
     var aEl = document.getElementById('l41-a'), bEl = document.getElementById('l41-b'), stepBox = document.getElementById('l41-steps');
-    var mode = 'div';       // 'div' | 'mul' | 'add'
     var stepLimit = null;   // null = show all steps, 1..steps.length = progressive step view
     var focusStep = null;   // 0-indexed highlighted step when in full view
-
-    function parseRawBits(s, maxLen){
-      var clean = String(s || '').replace(/[^01]/g, '').slice(0, maxLen);
-      if (!clean) return null;
-      return parseInt(clean, 2);
-    }
-
-    function polyHtml(p){
-      if (p === 0) return '0';
-      var terms = [];
-      for (var i = CV.polyDeg(p); i >= 0; i--) {
-        if ((p >> i) & 1) {
-          if (i === 0) terms.push('1');
-          else if (i === 1) terms.push('x');
-          else terms.push('x<sup>' + i + '</sup>');
-        }
-      }
-      return terms.join(' + ');
-    }
-
-    function powLabel(exp){
-      if (exp === 0) return '1';
-      if (exp === 1) return 'x';
-      return 'x<sup>' + exp + '</sup>';
-    }
-
-    function renderPowRow(n){
-      var h = '<div class="hissan-row"><div class="hissan-left"></div><div class="hissan-cells">';
-      for (var c = 0; c < n; c++) {
-        h += '<span class="hcell pow">' + powLabel(n - 1 - c) + '</span>';
-      }
-      return h + '</div></div>';
-    }
 
     function buildDivTrace(a, b){
       var aBits = a.toString(2).split('').map(Number);
@@ -129,7 +310,6 @@
       h += '</div>';
 
       if (total === 0) {
-        // deg A < deg B: no subtraction steps
         h += '<div class="hissan-row" style="margin-top:4px">';
         h += '<div class="hissan-left"><span class="hissan-badge r">余り R</span></div>';
         h += '<div class="hissan-cells">';
@@ -166,7 +346,7 @@
           h += '<div class="hnote">Step ' + (s + 1) + ' (<span class="ha">B·' + powLabel(st.shift) + '</span>)</div>';
           h += '</div>';
 
-          // Result row after XOR (either next working dividend or final remainder)
+          // Result row after XOR
           var wa = st.workAfter;
           h += '<div class="' + rowCls + '" data-step="' + s + '">';
           if (isLastStep) {
@@ -247,119 +427,6 @@
       return h;
     }
 
-    function renderAddHissan(a, b, sum){
-      var sa = a.toString(2), sb = b.toString(2), ss = sum.toString(2);
-      var n = Math.max(sa.length, sb.length, ss.length);
-      var pa = sa.padStart(n, '0').split('').map(Number);
-      var pb = sb.padStart(n, '0').split('').map(Number);
-      var ps = ss.padStart(n, '0').split('').map(Number);
-      var aLead = n - sa.length, bLead = n - sb.length, sLead = n - ss.length;
-
-      var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:76px">';
-      h += renderPowRow(n);
-
-      // A row
-      h += '<div class="hissan-row"><div class="hissan-left"><span class="hissan-badge">A</span></div><div class="hissan-cells">';
-      for (var c = 0; c < n; c++) h += '<span class="hcell div">' + (c < aLead ? '' : pa[c]) + '</span>';
-      h += '</div><div class="hnote">' + polyHtml(a) + '</div></div>';
-
-      // ⊕ B row
-      h += '<div class="hissan-row"><div class="hissan-left"><span class="hissan-op">⊕</span><span class="hissan-badge">B</span></div><div class="hissan-cells hissan-rule">';
-      for (var c2 = 0; c2 < n; c2++) h += '<span class="hcell" style="color:var(--amber)">' + (c2 < bLead ? '' : pb[c2]) + '</span>';
-      h += '</div><div class="hnote">' + polyHtml(b) + '</div></div>';
-
-      // Result row
-      h += '<div class="hissan-row" style="margin-top:2px"><div class="hissan-left"><span class="hissan-badge q">A ⊕ B</span></div><div class="hissan-cells">';
-      for (var c3 = 0; c3 < n; c3++) {
-        var cancelled = (pa[c3] === 1 && pb[c3] === 1);
-        var cls = cancelled ? 'zero-cancel' : (c3 >= sLead ? 'res' : 'cancel');
-        var ch = (c3 >= sLead || cancelled) ? ps[c3] : '';
-        h += '<span class="hcell ' + cls + '">' + ch + '</span>';
-      }
-      h += '</div><div class="hnote"><span class="hq">' + polyHtml(sum) + '</span></div></div>';
-      h += '</div></div>';
-
-      h += '<div class="hissan-foot"><div class="hissan-legend">' +
-        '<span><i class="hdot" style="background:var(--rose)"></i>1 ⊕ 1 = 0（繰り上がり無しで打ち消し）</span>' +
-        '<span><i class="hdot" style="background:var(--accent)"></i>残った項</span>' +
-        '</div></div>';
-      return h;
-    }
-
-    function renderMulHissan(a, b, prod){
-      var sa = a.toString(2), sb = b.toString(2), sp = prod.toString(2);
-      var n = Math.max(sa.length, sb.length, sp.length);
-      var aLead = n - sa.length, bLead = n - sb.length, pLead = n - sp.length;
-      var onesCount = new Array(n).fill(0);
-
-      var h = '<div class="hissan-scroll"><div class="hissan-board" style="--hlw:76px">';
-      h += renderPowRow(n);
-
-      // A row
-      h += '<div class="hissan-row"><div class="hissan-left"><span class="hissan-badge">A</span></div><div class="hissan-cells">';
-      for (var c = 0; c < n; c++) h += '<span class="hcell div">' + (c < aLead ? '' : sa[c - aLead]) + '</span>';
-      h += '</div><div class="hnote">' + polyHtml(a) + '</div></div>';
-
-      // × B row
-      h += '<div class="hissan-row"><div class="hissan-left"><span class="hissan-op">×</span><span class="hissan-badge">B</span></div><div class="hissan-cells hissan-rule">';
-      for (var c2 = 0; c2 < n; c2++) h += '<span class="hcell" style="color:var(--amber)">' + (c2 < bLead ? '' : sb[c2 - bLead]) + '</span>';
-      h += '</div><div class="hnote">' + polyHtml(b) + '</div></div>';
-
-      // Partial product rows (for each 1 bit of B from LSB to MSB)
-      var bDeg = CV.polyDeg(b);
-      var partRows = [];
-      for (var k = 0; k <= bDeg; k++) {
-        if (!((b >> k) & 1)) continue;
-        partRows.push(k);
-      }
-
-      if (a === 0 || partRows.length === 0) {
-        h += '<div class="hissan-row"><div class="hissan-left"></div><div class="hissan-cells">';
-        for (var cz = 0; cz < n; cz++) h += '<span class="hcell">' + (cz === n - 1 ? '0' : '') + '</span>';
-        h += '</div><div class="hnote">0 を掛けるので 0</div></div>';
-      } else {
-        partRows.forEach(function(k, idx){
-          var isLastPart = (idx === partRows.length - 1);
-          var startCol = n - (sa.length + k);
-          var endA = startCol + sa.length;
-          h += '<div class="hissan-row"><div class="hissan-left">' + (idx > 0 ? '<span class="hissan-op">⊕</span>' : '') + '</div>';
-          h += '<div class="hissan-cells' + (isLastPart ? ' hissan-rule' : '') + '">';
-          for (var cp = 0; cp < n; cp++) {
-            if (cp >= startCol && cp < endA) {
-              var bit = sa[cp - startCol];
-              if (bit === '1') onesCount[cp]++;
-              h += '<span class="hcell">' + bit + '</span>';
-            } else if (cp >= endA) {
-              h += '<span class="hcell part-pad">0</span>';
-            } else {
-              h += '<span class="hcell"></span>';
-            }
-          }
-          h += '</div><div class="hnote">← B の <b>' + powLabel(k) + '</b> の項' + (k ? '（' + k + '桁左へ）' : '（そのまま）') + '</div></div>';
-        });
-      }
-
-      // Final product row
-      h += '<div class="hissan-row" style="margin-top:2px"><div class="hissan-left"><span class="hissan-badge p">A × B</span></div><div class="hissan-cells">';
-      for (var cf = 0; cf < n; cf++) {
-        var cancelled = (onesCount[cf] >= 2 && onesCount[cf] % 2 === 0);
-        var bitF = cf < pLead ? '0' : sp[cf - pLead];
-        var clsF = cancelled ? 'zero-cancel' : (cf >= pLead ? 'res' : 'cancel');
-        var chF = (cf >= pLead || cancelled) ? bitF : '';
-        h += '<span class="hcell ' + clsF + '">' + chF + '</span>';
-      }
-      h += '</div><div class="hnote"><span class="hq">' + polyHtml(prod) + '</span></div></div>';
-      h += '</div></div>';
-
-      h += '<div class="hissan-foot"><div class="hissan-legend">' +
-        '<span><i class="hdot" style="background:var(--rose)"></i>1 が偶数個重なって消えた桁（1 ⊕ 1 = 0）</span>' +
-        '<span><i class="hdot" style="background:var(--accent)"></i>' +
-        (a === 0 ? 'A = 0 のため積は 0' : '積の残った項（次数 = ' + CV.polyDeg(a) + ' + ' + CV.polyDeg(b) + ' = ' + CV.polyDeg(prod) + '）') +
-        '</span>' +
-        '</div></div>';
-      return h;
-    }
-
     function upd(){
       var a = parseRawBits(aEl.value, 12);
       var b = parseRawBits(bEl.value, 10);
@@ -368,53 +435,30 @@
         stepBox.innerHTML = '<div style="font-size:.84rem;color:var(--rose);font-weight:700;padding:.4rem .2rem">' +
           (a === null ? 'A に 0 と 1 のビット列を入力してください。' : '割る多項式 B は 0 以外（1 を含む 2進ビット列）を入力してください。') +
           '</div>';
-        l1Out.innerHTML = '有効な 2進ビット列を入力すると、四則演算と筆算がリアルタイム表示されます。';
+        l1Out.innerHTML = '有効な 2進ビット列を入力すると、割り算の筆算と商・余りがリアルタイム表示されます。';
         return;
       }
 
-      var sum = a ^ b;
-      var prod = CV.polyMul(a, b);
       var dm = CV.polyDivMod(a, b);
       var totalSteps = dm.steps.length;
-
       if (stepLimit !== null && (totalSteps === 0 || stepLimit > totalSteps)) stepLimit = null;
       if (focusStep !== null && focusStep >= totalSteps) focusStep = null;
 
-      // Toolbar: operation tabs + step controls (for division mode)
-      var bar = '<div class="hissan-bar">';
-      bar += '<div class="hissan-tabs">' +
-        '<button class="lbtn ' + (mode === 'div' ? 'active' : '') + '" data-mode="div">割り算の筆算 (A ÷ B)</button>' +
-        '<button class="lbtn ' + (mode === 'mul' ? 'active' : '') + '" data-mode="mul">掛け算の筆算 (A × B)</button>' +
-        '<button class="lbtn ' + (mode === 'add' ? 'active' : '') + '" data-mode="add">足し算の筆算 (A ⊕ B)</button>' +
-        '</div>';
-
-      if (mode === 'div' && totalSteps > 0) {
+      var bar = '';
+      if (totalSteps > 0) {
         var curLbl = stepLimit === null ? ('全 ' + totalSteps + ' 段') : ('Step ' + stepLimit + ' / ' + totalSteps);
-        bar += '<div class="hissan-step-ctrls">' +
+        bar = '<div class="hissan-bar">' +
+          '<span style="font-family:var(--mono);font-size:.76rem;color:var(--muted);font-weight:700">割り算の筆算（各段クリックで詳細）</span>' +
+          '<div class="hissan-step-ctrls">' +
           '<button class="lbtn" id="l41-prev" title="1段戻す">◀ 前</button>' +
           '<span class="hissan-step-ind">' + curLbl + '</span>' +
           '<button class="lbtn primary" id="l41-next" title="1段進める">次 ▶</button>' +
           '<button class="lbtn ' + (stepLimit === null ? 'active' : '') + '" id="l41-all">全段</button>' +
-          '</div>';
+          '</div></div>';
       }
-      bar += '</div>';
 
-      var body = '';
-      if (mode === 'div') body = renderDivHissan(a, b, dm);
-      else if (mode === 'mul') body = renderMulHissan(a, b, prod);
-      else body = renderAddHissan(a, b, sum);
+      stepBox.innerHTML = bar + renderDivHissan(a, b, dm);
 
-      stepBox.innerHTML = bar + body;
-
-      // Bind mode tabs
-      stepBox.querySelectorAll('[data-mode]').forEach(function(btn){
-        btn.addEventListener('click', function(){
-          mode = btn.getAttribute('data-mode');
-          upd();
-        });
-      });
-
-      // Bind division step controls
       var prevBtn = document.getElementById('l41-prev');
       var nextBtn = document.getElementById('l41-next');
       var allBtn = document.getElementById('l41-all');
@@ -437,25 +481,22 @@
         upd();
       });
 
-      // Click any division step row to highlight/inspect it
       stepBox.querySelectorAll('[data-step]').forEach(function(row){
         row.addEventListener('click', function(){
           var idx = +row.getAttribute('data-step');
-          if (stepLimit !== null) {
-            stepLimit = idx + 1;
-          } else {
-            focusStep = (focusStep === idx) ? null : idx;
-          }
+          if (stepLimit !== null) stepLimit = idx + 1;
+          else focusStep = (focusStep === idx) ? null : idx;
           upd();
         });
       });
 
+      var check = CV.polyMul(dm.q, b) ^ dm.r;
       l1Out.innerHTML =
         'A(x) = <span class="vi">' + polyHtml(a) + '</span> (<code>' + a.toString(2) + '</code>) ／ ' +
         'B(x) = <span class="am">' + polyHtml(b) + '</span> (<code>' + b.toString(2) + '</code>)<br>' +
-        '足し算・引き算 A ⊕ B = <b>' + polyHtml(sum) + '</b> (<code>' + sum.toString(2) + '</code>)<br>' +
-        '掛け算 A × B = <b>' + polyHtml(prod) + '</b> (<code>' + prod.toString(2) + '</code>)<br>' +
-        '割り算 A ÷ B → 商 Q = <span class="hi">' + polyHtml(dm.q) + '</span> (<code>' + dm.q.toString(2) + '</code>) ／ 余り R = <span class="ok">' + polyHtml(dm.r) + '</span> (<code>' + dm.r.toString(2) + '</code>)';
+        '商 Q(x) = <span class="hi">' + polyHtml(dm.q) + '</span> (<code>' + dm.q.toString(2) + '</code>) ／ ' +
+        '余り R(x) = <span class="ok">' + polyHtml(dm.r) + '</span> (<code>' + dm.r.toString(2) + '</code>)<br>' +
+        '検算 Q(x)·B(x) ⊕ R(x) = <code>' + check.toString(2) + '</code> ' + (check === a ? '<span class="ok">= A(x) ✓</span>' : '<span class="warn">≠ A(x)</span>');
     }
 
     function onInput(){
@@ -470,7 +511,6 @@
       btn.addEventListener('click', function(){
         aEl.value = btn.getAttribute('data-a');
         bEl.value = btn.getAttribute('data-b');
-        mode = 'div';
         stepLimit = null;
         focusStep = null;
         upd();
