@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -51,6 +51,7 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>共通鍵暗号（AES）と公開鍵暗号（RSA）の役割分担</h2>
+    <p>共通鍵暗号と公開鍵暗号にはそれぞれ得意分野と制約があるため、実際の通信では両方を組み合わせて使います。</p>
     <figure class="vis">
       <div class="cmp-cap">実務（HTTPS など）では両方をハイブリッド併用する</div>
       <div class="cmp-grid">
@@ -77,14 +78,22 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>RSA の鍵生成・暗号化・復号の手順</h2>
+    <p>第1章（拡張ユークリッドの互除法）と第15章（オイラーの定理・素数判定・繰り返し二乗法）を組み合わせ、次の 4 手順で鍵生成と送受信を行います。</p>
+    <ul class="key-list">
+      <li>鍵の準備：異なる大きな素数 $p, q$ を選び、公開する法 $n = pq$ と秘密の値 $\varphi(n) = (p - 1)(q - 1)$ を計算する</li>
+      <li>公開指数と秘密指数：$\varphi(n)$ と互いに素な整数 $e$ を選び、拡張ユークリッドの互除法で $e d \equiv 1 \pmod{\varphi(n)}$ を満たす逆元 $d$ を求める（すなわち、ある整数 $k$ を用いて $e d = 1 + k\,\varphi(n)$ と書ける）</li>
+      <li>鍵の配布：$(n, e)$ を公開鍵として公開し、$d$（および $p, q, \varphi(n)$）を秘密鍵として手元に秘匿する</li>
+      <li>暗号化と復号：平文 $M$（$0 \le M < n$）に対し、暗号文を $C = M^e \bmod n$、復号を $C^d \bmod n$ で計算する</li>
+    </ul>
     <div class="math-card">
       <div class="mlabel">RSA の暗号化・復号と正しさの根拠</div>
       $$\begin{aligned}
       C &= M^e \bmod n \\
-      C^d &= M^{ed} = M^{1 + k\,\varphi(n)} = M \cdot \bigl(M^{\varphi(n)}\bigr)^k \equiv M \cdot 1^k = M \pmod n
+      C^d &= M^{ed} = M^{1 + k\,\varphi(n)} = M \cdot \bigl(M^{\varphi(n)}\bigr)^k \\
+      &\equiv M \cdot 1^k = M \pmod n
       \end{aligned}$$
     </div>
-    <p>公開鍵 $(n, e)$ を知っていても、秘密鍵 $d$ を求めるには $\varphi(n) = (p-1)(q-1)$ が必要であり、そのためには $n$ を 2 つの素数 $p, q$ に素因数分解しなければなりません。</p>
+    <p>上の変形は $\gcd(M, n) = 1$ のときオイラーの定理から直ちに成り立ちます（なお $M$ が $p$ または $q$ の倍数であっても、フェルマーの小定理と第15章の中国剰余定理から $M^{ed} \equiv M \pmod n$ がすべての $M$ で成り立ちます）。公開鍵 $(n, e)$ を知っていても、秘密鍵 $d$ を求めるには $\varphi(n) = (p-1)(q-1)$ が必要であり、そのためには $n$ を 2 つの素数 $p, q$ に素因数分解しなければなりません。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">RSA フルサイクル体験ラボ（鍵生成 → 暗号化 → 復号 → 署名）</span></div>
@@ -109,7 +118,7 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>素因数分解の計算量と実務のパディング</h2>
-    <p>2 つの素数を掛ける計算は容易ですが、積 $n$ から元の素数を求める計算量は桁数が増えるにつれて急激に増大します。実務では 2048〜3072 ビット（約 600〜900 桁）の $n$ が標準です。</p>
+    <p>2 つの素数を掛ける計算は容易ですが、積 $n$ から元の素数を求める計算量は桁数が増えるにつれて急激に増大します。素朴な試し割り法では最大 $\sqrt{n}$ 回の割り算が必要であり、より高速な一般数体ふるい法を用いても解読できないように、実務では 2048〜3072 ビット（約 600〜900 桁）の $n$ が標準です。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">小さな合成数の素因数分解スピード実験</span></div>

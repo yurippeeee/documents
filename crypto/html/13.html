@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -49,7 +49,7 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>LFSR — 原始多項式が作る最長周期列</h2>
-    <p>長さ $L$ のシフトレジスタで、選んだタップ位置のビットを XOR して左端へ戻す回路を LFSR と呼びます。タップ位置が第4章の原始多項式と一致するとき、レジスタは全ゼロ以外の $2^L - 1$ 通りすべての状態を 1 回ずつ通過する最長周期の列（M 系列）を生成します。</p>
+    <p>$L$ ビットのレジスタを持ち、あらかじめ選んだ位置（タップ）のビットを XOR して左端へ戻す回路を LFSR（線形帰還シフトレジスタ）と呼びます。レジスタの状態は全部で $2^L$ 通りありますが、全ゼロ状態（<code>00…0</code>）では XOR の出力も常に 0 となって抜け出せないため、取り得る周期の上限は $2^L - 1$ です。タップ位置が第4章の原始多項式と一致するとき、レジスタは拡大体 $\mathrm{GF}(2^L)$ の原始元のべき乗と同じ振る舞いをし、全ゼロ以外の $2^L - 1$ 通りすべての状態を 1 回ずつ通過する最長周期の列（M 系列）を生成します。</p>
 
     <aside class="callout">
       <div class="ctitle">余談：通信・測位での M 系列の利用</div>
@@ -77,10 +77,11 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>ストリーム暗号の注意点：線形性と鍵の再利用</h2>
+    <p>ストリーム暗号を安全に使うには、鍵列の生成方式と使い方の両方に注意が必要です。</p>
     <ul class="key-list">
-      <li>LFSR の出力は過去ビットの単純な XOR（1 次式）のため、平文と暗号文の対応が $2L$ ビット分かれば連立方程式で内部状態とタップが復元される</li>
-      <li>現代のストリーム暗号（ChaCha20 や AES-CTR）では、加算・回転・XOR などを組み合わせた非線形変換を用いる</li>
-      <li>同じ鍵ストリーム $K$ を 2 つの平文に使い回すと、暗号文どうしの XOR で鍵 $K$ が相殺されて平文どうしの XOR が露出する</li>
+      <li>線形性の弱点：LFSR の出力は過去ビットの単純な XOR（$\mathrm{GF}(2)$ 上の 1 次式）のため、平文と暗号文の対応が $2L$ ビット分かれば連立 1 次方程式を解くことで内部状態とタップが復元される</li>
+      <li>非線形変換の導入：現代のストリーム暗号（ChaCha20 や AES-CTR）では、加算・ビット回転・XOR やブロック暗号を組み合わせた非線形変換を用いる</li>
+      <li>鍵ストリーム再利用の危険：同じ鍵ストリーム $K$ で 2 つの平文 $M_1, M_2$ を暗号化すると、$C_1 \oplus C_2 = (M_1 \oplus K) \oplus (M_2 \oplus K) = M_1 \oplus M_2$ となり、鍵 $K$ が相殺されて平文どうしの XOR が露出する。これを防ぐため、通信ごとに必ず異なる使い捨て初期値（Nonce：Number used once）を混ぜる</li>
     </ul>
 
     <div class="lab">

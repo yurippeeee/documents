@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -46,12 +46,16 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>繰り返し二乗法 — 大きなべき乗の高速計算</h2>
-    <p>公開鍵暗号では $a^e \bmod n$ の指数 $e$ が数百桁になります。1 回ずつ掛ける代わりに、2 乗を繰り返して指数の 2 進表現で 1 が立つ項だけ掛け合わせることで、600 桁の指数でも数千回の乗算で計算できます。</p>
+    <p>公開鍵暗号では $a^e \bmod n$ の指数 $e$ が数百桁になります。$a$ を 1 回ずつ $e$ 回掛けると $O(e)$ 回の乗算が必要になり現実的な時間では終わりません。代わりに、$a^1, a^2, a^4, a^8, \dots$ と 2 乗を繰り返して余りを取りながら、指数 $e$ の 2 進表現で 1 が立つ項だけを掛け合わせると、乗算回数は $e$ のビット長に比例する $O(\log_2 e)$ 回で済みます（600 桁 $\approx 2000$ ビットでも最大 4000 回弱の乗算で完了します）。</p>
 
     <div class="math-card">
       <div class="mlabel">例：$3^{13} \bmod 17$（$13 = 8 + 4 + 1$ に分解）</div>
-      $$3^1 \equiv 3,\quad 3^2 \equiv 9,\quad 3^4 \equiv 13,\quad 3^8 \equiv 16 \pmod{17}$$
-      $$3^{13} = 3^8 \cdot 3^4 \cdot 3^1 \equiv 16 \cdot 13 \cdot 3 = 624 \equiv 12 \pmod{17}$$
+      $$\begin{aligned}
+      3^1 &\equiv 3,\quad 3^2 \equiv 9 \pmod{17} \\
+      3^4 &\equiv 13,\quad 3^8 \equiv 16 \pmod{17} \\
+      3^{13} &= 3^8 \cdot 3^4 \cdot 3^1 \\
+      &\equiv 16 \cdot 13 \cdot 3 = 624 \equiv 12 \pmod{17}
+      \end{aligned}$$
     </div>
 
     <div class="lab">
@@ -69,10 +73,14 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>オイラーの $\varphi(n)$ とオイラーの定理</h2>
-    <p>$1$ から $n$ のうち $n$ と互いに素（乗法逆元を持つ数）の個数を $\varphi(n)$ と書きます。第3章のフェルマーの小定理を合成数 $n$ へ拡張したものがオイラーの定理です。</p>
+    <p>$1$ から $n$ の整数のうち、$n$ と互いに素（乗法逆元を持つ数）の個数を $\varphi(n)$ と書きます（オイラーのトーシェント関数）。$n$ と互いに素な数の集合は掛け算に関して要素数 $\varphi(n)$ の群を成すため、第3章のラグランジュの定理から、どの元の周期も $\varphi(n)$ の約数になります。したがって $\varphi(n)$ 乗すると必ず 1 に戻ります（オイラーの定理）。</p>
+    <p>特に $n = pq$（$p, q$ は異なる素数）のとき、1 から $pq$ の全 $pq$ 個から「$p$ の倍数（$q$ 個）」と「$q$ の倍数（$p$ 個）」を除き、両方で重複して引いた $pq$ 自身の 1 個を戻すと、$\varphi(pq) = pq - q - p + 1 = (p - 1)(q - 1)$ となります。</p>
     <div class="math-card">
-      <div class="mlabel">オイラーの定理（$n = pq$ なら $\varphi(pq) = (p-1)(q-1)$）</div>
-      $$\gcd(a, n) = 1 \quad \Longrightarrow \quad a^{\varphi(n)} \equiv 1 \pmod n$$
+      <div class="mlabel">オイラーの定理（異なる素数 $p, q$ で $n = pq$）</div>
+      $$\begin{aligned}
+      \gcd(a, n) = 1 &\Longrightarrow a^{\varphi(n)} \equiv 1 \pmod n \\
+      \varphi(pq) &= (p - 1)(q - 1)
+      \end{aligned}$$
     </div>
 
     <div class="lab">
@@ -88,7 +96,7 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>中国剰余定理（CRT）— 余りの組からの復元</h2>
-    <p>互いに素な法（例：3, 5, 7）での余りの組が決まると、その積（105）の範囲に解はただ 1 つ定まります。RSA の復号では、大きな $\bmod pq$ の計算を $\bmod p$ と $\bmod q$ に分けて CRT で合成することで約 4 倍高速化します。</p>
+    <p>法 $m_1, m_2$ が互いに素（$\gcd(m_1, m_2) = 1$）のとき、連立合同式 $x \equiv r_1 \pmod{m_1},\; x \equiv r_2 \pmod{m_2}$ は $0 \le x < m_1 m_2$ の範囲にただ 1 つの解を持ちます（3 つ以上の互いに素な法でも同様です）。たとえば法 $3, 5, 7$ での余りの組が決まると、積 $3 \times 5 \times 7 = 105$ の範囲に解が一意に定まります。RSA の復号では、大きな $\bmod pq$ の計算を $\bmod p$ と $\bmod q$ に分けて CRT で合成することで約 4 倍高速化します。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">中国剰余定理（CRT）連立合同パズル</span></div>
@@ -104,7 +112,8 @@
 
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>ミラー・ラビン素数判定</h2>
-    <p>繰り返し二乗法を用い、「素数なら $x^2 \equiv 1 \pmod n$ の解は $\pm 1$ しかない」という性質で合成数をふるい落とします。フェルマーテストをすり抜ける偽素数 <code>561</code> も見抜き、40 回の試行で誤判定確率は $4^{-40} &lt; 10^{-24}$ 以下になります。</p>
+    <p>フェルマーの小定理を使う素数判定（$a^{n-1} \equiv 1 \pmod n$ か調べるフェルマーテスト）は、合成数でありながら互いに素なすべての底 $a$ で $a^{n-1} \equiv 1$ を満たすカーマイケル数（最小例 <code>561</code> $= 3 \times 11 \times 17$）に騙されます。</p>
+    <p>そこでミラー・ラビン法では、「素数 $p$ に対して $x^2 \equiv 1 \pmod p$ の解は $\pm 1$ しかない」という性質を併用します。これは $x^2 - 1 = (x - 1)(x + 1)$ が素数 $p$ の倍数なら $x - 1$ か $x + 1$ のどちらかが $p$ の倍数でなければならないからです。繰り返し二乗法の途中で $x \not\equiv \pm 1$ なのに $x^2 \equiv 1 \pmod n$ となる非自明な平方根が見つかれば、$n$ は確実に合成数と判定できます。1 回の試行で合成数を見逃す確率は $1/4$ 以下なので、40 回の試行で誤判定確率は $4^{-40} &lt; 10^{-24}$ 以下になります。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 4</span><span class="lab-title">ミラー・ラビン素数判定 ステップ実行機</span></div>

@@ -254,9 +254,9 @@ section.sec:first-of-type{border-top:0;padding-top:0;margin-top:0}
 
 h2{
   text-align:left;
-  display:flex;
-  align-items:baseline;
-  gap:.65rem;
+  display:block;
+  position:relative;
+  padding-left:1.95em;
   font-family:var(--serif);
   font-weight:600;
   font-size:var(--fs-head);
@@ -268,15 +268,23 @@ h2{
   color:var(--ink);
 }
 h2 .sn{
-  display:inline;
-  flex:none;
+  position:absolute;
+  left:0;
+  top:0;
+  display:inline-block;
   margin:0;
   font-family:var(--serif);
   font-size:var(--fs-head);
   font-weight:600;
   letter-spacing:.06em;
-  line-height:1;
+  line-height:1.45;
   color:var(--accent);
+}
+h2 code{
+  font-size:inherit;
+  background:transparent;
+  border:0;
+  padding:0 .15em;
 }
 /* Unnumbered subheadings stay at Body tier */
 h3{
@@ -679,8 +687,13 @@ figure.vis figcaption{
 }
 .part-head h2{
   border-bottom:0;
+  padding-left:0;
   padding-bottom:0;
   margin:.35rem 0 .6rem;
+}
+.part-head h2 .sn{
+  position:static;
+  margin-right:.55em;
 }
 .part-head p{font-size:var(--fs-body);line-height:1.85}
 .part-head img{border-radius:4px;border:0}

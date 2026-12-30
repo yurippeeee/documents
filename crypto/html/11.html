@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -73,7 +73,12 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>多項式補間による消失訂正</h2>
-    <p>直線（1 次式）は 2 点で決まり、放物線（2 次式）は 3 点で一意に決まります。RS 符号の本質は、$k$ 個のデータを係数とする $(k-1)$ 次多項式を作り、そのグラフ上の $n$ 個の点（$n &gt; k$）を送ることです。最大 $n - k$ 個の点が欠けても、残りの $k$ 点から元の多項式を完全に復元できます。</p>
+    <p>直線（1 次式）は異なる 2 点で決まり、放物線（2 次式）は異なる 3 点で一意に決まります。一般に、異なる 2 つの $(k - 1)$ 次以下の多項式が $k$ 個の点で一致すると、その差は次数 $k - 1$ 以下でありながら $k$ 個の根を持つことになり、恒等的に 0（つまり 2 つの多項式が同一）でなければなりません。</p>
+    <p>リード・ソロモン符号の本質は、$k$ 個のデータシンボルを係数とする $(k - 1)$ 次多項式を作り、そのグラフ上の $n$ 個の点（$n &gt; k$）を送信することです。</p>
+    <ul class="key-list">
+      <li>消失訂正（どの位置が欠損したか分かっている場合）：最大 $n - k$ 個の点が欠けても、残りの $k$ 点から元の多項式を一意に復元できる</li>
+      <li>誤り訂正（位置も値も分からない書き換わりの場合）：位置と値の 2 つを特定する必要があるため、最小距離 $d_{\min} = n - k + 1$ に応じて最大 $\lfloor (n - k) / 2 \rfloor$ シンボルまで訂正できる</li>
+    </ul>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">多項式補間で体験するリード・ソロモン消失訂正</span></div>
@@ -88,7 +93,7 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>インターリーブによる連続傷の分散</h2>
-    <p>送信前に複数ブロックのバイト順を入れ替えて並べる（インターリーブ）と、通信路で連続したバースト傷を受けても、受信側で並びを戻したときに各ブロックへ 1 バイトずつ分散され、すべて修復できるようになります。</p>
+    <p>送信前に複数ブロックのバイト順を入れ替えて並べる手法をインターリーブと呼びます。たとえば 4 つのブロックから 1 バイトずつ交互に取り出して送信しておくと、通信路で 4 バイトの連続したバースト傷を受けても、受信側で元の並びへ戻したときに各ブロックへ 1 バイトずつ分散され、すべてのブロックが訂正可能範囲に収まります。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">連続傷の比較：そのまま送信 vs インターリーブ</span></div>

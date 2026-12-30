@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -47,7 +47,7 @@
   <!-- Section 1 -->
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>素数 $p$ と逆元ボード — $\mathrm{GF}(p)$ の四則演算</h2>
-    <p>法 $m$ が素数のときだけ、$1$ から $m-1$ のすべての数に掛け算の逆元が存在します。スライダーを動かすと、素数のときだけ欠けがなくなり、すべての割り算 $a \div b$ が計算できることを確認できます。</p>
+    <p>素数 $p$ を法とする余りの集合 $\{0, 1, \dots, p-1\}$ に足し算・引き算・掛け算・割り算を入れた有限体を $\mathrm{GF}(p)$（素数体）と呼びます。第1章04節で証明した通り、法 $m$ が素数のときだけ $1$ から $m-1$ のすべての数に掛け算の逆元が存在し、0 以外のどの数でも割り算 $a \div b = a \cdot b^{-1} \bmod p$ が計算できます。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">素数 vs 合成数：掛け算の逆元ボード ＆ 四則演算</span></div>
@@ -67,7 +67,7 @@
   <!-- Section 2 -->
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>べき乗の周期：原始元と離散対数</h2>
-    <p>ある数 $g$ を選んで $g^1, g^2, g^3, \dots$ と掛け続けると、要素数が有限なので必ず 1 に戻ってループします。mod 17（0 以外は 16 個）で <code>g = 3</code> と <code>g = 4</code> を比較します。</p>
+    <p>$\mathrm{GF}(p)$ の 0 以外の数 $g$ を選んで $g^1, g^2, g^3, \dots \pmod p$ と掛け続けると、要素数が $p-1$ 個と有限なのでどこかで同じ値に戻ります（$g^i \equiv g^j \pmod p,\; i < j$）。体では $g$ に逆元があるため両辺に $(g^{-1})^i$ を掛けられ、$g^{j-i} \equiv 1 \pmod p$ となり、ループは必ず 1 に戻ります。mod 17（0 以外は 16 個）で <code>g = 3</code> と <code>g = 4</code> を比較します。</p>
 
     <figure class="vis">
       <div class="cmp-cap">mod 17（全16個）で $g^1, g^2, g^3, \dots$ を計算した結果</div>
@@ -87,8 +87,9 @@
     </figure>
 
     <ul class="key-list">
-      <li>指数 $x$ を 1 増やすだけで $y = g^x \bmod p$ の値が大きく跳ねるため、巨大な $p$ では $y$ から $x$ を逆算する問題（離散対数問題）が極めて困難になる</li>
-      <li>mod 17 では、底 $g$ を 1〜16 のどれに変えても、周期（位数）は 16 の約数（1, 2, 4, 8, 16）にしかならない</li>
+      <li>通常の実数で $y = g^x$ から指数 $x$ を求めるのが対数であるのに対し、有限体上で $y \equiv g^x \pmod p$ から $x$ を求める問題を離散対数問題と呼ぶ</li>
+      <li>指数 $x$ を 1 増やすだけで $g^x \bmod p$ の値が大きく跳ねるため、巨大な素数 $p$ では $y$ から $x$ を逆算することが極めて困難になる</li>
+      <li>mod 17 では、底 $g$ を 1〜16 のどれに変えても、初めて 1 に戻るまでのステップ数（周期＝位数）は 16 の約数（1, 2, 4, 8, 16）にしかならない</li>
     </ul>
 
     <div class="lab">
@@ -143,14 +144,19 @@
       <div class="lab-out" id="l33-out"></div>
     </div>
 
+    <p>ある元 $a$ のべき乗が作る周期 $d$ 個の集合を $H = \{1, a, a^2, \dots, a^{d-1}\}$ とおきます。元の乗法群 $G = \{1, 2, \dots, p-1\}$（サイズ $p-1$）から別の元 $b$ を選んで $H$ の全要素に掛けた組 $bH = \{b, ba, \dots, ba^{d-1}\}$ を作ると、どの組も重複なくちょうど $d$ 個の要素を持ち、全体 $G$ をぴったり隙間なく分割します。そのため $d$ は必ず $p-1$ の約数になります。</p>
+
     <ul class="key-list">
-      <li>ラグランジュの定理：部分群のサイズ（周期）$|H|$ は、必ず元の群のサイズ $|G|$ の約数になる</li>
-      <li>フェルマーの小定理：周期が $p-1$ の約数なので、どの数 $a \not\equiv 0$ もちょうど $p-1$ 乗すると必ず $1$ に戻る</li>
+      <li>ラグランジュの定理：有限群 $G$ の部分群 $H$ の要素数 $|H|$ は、必ず元の群の要素数 $|G|$ の約数になる</li>
+      <li>フェルマーの小定理：$a \not\equiv 0$ の周期 $d$ が $p-1$ の約数なので $p-1 = d \cdot q$（$q$ は整数）と書け、$a^{p-1} = (a^d)^q \equiv 1^q = 1 \pmod p$ が成り立つ</li>
     </ul>
 
     <div class="math-card">
       <div class="mlabel">フェルマーの小定理と逆元公式</div>
-      $$a^{p-1} \equiv 1 \pmod p \quad (a \not\equiv 0) \qquad \Longrightarrow \qquad a \cdot \underbrace{a^{p-2}}_{a^{-1}} \equiv 1 \pmod p$$
+      $$\begin{aligned}
+      a^{p-1} &\equiv 1 \pmod p \quad (a \not\equiv 0) \\
+      \Longrightarrow\quad a \cdot \underbrace{a^{p-2}}_{a^{-1}} &\equiv 1 \pmod p
+      \end{aligned}$$
     </div>
     <p>このラグランジュの定理は、第15章のオイラーの定理と RSA 復号の証明でもそのまま使われます。</p>
   </section>
@@ -158,7 +164,7 @@
   <!-- Section 4 -->
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>素数体 $\mathrm{GF}(p)$ の限界と $2^8 = 256$</h2>
-    <p>コンピュータの 1 バイトは $2^8 = 256$ 通りですが、256 は素数ではないため $\bmod 256$ では割り算が成り立ちません。かといって素数 251 を選ぶと 251〜255 の 5 個が余ってしまいます。</p>
+    <p>コンピュータの 1 バイトは $2^8 = 256$ 通りですが、$256 = 2^8$ は合成数なので、$\bmod 256$ では $2 \times 128 \equiv 0$ のようなゼロ因子が生じ、割り算が成り立ちません。かといって 256 以下の最大の素数 251 を選ぶと、251〜255 の 5 通りのビット列が余ってしまいます。</p>
     <p>要素数がちょうど $2^8 = 256$ 個でありながら 0 以外すべてで割り算できる体 $\mathrm{GF}(2^8)$ を作るために、次章ではビット列を多項式として扱います。</p>
   </section>
 

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -64,16 +64,19 @@
       </div>
       <figcaption>mod 6 では 0 以外の積が 0 になるゼロ因子が生じるため、2 で割ることができません。</figcaption>
     </figure>
+
+    <p>ゼロ因子があると逆元が存在できないことは、背理法ですぐに確かめられます。もし mod 6 で 2 に逆元 $x$ が存在して $2x \equiv 1 \pmod 6$ と仮定すると、両辺に 3 を掛けたとき左辺は $(3 \times 2)x = 6x \equiv 0 \pmod 6$ となる一方、右辺は $3 \times 1 = 3$ となり、$0 \equiv 3 \pmod 6$ という矛盾が生じます。</p>
   </section>
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>群・環・体：「どこまで元に戻せるか」の3段階</h2>
-    <p>数学では広く「行った操作を打ち消して単位元（0 や 1）に戻す相棒」をまとめて逆元と呼びます。</p>
+    <p>数学では、演算を定義した集合の性質を整理するとき、次の3つの基本概念を使います。</p>
     <ul class="key-list">
-      <li>足し算の逆元 ＝ 引き算（−）：足すと 0 に戻る相棒（mod 12 で 5 の逆元は 7）</li>
-      <li>掛け算の逆元 ＝ 割り算（÷）：掛けると 1 に戻る相棒（mod 5 で 2 の逆元は 3）</li>
+      <li>閉じている：集合内のどの 2 つの要素を演算しても、結果が再び同じ集合の中に収まること</li>
+      <li>単位元：どの要素に演算しても相手を変えない基準の要素（足し算なら $0$、掛け算なら $1$）</li>
+      <li>逆元：行った演算を打ち消して単位元へ戻す相棒（足し算の逆元が引き算、掛け算の逆元が割り算）</li>
     </ul>
-    <p>1種類の演算だけを考えて元に戻せる構造が「群」、足し算と掛け算の2種類を合わせたとき、どこまで元に戻せるかで「環」と「体」に分かれます。</p>
+    <p>結合法則 $(a \circ b) \circ c = a \circ (b \circ c)$ を前提として、1 種類の演算だけで元に戻せる構造を「群」、足し算と掛け算の 2 種類を合わせた構造を「環」と「体」に分類します。</p>
 
     <div class="sum-grid">
       <div class="sum-card">
@@ -93,7 +96,7 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>演算表（ケーリー表）で構造を確認する</h2>
-    <p>演算表の中で、すべての行と列に単位元（1 や 0）がちょうど1回ずつ現れれば群になります。乗算表に 0 が現れるとゼロ因子が存在し、体にはなれません。</p>
+    <p>有限集合の演算表（ケーリー表）では、すべての行と列に単位元（足し算なら 0、掛け算なら 1）がちょうど 1 回ずつ現れれば、すべての要素に逆元が存在して群になります。0 以外の乗算表に 0 が現れると 01 節で見たゼロ因子が存在し、掛け算で群になれないため体ではなく環止まりになります。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">演算表（ケーリー表）チェッカー</span></div>
@@ -116,7 +119,7 @@
 
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>最小の体 $\mathrm{GF}(2)$</h2>
-    <p>要素が <code>0</code> と <code>1</code> の 2 つだけの世界 $\mathrm{GF}(2)$ も体になります。</p>
+    <p>要素の個数が有限である体を、発見者エヴァリスト・ガロアにちなんで有限体（ガロア体：Galois Field）と呼び、要素数 $q$ の有限体を $\mathrm{GF}(q)$ と書きます。要素が <code>0</code> と <code>1</code> の 2 つだけの世界 $\mathrm{GF}(2)$ は最小の体になります。</p>
     <ul class="key-list">
       <li>足し算・引き算 ＝ XOR（$\oplus$）：$1 + 1 = 0$ のため $-1 = 1$ となり、加算と減算が一致する</li>
       <li>掛け算 ＝ AND（&amp;）：$1 \times 1 = 1$、それ以外はすべて 0</li>

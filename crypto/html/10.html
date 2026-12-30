@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -45,7 +45,8 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>設計の原理：連続した根を $2t$ 個組み込む</h2>
-    <p>符号語多項式 $c(x)$ に、$\mathrm{GF}(2^m)$ の原始元 $\alpha$ の連続したべき乗 $\alpha^1, \alpha^2, \dots, \alpha^{2t}$ を代入すると必ず 0 になるように生成多項式 $g(x)$ を定めます。BCH 限界により最小距離 $d_{\min} \ge 2t + 1$（$t$ ビット訂正可能）が保証されます。</p>
+    <p>巡回符号では、符号語多項式 $c(x)$ を生成多項式 $g(x)$ の倍数として作ります。$c(x)$ が $g(x)$ で割り切れることは、$g(x)$ のすべての根を $c(x)$ に代入したときに 0 になることと同じです。BCH 符号では、$\mathrm{GF}(2^m)$ の原始元 $\alpha$ の連続したべき乗 $\alpha^1, \alpha^2, \dots, \alpha^{2t}$ のすべてが根になるよう $g(x)$ を設計します。この条件を満たすとき、最小距離 $d_{\min} \ge 2t + 1$（すなわち $t$ ビット訂正可能）が保証されます（BCH 限界）。</p>
+    <p>なお $\mathrm{GF}(2)$ 係数の多項式 $f(x)$ では $(a + b)^2 = a^2 + 2ab + b^2 = a^2 + b^2$ が成り立つため、$f(\alpha^i) = 0$ ならば $f(\alpha^{2i}) = \{f(\alpha^i)\}^2 = 0$ も自動的に成り立ちます。このように同じ最小多項式の根となる組を共役根と呼びます。たとえば $t = 2$（連続根 $\alpha^1, \alpha^2, \alpha^3, \alpha^4$）では、$\alpha^2, \alpha^4$ は $\alpha^1$ の共役根に含まれるため、$\alpha^1$ の最小多項式と $\alpha^3$ の最小多項式の最小公倍数で $g(x)$ が定まります。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">BCH 連続根 ＆ 生成多項式デザイナー（n = 15）</span></div>
@@ -66,25 +67,27 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>複数ビットを同時に特定する復号の 3 ステップ</h2>
+    <p>ここでは 2 ビット訂正（$t = 2$）の $(15, 7)$ BCH 符号を例に、壊れた 2 箇所のビット位置 $i, j$（誤り位置の表現を $X_1 = \alpha^i,\; X_2 = \alpha^j$ とおきます）を特定する手順を確認します。受信語は $r(x) = c(x) + e(x)$ であり、正しい符号語では $c(\alpha) = c(\alpha^3) = 0$ なので、$r(x)$ に根を代入すると符号語 $c(x)$ が消えて誤り $e(x)$ の情報だけが残ります。</p>
     <div class="sum-grid">
       <div class="sum-card">
         <b>シンドローム計算</b>
-        <p>$S_1 = r(\alpha),\; S_3 = r(\alpha^3)$ を計算し、壊れた位置の和・3 乗和を取り出す。</p>
+        <p>$S_1 = r(\alpha) = X_1 + X_2$、$S_3 = r(\alpha^3) = X_1^3 + X_2^3$ を計算し、壊れた位置の和と 3 乗和を取り出す。</p>
       </div>
       <div class="sum-card">
         <b>誤り位置多項式 $\sigma(z)$</b>
-        <p>壊れた位置の逆数を根に持つ方程式 $1 + \sigma_1 z + \sigma_2 z^2 = 0$ を組み立てる。</p>
+        <p>$(1 + X_1 z)(1 + X_2 z) = 1 + (X_1 + X_2)z + (X_1 X_2)z^2 = 1 + \sigma_1 z + \sigma_2 z^2$ の係数 $\sigma_1, \sigma_2$ を $S_1, S_3$ から求める。この式は $z = X_1^{-1}, X_2^{-1}$ で 0 になる。</p>
       </div>
       <div class="sum-card">
         <b>チェン探索と反転</b>
-        <p>全位置 $j = 0 \dots 14$ を順に代入し、$\sigma$ が 0 になった桁を反転して修復する。</p>
+        <p>全位置 $j = 0 \dots 14$ について $z = \alpha^{-j}$ を順に代入し、$\sigma(\alpha^{-j}) = 0$ になった桁 $j$ を反転して修復する。</p>
       </div>
     </div>
-    <p>2 ビット誤りなら 2 次方程式、$t$ ビット誤りなら $t$ 次方程式（バーレカンプ・マッセイ法などで構成）を解くことで、壊れたすべての位置を同時に特定できます。</p>
+    <p>2 ビット誤りなら 2 次方程式、一般に $t$ ビット誤りなら $t$ 次の誤り位置多項式（バーレカンプ・マッセイ法などで構成）を解くことで、壊れたすべての位置を同時に特定できます。</p>
   </section>
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>(15, 7) 2 ビット同時修復デコーダの実験</h2>
+    <p>上の 3 ステップが連動して 2 箇所の誤りを同時に特定・修復する流れを、実際にビットを反転させて確認します。</p>
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">(15, 7) BCH 2ビット同時訂正シミュレータ</span></div>
       <p class="lab-desc">15 ビットのうち任意の 2 箇所をクリックして反転させ、シンドローム → $\sigma(z)$ → チェン探索による修復を確認できます。</p>

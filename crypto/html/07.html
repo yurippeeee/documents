@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -45,26 +45,27 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>送信から誤り特定までの流れ</h2>
-    <p>線形符号は次の3つの要素で構成されます。</p>
+    <p>$k$ ビットの情報語を、検査ビットを足して $n$ ビットの符号語へ伸ばす線形符号を $(n, k)$ 線形符号と呼びます。演算はすべて $\mathrm{GF}(2)$ 上（足し算＝XOR、掛け算＝AND）で行い、次の 3 つの要素で構成されます（右肩の $T$ は行ベクトルを列ベクトルへ転置する記号です）。</p>
     <div class="sum-grid">
       <div class="sum-card">
-        <b>生成行列 $G$（符号化）</b>
+        <b>生成行列 $G$（$k \times n$ 行列）</b>
         <p>$k$ ビットの情報語 $u$ に掛け、検査ビットを付けた $n$ ビットの符号語 $c = uG$ を作る。</p>
       </div>
       <div class="sum-card">
-        <b>通信路の誤り $e$</b>
-        <p>受信語は $r = c \oplus e$ となる。誤りがなければ $e = 0$。</p>
+        <b>通信路の誤り $e$（$n$ ビット）</b>
+        <p>反転した桁だけ 1 の誤りベクトル $e$ が足され、受信語は $r = c \oplus e$ となる。誤りがなければ $e = 0$。</p>
       </div>
       <div class="sum-card">
         <b>検査行列 $H$ とシンドローム $s$</b>
-        <p>正しい符号語では $H c^T = 0$ なので、$s = H r^T = H(c \oplus e)^T = H e^T$ となり、元データ $c$ が消えて誤り $e$ だけの情報が残る。</p>
+        <p>$(n-k) \times n$ 行列 $H$ を正しい符号語すべてで $H c^T = 0$ となるよう設計する。行列積の分配則より $s = H r^T = H c^T \oplus H e^T = H e^T$ となり、元データ $c$ が消えて誤り $e$ の情報だけが残る。</p>
       </div>
     </div>
-    <p>たとえば検査ビットを $p_1 = u_1 \oplus u_2 \oplus u_4$ と決めておけば、受信側で $u_1 \oplus u_2 \oplus u_4 \oplus p_1$ を計算したとき、誤りがなければ同じ項どうしの XOR で必ず $0$ になります。</p>
+    <p>たとえば検査ビットを $p_1 = u_1 \oplus u_2 \oplus u_4$ と定義しておけば、両辺に $p_1$ を XOR して $u_1 \oplus u_2 \oplus u_4 \oplus p_1 = 0$ となります（$\mathrm{GF}(2)$ では $p_1 \oplus p_1 = 0$ のため）。この 0 になる検査式を各行に並べたものが検査行列 $H$ です。</p>
   </section>
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>生成行列 $G$ による符号化</h2>
+    <p>ここでは情報ビット $k = 4$、符号語長 $n = 7$（検査ビット $n - k = 3$）の $(7, 4)$ 線形符号を使います。入力した 4 ビットから 3 ビットの検査ビットが作られる様子を確かめます。</p>
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">生成行列 G による符号化（(7,4) 線形符号）</span></div>
       <p class="lab-desc">入力データ 4 ビットをクリックして切り替えると、右側の検査ビット（破線枠 p1〜p3）が連動して計算されます。</p>
@@ -85,7 +86,7 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>検査行列 $H$ による誤り位置の特定</h2>
-    <p>$j$ 番目のビットだけが反転すると、$s = H e^T$ は検査行列 $H$ の第 $j$ 列そのものを取り出します。シンドロームと一致する列を $H$ から探すことで、壊れたビット位置を特定できます。</p>
+    <p>$j$ 番目のビットだけが反転したとき、誤りベクトル $e$ は第 $j$ 成分だけが 1 で他はすべて 0 です。行列と列ベクトルの積の定義から、$s = H e^T$ は検査行列 $H$ の第 $j$ 列そのものを取り出します。したがって $H$ のすべての列が 0 でなく互いに異なっていれば、シンドローム $s$ と一致する列を $H$ から探すだけで、壊れた 1 ビットの位置が一意に特定できます。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">検査行列 H ＆ シンドローム照合ラボ</span></div>

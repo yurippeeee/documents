@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -46,7 +46,7 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>ハミング距離と 3 方式の比較（3 ビット空間）</h2>
-    <p>2つのビット列で異なる桁の個数をハミング距離といいます。同じ 3 ビット空間（全 8 通り）の中で使う符号語を絞ると、最小距離 $d_{\min}$ が広がり、検出・訂正能力が変わります。</p>
+    <p>同じ長さの 2 つのビット列で、値が異なる桁の個数をハミング距離といいます（例：<code>000</code> と <code>011</code> の距離は 2）。送信に許されたビット列（符号語）どうしのハミング距離のうち最小の値を最小距離 $d_{\min}$ と呼びます。同じ 3 ビット空間（全 8 通り）の中で符号語を絞ると $d_{\min}$ が広がり、検出・訂正能力が変わります。</p>
 
     <div class="sum-grid">
       <div class="sum-card">
@@ -66,9 +66,17 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>立方体上のハミング距離と訂正球</h2>
+    <p>任意の 2 つの符号語は少なくとも $d_{\min}$ ビット離れています。ここから、誤りを確実に検出・訂正できるビット数の上限が次のように決まります。</p>
+    <ul class="key-list">
+      <li>検出限界 $d_{\min} - 1$：反転が $d_{\min} - 1$ ビット以下なら別の符号語に届かず、必ず符号語外のビット列になるため誤りを検出できる</li>
+      <li>訂正限界 $t$：各符号語から距離 $t$ 以内の領域（訂正球）が互いに重ならなければ、受信語に最も近い符号語がただ 1 つに決まる。重ならない条件 $2t < d_{\min}$（すなわち $2t \le d_{\min} - 1$）を満たす最大の整数が $t = \lfloor (d_{\min} - 1)/2 \rfloor$ である（$\lfloor \cdot \rfloor$ は小数点以下の切り捨て）</li>
+    </ul>
     <div class="math-card">
       <div class="mlabel">最小距離と検出・訂正限界の関係</div>
-      $$\text{検出限界} = d_{\min} - 1, \qquad \text{訂正限界 } t = \left\lfloor \frac{d_{\min} - 1}{2} \right\rfloor$$
+      $$\begin{aligned}
+      \text{検出限界} &= d_{\min} - 1 \\
+      \text{訂正限界 } t &= \left\lfloor \frac{d_{\min} - 1}{2} \right\rfloor
+      \end{aligned}$$
     </div>
 
     <div class="lab">

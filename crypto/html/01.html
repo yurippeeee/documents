@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -56,14 +56,15 @@
   <!-- Section 1 -->
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>時計の算数（mod）— 一周して 0 に戻る世界</h2>
-    <p>いま 10時だとして、5時間後は 3時です。ふつうの足し算では $10 + 5 = 15$ ですが、時計は 12 時間で一周するため 3 の位置に戻ります。さらに 12 時間後の 27 も、12 時間前の $-9$ も、文字盤の上ではすべて同じ 3 の位置に重なります。</p>
-    <p>コンピュータの整数も同じ構造を持っています。8ビット整数は 0〜255 の 256 通りしかなく、255 に 1 を足すと 0 に戻ります。$m$ で割った余りが同じ数を同じ仲間とみなす算数を合同算術と呼び、次のように書きます。</p>
+    <p>いま 10時だとして、5時間後は 3時です。通常の足し算では $10 + 5 = 15$ ですが、時計は 12 時間で一周するため 3 の位置に戻ります。さらに 12 時間後の 27 も、12 時間前の $-9$ も、文字盤の上ではすべて同じ 3 の位置に重なります。</p>
+    <p>コンピュータの整数も同じ構造を持っています。8ビット整数は 0〜255 の 256 通りしかなく、255 に 1 を足すと 0 に戻ります。正の整数 $m$ を法（割る数）として、$m$ で割った余りが等しい 2 つの整数 $a, b$ を同じ仲間とみなす算数を合同算術と呼び、$a \equiv b \pmod m$ と書きます。余りが等しいことは、差 $a - b$ が $m$ の倍数であることと同じです。</p>
 
     <div class="math-card">
-      <div class="mlabel">合同式の記法</div>
+      <div class="mlabel">合同式の定義と例</div>
       $$\begin{aligned}
-      15 &\equiv 3 \pmod{12} \\
-      &\text{（15 と 3 は 12 で割った余りが同じ）}
+      a &\equiv b \pmod m \\
+      &\iff a - b \text{ は } m \text{ の倍数} \\
+      15 &\equiv 3 \pmod{12} \quad (15 - 3 = 12)
       \end{aligned}$$
     </div>
 
@@ -102,8 +103,8 @@
     </div>
 
     <ul class="key-list">
-      <li>足し算・引き算・掛け算では、12 の倍数（周回数の差）がそのまま保たれるため、途中で余りに置き換えても結果が変わらない</li>
-      <li>割り算では周回数の差（12）まで一緒に 3 で割られて 4 に縮んでしまい、同じ位置だったはずの数が別の位置へ分裂する</li>
+      <li>$15 = 3 + 12$ と書くと、$+4$ や $-4$ や $\times 2$ を施しても差の $12$ の倍数はそのまま保たれるため、途中で余りに置き換えても結果が変わらない</li>
+      <li>$\div 3$ だけは差の $12$ まで 3 で割られて $4$ に縮んでしまい、12 の倍数ではなくなるため、同じ位置だったはずの数が別の位置（5 と 1）へ分裂する</li>
     </ul>
   </section>
 
@@ -186,7 +187,8 @@
   <!-- Section 5 -->
   <section class="sec" id="s5">
     <h2><span class="sn">05</span>ユークリッドの互除法による逆元の計算</h2>
-    <p>ここまでの証明で「$\gcd(a, m) = 1$ なら逆元が必ず存在する」ことが保証されました。12時間時計なら総当たりで探せますが、RSA 暗号では 600 桁を超える法を使うため総当たりは不可能です。ユークリッドの互除法を使うと、2つの数を縦横とする長方形から最大の正方形を切り落とす手順だけで、最大公約数と逆元を高速に求められます。</p>
+    <p>ここまでの証明で「$\gcd(a, m) = 1$ なら逆元が必ず存在する」ことが保証されました。12時間時計なら総当たりで探せますが、RSA 暗号では 600 桁を超える法を使うため総当たりは不可能です。</p>
+    <p>そこで使うのがユークリッドの互除法です。2 つの正の整数 $b, a$ を割って $b = q a + r$ と書くとき、$b$ と $a$ の公約数は差 $r = b - q a$ も割り、逆に $a$ と $r$ の公約数は $b = q a + r$ も割ります。したがって $\gcd(b, a) = \gcd(a, r)$ が成り立ち、長方形から最大の正方形を切り落として辺を小さくしても最大公約数は変わりません。</p>
 
     <div class="sum-grid">
       <div class="sum-card"><b>図の意味（正方形の切り出し）</b><p>長方形（例: 26×7）から最大の正方形（7×7）を 3 個切り出す操作は、割り算 <code>26 = 3×7 + 5</code> と同じです。最後にぴったり敷き詰めた正方形の1辺が最大公約数になります。</p></div>

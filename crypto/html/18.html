@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -46,7 +46,7 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>暗号学的ハッシュ関数</h2>
-    <p>任意長のデータから固定長（例：256 ビット）の出力を得る関数を暗号学的ハッシュ関数（SHA-256、SHA-3 など）と呼び、次の 3 条件を満たします。</p>
+    <p>任意長のデータから固定長（例：256 ビット）の出力を決定的に計算する関数（同じ入力には常に同じ出力を返す関数）を暗号学的ハッシュ関数（SHA-256、SHA-3 など）と呼び、次の 3 つの安全性条件を満たします。</p>
     <ul class="key-list">
       <li>一方向性（原像計算困難性）：ハッシュ値から元の入力を逆算できない</li>
       <li>第 2 原像計算困難性：ある文書と同じハッシュになる別文書を作れない</li>
@@ -67,8 +67,8 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>誕生日のパラドックスと出力長（256 ビット）</h2>
-    <p>365 日の中で「誕生日が同じ 2 人組」が 50% 以上の確率で現れる人数は 23 人（$\approx \sqrt{365}$）です。人数 $k$ に対して比較するペア数が $k(k-1)/2$ と 2 乗で増えるためです。</p>
-    <p>同じ原理により、$n$ ビットのハッシュでは $2^n$ 回ではなく $2^{n/2}$ 回の試行で衝突が見つかります。そのため、128 ビット相当の衝突耐性を確保するには 256 ビット（SHA-256）が必要になります。</p>
+    <p>1 年 365 日の中で「誕生日が同じ 2 人組」が 50% 以上の確率で現れる人数は、わずか 23 人（$\approx \sqrt{365}$）です。23 人いれば比較するペアの総数が $23 \times 22 / 2 = 253$ 組に上り、全員の誕生日が異なる確率は $\frac{365}{365} \cdot \frac{364}{365} \cdots \frac{343}{365} \approx 0.493$ まで下がるため、少なくとも 1 組が一致する確率は $1 - 0.493 \approx 50.7\%$ に達します。</p>
+    <p>同じ原理により、出力が $n$ ビット（$2^n$ 通り）のハッシュ関数では、$2^n$ 回ではなく平方根の約 $2^{n/2}$ 回の試行で衝突ペアが見つかります。そのため、128 ビット相当（$2^{128}$ 回の計算量）の衝突耐性を確保するには、2 倍の 256 ビット出力（SHA-256）が必要になります。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">誕生日のパラドックス 確率カーブ実験</span></div>
@@ -83,6 +83,7 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>MAC（HMAC）とデジタル署名</h2>
+    <p>改ざん検知と認証の仕組みには、共通鍵を使う MAC（メッセージ認証コード、代表例 HMAC）と、公開鍵暗号を使うデジタル署名の 2 つがあります。HMAC は送受信者で同じ秘密鍵を共有するため当事者間の改ざんを検知できますが、受信者自身もタグを作れるため第三者への証明（否認防止）はできません。デジタル署名は文書のハッシュ値に対して送信者の秘密鍵で署名を作り、誰でも公開鍵で検証できるため、改ざん検知と本人証明を両立します。</p>
     <div class="tbl-wrap">
       <table class="dtbl">
         <thead><tr><th>技術</th><th>使う鍵</th><th>できること</th><th>主な用途</th></tr></thead>
@@ -107,6 +108,7 @@
 
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>HTTPS 通信における全 18 章の連携</h2>
+    <p>ブラウザで HTTPS のページを開くとき、ここまで学んだ全 18 章の技術が次の 4 段階で連携して動作します。</p>
     <div class="sum-grid">
       <div class="sum-card"><b>1. サーバー確認</b><p>デジタル署名＋ハッシュ（CH 15, 16, 18）</p></div>
       <div class="sum-card"><b>2. 共通鍵の共有</b><p>楕円曲線 DH 鍵交換（CH 01–03, 17）</p></div>

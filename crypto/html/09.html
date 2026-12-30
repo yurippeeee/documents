@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -46,7 +46,7 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>送信と受信の仕組み：「割り切れる形にして送る」</h2>
-    <p>送信データ $M(x)$ の末尾に 0 を $r$ 個付け、あらかじめ決めた $r$ 次の生成多項式 $G(x)$ で割った余り $R(x)$ を末尾に貼って送ります。送信フレーム全体 $T(x) = M(x)x^r \oplus R(x)$ は $G(x)$ で割り切れます。</p>
+    <p>送信データ $M(x)$ の末尾に 0 を $r$ 個付けて（$M(x)x^r$）、あらかじめ決めた $r$ 次の生成多項式 $G(x)$（定数項は $1$）で割ります。商を $Q(x)$、余りを $R(x)$ とすると $M(x)x^r = Q(x)G(x) \oplus R(x)$ です。$\mathrm{GF}(2)$ では引き算と足し算が同じ XOR なので、両辺に $R(x)$ を XOR すると $T(x) = M(x)x^r \oplus R(x) = Q(x)G(x)$ となり、余り $R(x)$ を末尾に貼るだけで送信フレーム全体 $T(x)$ が $G(x)$ で割り切れます。</p>
 
     <div class="sum-grid">
       <div class="sum-card">
@@ -55,17 +55,20 @@
       </div>
       <div class="sum-card">
         <b>受信側：$G(x)$ で割る</b>
-        <p>受信語 $T(x) \oplus E(x)$ を $G(x)$ で割った余りは $E(x) \bmod G(x)$ になる。</p>
+        <p>通信路で誤り多項式 $E(x)$ が足されると受信語は $T(x) \oplus E(x)$ になる。$T(x)$ は $G(x)$ で割り切れるため、余りは $E(x) \bmod G(x)$ だけが残る。</p>
       </div>
       <div class="sum-card">
         <b>判定とバースト誤り</b>
-        <p>余り $= 0$ なら正常、余り $\neq 0$ なら誤り検出。長さ $r$ ビット以下の連続誤りは必ず $G(x)$ で割り切れず 100% 検出される。</p>
+        <p>余り $= 0$ なら正常、余り $\neq 0$ なら誤り検出。長さ $r$ ビット以下の連続誤り（バースト誤り）は 100% 検出される。</p>
       </div>
     </div>
+
+    <p>長さ $r$ ビット以下の連続誤りが必ず検出される理由は、多項式の次数から確認できます。開始位置を $k$ とすると、長さ $r$ ビット以下の連続誤りは $E(x) = x^k \cdot B(x)$（$B(x)$ は次数 $r - 1$ 以下で定数項が $1$ の多項式）と書けます。$r$ 次の $G(x)$ は定数項が $1$ のため $x$ で割り切れず（$x^k$ と互いに素）、かつ $B(x)$ は $G(x)$ より次数が低いため $G(x)$ で割り切れません。したがって $E(x) \bmod G(x) \neq 0$ となり、必ず検出されます。</p>
   </section>
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>CRC 送受信とバースト誤り検出の実験</h2>
+    <p>実際に任意のビットや連続する $r$ ビットを反転させ、受信側の余りが 0 でなくなることを確認します。</p>
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">CRC 送受信 ＆ バースト誤り検出シミュレータ</span></div>
       <p class="lab-desc">送信フレームのビットをクリックして反転させるか、「rビット連続破壊」ボタンを押して、長さ r ビット以下の連続誤りが必ず検出される様子を確認できます。</p>
@@ -88,7 +91,7 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>ハードウェア回路（シフトレジスタ）による 1 ビット除算</h2>
-    <p>ハードウェアでは、フリップフロップ $r$ 個と数個の XOR ゲートだけで多項式の除算をリアルタイム実行します。ビットが 1 本入るたびに左へシフトし、はみ出したビットが 1 なら生成多項式のタップ位置へ XOR を帰還します。</p>
+    <p>ハードウェアでは、フリップフロップ $r$ 個と数個の XOR ゲートだけで多項式の除算をリアルタイム実行します。ビットが 1 本入るたびに左へシフトし、はみ出した先頭ビットが 1 なら生成多項式のタップ位置へ XOR を帰還します。これは第4章04節の筆算における「先頭の 1 を揃えて $G(x)$ を XOR で消す」操作を、1 クロックずつ回路で実行するものです。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">CRC-4 ハードウェア回路アニメーター</span></div>

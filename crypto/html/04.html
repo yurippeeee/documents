@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -51,6 +51,7 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>足し算：普通の2進数 vs GF(2) 多項式</h2>
+    <p>係数が $\mathrm{GF}(2)$ の要素（$0$ または $1$）だけからなる多項式 $a_n x^n + \dots + a_1 x + a_0$ を $\mathrm{GF}(2)$ 多項式と呼びます。ここでの $x$ は具体的な数値を代入する文字ではなく、桁の位置を区別するための記号（不定元）です。</p>
     <p>ビット列 <code>1011</code> を $1\cdot x^3 + 0\cdot x^2 + 1\cdot x + 1$ と読むと、各桁はそれぞれ独立した項の係数になるため、隣の桁へ繰り上がりません。同じ <code>1011 + 0111</code> を2つの世界で並べて比較します。</p>
 
     <figure class="vis">
@@ -134,7 +135,7 @@
       <figcaption>式の展開 $(x^2+x+1)(x+1) = x^3 + (1\oplus 1)x^2 + (1\oplus 1)x + 1 = x^3 + 1$ が、ビットの左シフトと XOR の筆算と完全に一致します。</figcaption>
     </figure>
 
-    <p>繰り上がりが起きないため、0 でない多項式の積の次数は必ず2つの次数の和になります（$\deg(A \times B) = \deg A + \deg B$。上の例なら $2 + 1 = 3$ 次）。</p>
+    <p>0 でない多項式において、係数が 1 である最も大きい $x$ の指数を次数と呼び、$\deg(A)$ と書きます。繰り上がりが起きないため、0 でない多項式の積の次数は必ず2つの次数の和になります（$\deg(A \times B) = \deg(A) + \deg(B)$。上の例なら $2 + 1 = 3$ 次）。</p>
 
     <aside class="callout">
       <div class="ctitle">余談：CPU の専用命令 PCLMULQDQ</div>
@@ -160,7 +161,7 @@
 
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>割り算：先頭の 1 を XOR で消す筆算</h2>
-    <p>割り算も小学校の筆算とまったく同じです。「先頭の 1 を揃えて引き算（＝XOR）して消す」を、余りの次数が割る式より小さくなるまで繰り返すだけです。</p>
+    <p>割り算も整数の筆算と同じ仕組みです。0 でない多項式 $B(x)$ で $A(x)$ を割ると、$A(x) = Q(x)B(x) + R(x)$（ただし $R(x) = 0$ または $\deg(R) < \deg(B)$）を満たす商 $Q(x)$ と余り $R(x)$ がただ 1 組に決まります。計算手順は「先頭の 1 を揃えて引き算（＝XOR）して消す」を、余りの次数が $\deg(B)$ より小さくなるまで繰り返すだけです。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">GF(2) 多項式の割り算 筆算ラボ（A ÷ B）</span></div>
@@ -182,10 +183,10 @@
 
   <section class="sec" id="s5">
     <h2><span class="sn">05</span>既約多項式：多項式の世界の「素数」</h2>
-    <p>整数を素数で割った余りが体 $\mathrm{GF}(p)$ になったように、多項式をそれ以上因数分解できない多項式（既約多項式）で割った余りを作ると、$2^m$ 個の要素を持つ体 $\mathrm{GF}(2^m)$ が構成できます。</p>
+    <p>04節で見たように多項式でも余りのある割り算が定義できるため、第1章の整数とまったく同じ議論（重複しない余り、およびユークリッドの互除法）が多項式でも成り立ちます。法に「1 次以上の多項式の積に因数分解できない多項式（既約多項式）」を選ぶと、それより次数が低い 0 でない多項式はすべて法と互いに素になり、必ず乗法逆元を持ちます。</p>
     <ul class="key-list">
-      <li>既約多項式：それ以上因数分解できない多項式（多項式の世界の素数）。これで割った余りの世界は必ず体になる</li>
-      <li>原始多項式：既約多項式のうち、$x$ のべき乗だけで $0$ 以外の全要素を一周できるもの</li>
+      <li>既約多項式：それ以上因数分解できない多項式（多項式の世界の素数）。$m$ 次の既約多項式で割った余りの世界は、要素数 $2^m$ の体 $\mathrm{GF}(2^m)$ になる</li>
+      <li>原始多項式：既約多項式のうち、$x$ のべき乗だけで $0$ 以外の全 $2^m - 1$ 個の要素を一周できるもの</li>
     </ul>
 
     <div class="lab">

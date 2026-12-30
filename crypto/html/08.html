@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -45,7 +45,8 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>3 つの円のベン図で見る (7,4) ハミング符号</h2>
-    <p>3 つの円を重ねるとちょうど 7 つの領域ができます。各円の中の 1 の個数が偶数になるようにパリティビットを決めると、どの 1 ビットが反転しても、パリティが崩れた円の重なりが壊れた 1 箇所だけを特定します。</p>
+    <p>前章で確認した通り、1 ビット誤りを区別するには検査行列 $H$ の各列が 0 以外で互いに異なる必要があります。検査ビットが 3 本のとき、3 ビットで表せる 0 以外の列は <code>001</code>〜<code>111</code>（1〜7）の $2^3 - 1 = 7$ 通りがちょうど上限です。そのため、符号語長 7 の $(7, 4)$ ハミング符号では $H$ の第 $j$ 列に $j$ の 2 進表現をそのまま割り当てます。</p>
+    <p>この構造は 3 つの円のベン図と 1 対 1 に対応します。3 つの円を重ねるとちょうど 7 つの領域ができ、各円の中の 1 の個数が偶数になるようパリティビットを決めると、どの 1 ビットが反転しても、パリティが崩れた円の組み合わせが壊れた 1 箇所だけを特定します。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">ハミング符号ベン図ラボ</span></div>
@@ -63,7 +64,8 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>2 ビット同時誤りの比較：通常ハミング vs 拡張ハミング (SECDED)</h2>
-    <p>通常の (7,4) ハミング符号で 2 箇所同時に壊れると、シンドロームが別の 1 箇所を指して誤訂正してしまいます。全体の偶数パリティを 1 ビット足した拡張ハミング符号（SECDED）と比較します。</p>
+    <p>通常の $(7, 4)$ ハミング符号は最小距離 $d_{\min} = 3$ なので、2 箇所同時に壊れるとシンドロームが別の 1 箇所を指して誤訂正してしまいます。そこで、符号語全体の 1 の個数が偶数になるように全体パリティを 1 ビット追加した $(8, 4)$ 拡張ハミング符号（SECDED：Single Error Correction, Double Error Detection）を構成します。</p>
+    <p>すべての符号語で 1 の個数が偶数になると、異なる 2 つの符号語の差も必ず偶数ビットになるため、最小距離は $d_{\min} = 3$ から $4$ へ上がります。同じ 2 ビット同時誤りに対する振る舞いを比較します。</p>
 
     <figure class="vis">
       <div class="cmp-cap">同じ 2 ビット同時誤りに対する振る舞いの比較</div>
@@ -91,6 +93,7 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>(8,4) SECDED の動作実験</h2>
+    <p>1 ビット誤りでは「シンドローム $\neq 0$ かつ全体パリティ $= 1$」となって自動訂正され、2 ビット誤りでは「シンドローム $\neq 0$ かつ全体パリティ $= 0$」となって誤訂正を防ぐ様子を確かめます。</p>
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">(8,4) SECDED 1ビット訂正 vs 2ビット検出テスト</span></div>
       <p class="lab-desc">1 ビットだけクリックした場合（自動訂正）と、続けてもう 1 ビットクリックした場合（2 ビット誤り検出）の違いを確認できます。</p>

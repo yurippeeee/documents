@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -45,7 +45,12 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>ディフィー・ヘルマン鍵交換（DH）</h2>
-    <p>Alice と Bob が公開パラメータ $p, g$ を共有します。Alice は自分の秘密 $a$ から $A = g^a \bmod p$ を公開し、Bob は秘密 $b$ から $B = g^b \bmod p$ を公開します。互いに相手から届いた値を自分の秘密でべき乗すると、両者の手元に同じ共有鍵 $S = g^{ab} \bmod p$ が得られます。</p>
+    <p>Alice と Bob が、公開パラメータとして大きな素数 $p$ と原始元 $g$（第3章）を共有します。Alice は秘密の整数 $a$ を選んで $A = g^a \bmod p$ を公開し、Bob は秘密の整数 $b$ を選んで $B = g^b \bmod p$ を公開します。互いに相手から届いた値を自分の秘密でべき乗すると、指数法則より両者の手元にまったく同じ共有鍵 $S$ が得られます。</p>
+    <div class="math-card">
+      <div class="mlabel">共有鍵が一致する仕組み</div>
+      $$B^a = (g^b)^a = g^{ab} = (g^a)^b = A^b \pmod p$$
+    </div>
+    <p>通信路を盗聴する第三者は $p, g, A, B$ をすべて見られますが、$A = g^a \bmod p$ から秘密 $a$ を逆算するには第3章の離散対数問題を解く必要があり、大きな素数 $p$ では計算量的に不可能です。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">DH 鍵交換シミュレータ</span></div>
@@ -61,12 +66,12 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>楕円曲線 — 点の足し算が作る群</h2>
-    <p>方程式 $y^2 = x^3 + ax + b$ の曲線上の点は、次の 2 ステップの加算ルールによって可換群（第2章）を成します。</p>
+    <p>方程式 $y^2 = x^3 + ax + b$（ただし曲線が尖ったり交差したりしない条件 $4a^3 + 27b^2 \neq 0$ を満たす）の上にある点に、垂直線の先に置いた仮想的な「無限遠点 $\mathcal{O}$」（足し算の単位元 0 の役割）を加えた集合は、次の 2 ステップの加算ルールによって可換群（第2章）を成します。</p>
     <ul class="key-list">
-      <li>曲線上の 2 点 $P, Q$ を結ぶ直線を引く（$P = Q$ のときは接線を引く）</li>
+      <li>曲線上の 2 点 $P, Q$ を結ぶ直線を引く（$P = Q$ のときは接線を引き、$P$ と $Q$ が $x$ 軸対称で直線が垂直になるときは $P + Q = \mathcal{O}$ とする）</li>
       <li>曲線との 3 つ目の交点 $-R$ を、$x$ 軸に関して上下反転させた点を $P + Q$ と定義する</li>
     </ul>
-    <p>基準点 $G$ を $k$ 回足した点 $Q = kG$ は繰り返し 2 倍算で高速に計算できますが、$Q$ と $G$ から $k$ を逆算する問題（ECDLP）は極めて困難です。</p>
+    <p>実際の暗号では、下の図のような連続曲線ではなく、第3章の有限体 $\mathrm{GF}(p)$ 上の離散的な点の集合に同じ代数公式を適用して誤差なく計算します。基準点 $G$ を $k$ 回足した点 $Q = kG$ は繰り返し 2 倍算で高速に求められますが、$Q$ と $G$ から整数 $k$ を逆算する問題（楕円曲線離散対数問題：ECDLP）は極めて困難です。</p>
 
     <figure class="vis">
       <div class="cmp-cap">同じ 128 ビット相当の安全性を満たす鍵長の比較</div>

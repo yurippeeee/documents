@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -46,6 +46,7 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>素数体 $\mathrm{GF}(p)$ と拡大体 $\mathrm{GF}(2^m)$ の対比</h2>
+    <p>第1〜3章で構成した素数体 $\mathrm{GF}(p)$ の仕組みをそのまま多項式へ移し替えると、要素数がちょうど $2^m$ 個の有限体（拡大体）$\mathrm{GF}(2^m)$ が得られます。両者の対応を並べて確認します。</p>
     <figure class="vis">
       <div class="cmp-cap">「割る相手」を素数から既約多項式へ取り替えた対応関係</div>
       <div class="cmp-grid">
@@ -72,10 +73,11 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>原始元 $\alpha$ のリング — 掛け算と割り算の回転表現</h2>
-    <p>原始多項式 $x^3 + x + 1$ を使って 3 ビットの体 $\mathrm{GF}(2^3)$ を作ります。根を $\alpha$ とおくと 0 以外の 7 個すべてが $\alpha^0, \alpha^1, \dots, \alpha^6$ で表せます。</p>
+    <p>具体例として、3 次の原始多項式 $P(x) = x^3 + x + 1$ を法とする 3 ビットの体 $\mathrm{GF}(2^3)$（要素数 $2^3 = 8$）を考えます。$P(\alpha) = \alpha^3 + \alpha + 1 = 0$ を満たす元（根）を $\alpha$ とおくと、$\mathrm{GF}(2)$ では足し算と引き算が同じなので $\alpha^3 = \alpha + 1$ という変換規則が得られます。</p>
+    <p>この規則を使って $\alpha$ のべき乗を順に計算すると、$\alpha^0 = 1$、$\alpha^1 = \alpha$、$\alpha^2 = \alpha^2$、$\alpha^3 = \alpha + 1$、$\alpha^4 = \alpha^2 + \alpha$、$\alpha^5 = \alpha^2 + \alpha + 1$、$\alpha^6 = \alpha^2 + 1$ と 0 以外の 7 個すべてが重複なく現れ、$\alpha^7 = 1$ で一周します。</p>
     <ul class="key-list">
-      <li>掛け算：指数を足す（リング上を時計回りに進める）</li>
-      <li>割り算：指数を引く（リング上を反時計回りに戻す）</li>
+      <li>掛け算 $\alpha^i \times \alpha^j = \alpha^{(i+j) \bmod 7}$：指数を足す（リング上を時計回りに進める）</li>
+      <li>割り算 $\alpha^i \div \alpha^j = \alpha^{(i-j) \bmod 7}$：指数を引く（リング上を反時計回りに戻す）</li>
     </ul>
 
     <div class="lab">
@@ -98,10 +100,10 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>AES の 1 バイト体 $\mathrm{GF}(2^8)$ と <code>xtime</code></h2>
-    <p>AES では、既約多項式 $x^8 + x^4 + x^3 + x + 1$（16進 <code>0x11B</code>）を法とする $\mathrm{GF}(2^8)$ を使います。あるバイトに $x$ を掛ける操作（<code>xtime</code>）は次の2手順で実装できます。</p>
+    <p>AES では、8 次の既約多項式 $x^8 + x^4 + x^3 + x + 1$（2 進 <code>100011011</code>、16 進 <code>0x11B</code>）を法とする $\mathrm{GF}(2^8)$ を使います。この世界では $x^8 + x^4 + x^3 + x + 1 = 0$ より $x^8 = x^4 + x^3 + x + 1$（16 進 <code>0x1B</code>）が成り立つため、あるバイトに $x$ を掛けて余りを取る操作（<code>xtime</code>）は次の 2 手順で実装できます。</p>
     <ul class="key-list">
-      <li>左に 1 ビットシフトする</li>
-      <li>最上位ビットが 1 ではみ出た場合だけ <code>0x1B</code> を XOR する</li>
+      <li>左に 1 ビットシフトする（多項式全体に $x$ を掛ける操作に相当）</li>
+      <li>元の最上位ビット（$x^7$ の係数）が 1 で $x^8$ の桁へはみ出た場合だけ、その $x^8$ を取り除いて代わりに <code>0x1B</code>（$x^4+x^3+x+1$）を XOR する</li>
     </ul>
 
     <aside class="callout">

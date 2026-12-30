@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230a">
+<link rel="stylesheet" href="assets/mist.css?v=20261230b">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -51,7 +51,7 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>シーザー暗号 — 文字盤の足し算 mod 26</h2>
-    <p>アルファベット A〜Z に 0〜25 の番号を振り、鍵 $k$ だけ時計回りにずらすのがシーザー暗号です。第1章の合同算術 $\bmod 26$ そのものですが、鍵の候補が 25 通りしかなく、文字の統計的な特徴もそのまま残ります。</p>
+    <p>アルファベット A〜Z に $0$〜$25$ の番号を振り、平文の文字番号 $m$ に鍵 $k$ を足して $c = (m + k) \bmod 26$ で暗号化し、$m = (c - k) \bmod 26$ で復号する方式がシーザー暗号です。第1章の合同算術 $\bmod 26$ そのものですが、鍵の候補が 25 通りしかなく、文字の統計的な特徴もそのまま残ります。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">回転するシーザー暗号円盤シミュレータ</span></div>
@@ -67,7 +67,7 @@
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>頻度分析 — 言語の統計的特徴</h2>
-    <p>英語の文章では E（約 12.7%）・T（約 9.1%）・A（約 8.2%）が多く出現します。1 文字を別の 1 文字へ置き換える単一換字暗号では、頻度分布の山がそのまま横移動するだけなので、標準頻度と重ね合わせることで鍵が特定できます。</p>
+    <p>英語の文章では E（約 12.7%）・T（約 9.1%）・A（約 8.2%）が多く出現します。同じ平文文字を常に同じ 1 つの暗号文文字へ置き換える方式を単一換字暗号と呼びます。シーザー暗号を含む単一換字暗号では、文字の出現頻度の分布がそのまま移動するだけで形が保たれるため、英語の標準頻度と重ね合わせることで鍵が特定できます。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">文字頻度グラフによる暗号解読</span></div>
@@ -82,13 +82,14 @@
 
   <section class="sec" id="s3">
     <h2><span class="sn">03</span>ワンタイムパッド — 数学的な完全秘匿</h2>
-    <p>次の 3 条件を満たす鍵 $K$ で XOR（$C = M \oplus K$）すると、暗号文 $C$ から平文 $M$ の情報を 1 ビットも得られないことが証明されています（シャノンの完全秘匿定理）。</p>
+    <p>次の 3 条件を満たす鍵 $K$ で平文 $M$ と XOR（暗号化 $C = M \oplus K$、復号 $M = C \oplus K$）すると、暗号文 $C$ から平文 $M$ の情報を 1 ビットも得られないことが証明されています（シャノンの完全秘匿定理）。</p>
     <ul class="key-list">
       <li>平文と同じ長さである</li>
-      <li>完全にランダムである</li>
+      <li>すべてのビット列が等しい確率で選ばれる真の乱数である</li>
       <li>二度と使い回さない</li>
     </ul>
-    <p>課題は「平文と同じ長さの真の乱数鍵を事前に安全に共有するコスト」であり、これを解決するために次章以降のストリーム暗号・AES・公開鍵暗号が登場します。</p>
+    <p>完全秘匿が成り立つ理由は、ある暗号文 $C$ を観測したとき、同じ長さのどんな平文候補 $M'$ に対しても $K' = C \oplus M'$ という鍵がただ 1 つ対応するためです。鍵が一様ランダムで使い回されない限り、すべての平文候補 $M'$ がまったく同じ確率で $C$ を生み得るため、暗号文 $C$ を見ても元の平文を絞り込めません。</p>
+    <p>実用上の課題は「平文と同じ長さの真の乱数鍵を事前に安全に共有するコスト」であり、これを解決するために次章以降のストリーム暗号・AES・公開鍵暗号が登場します。</p>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">画像 XOR で見るワンタイムパッド</span></div>
