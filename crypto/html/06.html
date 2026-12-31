@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -48,19 +48,42 @@
     <h2><span class="sn">01</span>ハミング距離と 3 方式の比較（3 ビット空間）</h2>
     <p>同じ長さの 2 つのビット列で、値が異なる桁の個数をハミング距離といいます（例：<code>000</code> と <code>011</code> の距離は 2）。送信に許されたビット列（符号語）どうしのハミング距離のうち最小の値を最小距離 $d_{\min}$ と呼びます。同じ 3 ビット空間（全 8 通り）の中で符号語を絞ると $d_{\min}$ が広がり、検出・訂正能力が変わります。</p>
 
-    <div class="sum-grid">
-      <div class="sum-card">
-        <b>対策なし（全 8 個・$d_{\min}=1$）</b>
-        <p><code>000, 001, …, 111</code>。1 ビット壊れるとすぐ別の符号語になるため、検出 0 bit・訂正 0 bit。</p>
-      </div>
-      <div class="sum-card">
-        <b>偶数パリティ（4 個・$d_{\min}=2$）</b>
-        <p><code>000, 011, 101, 110</code>。1 ビット壊れると符号語外へ出るため、検出 1 bit・訂正 0 bit。</p>
-      </div>
-      <div class="sum-card">
-        <b>3 回繰り返し（2 個・$d_{\min}=3$）</b>
-        <p><code>000, 111</code>。1 ビット壊れても元の符号語の方が近いため、検出 2 bit・訂正 1 bit。</p>
-      </div>
+    <div class="tbl-cap">3 ビット空間（全 8 通り）における 3 方式の比較</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr>
+            <th>方式</th>
+            <th>符号語</th>
+            <th class="c">$d_{\min}$</th>
+            <th class="c">検出</th>
+            <th class="c">訂正</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">対策なし</td>
+            <td><code>000</code>〜<code>111</code>（8 個）</td>
+            <td class="c">1</td>
+            <td class="c"><span class="mk-ng">0 bit</span></td>
+            <td class="c"><span class="mk-ng">0 bit</span></td>
+          </tr>
+          <tr>
+            <td class="k">偶数パリティ</td>
+            <td><code>000, 011, 101, 110</code>（4 個）</td>
+            <td class="c">2</td>
+            <td class="c"><span class="mk-ok">1 bit</span></td>
+            <td class="c"><span class="mk-ng">0 bit</span></td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k">3 回繰り返し</td>
+            <td><code>000, 111</code>（2 個）</td>
+            <td class="c">3</td>
+            <td class="c"><span class="mk-ok">2 bit</span></td>
+            <td class="c"><span class="mk-ok">1 bit</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 

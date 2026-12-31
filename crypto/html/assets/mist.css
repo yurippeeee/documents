@@ -361,26 +361,135 @@ code{
   margin-bottom:.45rem;
 }
 
-/* Tables (Body tier, flat hairline) */
+/* Tables (Body tier, flat booktabs hairline) */
+.tbl-cap{
+  font-size:var(--fs-body);
+  color:var(--muted);
+  margin:1.6rem 0 .45rem;
+}
+.tbl-cap + .tbl-wrap{margin-top:0}
 .tbl-wrap{
   margin:1.6rem 0;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
   border:0;
   border-top:1px solid var(--line-strong);
   border-bottom:1px solid var(--line-strong);
   border-radius:0;
   background:var(--surface);
 }
-table.dtbl{font-size:var(--fs-body)}
+table.dtbl{
+  width:100%;
+  border-collapse:collapse;
+  font-size:var(--fs-body);
+}
 table.dtbl th{
   background:transparent;
   font-family:var(--sans);
   font-size:var(--fs-body);
   font-weight:600;
   color:var(--ink);
+  padding:.65rem .75rem;
   border-bottom:1px solid var(--line-strong);
+  text-align:left;
+  line-height:1.45;
 }
-table.dtbl td{font-size:var(--fs-body);border-bottom:1px solid var(--line)}
-table.dtbl td code{background:transparent;border:0;padding:0;white-space:nowrap}
+table.dtbl td{
+  font-size:var(--fs-body);
+  padding:.65rem .75rem;
+  line-height:1.65;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+table.dtbl tbody tr:last-child td{border-bottom:0}
+table.dtbl td code{background:transparent;border:0;padding:0}
+table.dtbl .c{text-align:center;white-space:nowrap}
+table.dtbl .nw{white-space:nowrap}
+table.dtbl td.k{font-weight:600;color:var(--ink)}
+.tbl-sub{display:block;font-weight:400;color:var(--muted)}
+table.dtbl tr.row-focus{background:var(--surface-solid)}
+table.dtbl tr.row-focus td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.mk-ok{color:var(--accent);font-weight:600}
+.mk-ng{color:var(--rose);font-weight:600}
+.mk-na{color:var(--faint)}
+
+/* Side-by-side small Cayley / lookup tables (e.g. GF(2)) */
+.mini-tbls{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:1rem;
+  margin:1.4rem 0;
+}
+.mini-tbls .tbl-wrap{margin:0}
+.mini-tbl-head{
+  font-size:var(--fs-body);
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:.4rem;
+}
+
+/* Quiet vertical step flow (editorial hairline timeline) */
+.flow{
+  list-style:none;
+  margin:1.6rem 0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+}
+.flow-step{
+  position:relative;
+  display:grid;
+  grid-template-columns:2.4rem 1fr;
+  gap:0 .85rem;
+  padding:0 0 1.25rem;
+}
+.flow-step:last-child{padding-bottom:0}
+.flow-step::before{
+  content:"";
+  position:absolute;
+  left:1.15rem;
+  top:2.1rem;
+  bottom:.2rem;
+  width:1px;
+  background:var(--line-strong);
+}
+.flow-step:last-child::before{display:none}
+.flow-num{
+  width:2.3rem;
+  height:2.1rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:var(--fs-body);
+  letter-spacing:.06em;
+  color:var(--accent);
+  background:var(--surface);
+  border-radius:3px;
+}
+.flow-body{
+  background:var(--surface);
+  border-radius:4px;
+  padding:.85rem 1rem;
+}
+.flow-title{
+  font-weight:600;
+  font-size:var(--fs-body);
+  color:var(--ink);
+  margin:0 0 .3rem;
+}
+.flow-body p{
+  margin:0;
+  color:var(--muted);
+  line-height:1.75;
+}
+@media (max-width:560px){
+  table.dtbl th,table.dtbl td{padding:.55rem .55rem}
+  .flow-step{grid-template-columns:2rem 1fr;gap:0 .65rem}
+  .flow-step::before{left:.98rem}
+  .flow-num{width:2rem}
+}
 
 /* Responsive Euclidean algorithm steps (CH01 LAB 3) */
 .euc-list{

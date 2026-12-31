@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -78,20 +78,44 @@
     </ul>
     <p>結合法則 $(a \circ b) \circ c = a \circ (b \circ c)$ を前提として、1 種類の演算だけで元に戻せる構造を「群」、足し算と掛け算の 2 種類を合わせた構造を「環」と「体」に分類します。</p>
 
-    <div class="sum-grid">
-      <div class="sum-card">
-        <b>群（Group）</b>
-        <p>演算は 1 種類だけ（＋だけ、または ×だけ）。閉じていて単位元があり、すべての要素に逆元がある。</p>
-      </div>
-      <div class="sum-card">
-        <b>環（Ring）</b>
-        <p>使える演算は ＋・−・×（÷ は不可）。足し算では群だが、掛け算の逆元が揃わない。例：整数 $\mathbb{Z}$、mod 6。</p>
-      </div>
-      <div class="sum-card">
-        <b>体（Field）</b>
-        <p>使える演算は ＋・−・×・÷ すべて。足し算で群であり、0 以外の掛け算でも群になる。例：実数 $\mathbb{R}$、$\mathrm{GF}(p)$、$\mathrm{GF}(2^m)$。</p>
-      </div>
+    <div class="tbl-cap">群・環・体の比較（どこまで演算を元に戻せるか）</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr>
+            <th>構造</th>
+            <th class="c">＋−</th>
+            <th class="c">×</th>
+            <th class="c">÷</th>
+            <th>代表例</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k nw">群<span class="tbl-sub">Group</span></td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td class="c"><span class="mk-na">—</span></td>
+            <td class="c"><span class="mk-na">—</span></td>
+            <td>整数の加算、図形の回転（演算は 1 種類）</td>
+          </tr>
+          <tr>
+            <td class="k nw">環<span class="tbl-sub">Ring</span></td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td class="c"><span class="mk-ng">×</span></td>
+            <td>整数 $\mathbb{Z}$、$\bmod 6$</td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k nw">体<span class="tbl-sub">Field</span></td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td>実数 $\mathbb{R}$、$\mathrm{GF}(p)$、$\mathrm{GF}(2^m)$（0 以外）</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+    <p>足し算で群になり、0 以外の掛け算でも群になるとき、四則演算すべてが閉じる「体」になります。</p>
   </section>
 
   <section class="sec" id="s3">
@@ -119,11 +143,38 @@
 
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>最小の体 $\mathrm{GF}(2)$</h2>
-    <p>要素の個数が有限である体を、発見者エヴァリスト・ガロアにちなんで有限体（ガロア体：Galois Field）と呼び、要素数 $q$ の有限体を $\mathrm{GF}(q)$ と書きます。要素が <code>0</code> と <code>1</code> の 2 つだけの世界 $\mathrm{GF}(2)$ は最小の体になります。</p>
+    <p>要素の個数が有限である体を、発見者エヴァリスト・ガロアにちなんで有限体（ガロア体：Galois Field）と呼び、要素数 $q$ の有限体を $\mathrm{GF}(q)$ と書きます。要素が <code>0</code> と <code>1</code> の 2 つだけの世界 $\mathrm{GF}(2)$ は最小の体になり、足し算は XOR、掛け算は AND と一致します。</p>
+
+    <div class="mini-tbls">
+      <div>
+        <div class="mini-tbl-head">加算・減算（XOR / ⊕）</div>
+        <div class="tbl-wrap">
+          <table class="dtbl">
+            <thead><tr><th class="c">⊕</th><th class="c">0</th><th class="c">1</th></tr></thead>
+            <tbody>
+              <tr><td class="k c">0</td><td class="c">0</td><td class="c">1</td></tr>
+              <tr><td class="k c">1</td><td class="c">1</td><td class="c"><span class="mk-ok">0</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="mini-tbl-head">乗算（AND / &amp;）</div>
+        <div class="tbl-wrap">
+          <table class="dtbl">
+            <thead><tr><th class="c">×</th><th class="c">0</th><th class="c">1</th></tr></thead>
+            <tbody>
+              <tr><td class="k c">0</td><td class="c">0</td><td class="c">0</td></tr>
+              <tr><td class="k c">1</td><td class="c">0</td><td class="c"><span class="mk-ok">1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <ul class="key-list">
-      <li>足し算・引き算 ＝ XOR（$\oplus$）：$1 + 1 = 0$ のため $-1 = 1$ となり、加算と減算が一致する</li>
-      <li>掛け算 ＝ AND（&amp;）：$1 \times 1 = 1$、それ以外はすべて 0</li>
-      <li>割り算：0 以外の要素は 1 だけであり、$1 \times 1 = 1$ なので自動的に体になる</li>
+      <li>$1 + 1 = 0$ のため $-1 = 1$ となり、加算と減算が一致する</li>
+      <li>0 以外の要素は 1 だけで $1 \times 1 = 1$ なので、自動的に割り算も閉じる</li>
     </ul>
     <p>次章では、素数 $p$ を法とする有限体 $\mathrm{GF}(p)$ の性質と、べき乗の周期から導かれる定理を扱います。</p>
   </section>

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -45,7 +45,42 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>ディフィー・ヘルマン鍵交換（DH）</h2>
-    <p>Alice と Bob が、公開パラメータとして大きな素数 $p$ と原始元 $g$（第3章）を共有します。Alice は秘密の整数 $a$ を選んで $A = g^a \bmod p$ を公開し、Bob は秘密の整数 $b$ を選んで $B = g^b \bmod p$ を公開します。互いに相手から届いた値を自分の秘密でべき乗すると、指数法則より両者の手元にまったく同じ共有鍵 $S$ が得られます。</p>
+    <p>Alice と Bob が、公開パラメータとして大きな素数 $p$ と原始元 $g$（第3章）を共有したうえで、次の手順で同じ共有鍵 $S$ を作り出します。</p>
+
+    <div class="tbl-cap">ディフィー・ヘルマン鍵交換の手順（公開通信路を通るのは $p, g, A, B$ のみ）</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr>
+            <th>段階</th>
+            <th>Alice（手元）</th>
+            <th class="c">公開通信路</th>
+            <th>Bob（手元）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">1. 秘密を選ぶ</td>
+            <td>秘密 $a$ を生成</td>
+            <td class="c">素数 $p$、原始元 $g$</td>
+            <td>秘密 $b$ を生成</td>
+          </tr>
+          <tr>
+            <td class="k">2. 公開値を交換</td>
+            <td>$A = g^a \bmod p$</td>
+            <td class="c">$A \rightarrow$ ／ $\leftarrow B$</td>
+            <td>$B = g^b \bmod p$</td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k">3. 共有鍵を計算</td>
+            <td>$S = B^a \bmod p$</td>
+            <td class="c"><span class="mk-na">（送らない）</span></td>
+            <td>$S = A^b \bmod p$</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <div class="math-card">
       <div class="mlabel">共有鍵が一致する仕組み</div>
       $$B^a = (g^b)^a = g^{ab} = (g^a)^b = A^b \pmod p$$
@@ -73,19 +108,39 @@
     </ul>
     <p>実際の暗号では、下の図のような連続曲線ではなく、第3章の有限体 $\mathrm{GF}(p)$ 上の離散的な点の集合に同じ代数公式を適用して誤差なく計算します。基準点 $G$ を $k$ 回足した点 $Q = kG$ は繰り返し 2 倍算で高速に求められますが、$Q$ と $G$ から整数 $k$ を逆算する問題（楕円曲線離散対数問題：ECDLP）は極めて困難です。</p>
 
-    <figure class="vis">
-      <div class="cmp-cap">同じ 128 ビット相当の安全性を満たす鍵長の比較</div>
-      <div class="cmp-grid">
-        <div class="cmp-card">
-          <div class="cmp-head">RSA（3072 bit）</div>
-          <p class="cmp-text">約 925 桁の整数を扱うため、通信量も計算量も大きい。</p>
-        </div>
-        <div class="cmp-card cmp-focus">
-          <div class="cmp-head">楕円曲線暗号（256 bit）</div>
-          <p class="cmp-text">RSA の 1/12 の鍵長で同等の強度を得られるため、HTTPS（TLS 1.3）や組込み機器の主流になっている。</p>
-        </div>
-      </div>
-    </figure>
+    <div class="tbl-cap">同等の安全性を満たす鍵長の比較（RSA vs 楕円曲線暗号）</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr>
+            <th>安全水準</th>
+            <th class="c">RSA</th>
+            <th class="c">ECC</th>
+            <th class="c">比率</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">112 bit 相当</td>
+            <td class="c">2048 bit</td>
+            <td class="c"><span class="mk-ok">224 bit</span></td>
+            <td class="c">1 / 9</td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k">128 bit 相当<span class="tbl-sub">現行標準</span></td>
+            <td class="c">3072 bit</td>
+            <td class="c"><span class="mk-ok">256 bit</span></td>
+            <td class="c">1 / 12</td>
+          </tr>
+          <tr>
+            <td class="k">256 bit 相当</td>
+            <td class="c">15360 bit</td>
+            <td class="c"><span class="mk-ok">512 bit</span></td>
+            <td class="c">1 / 30</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">楕円曲線「点の足し算 P + Q」ラボ</span></div>

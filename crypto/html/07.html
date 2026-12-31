@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -46,20 +46,29 @@
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>送信から誤り特定までの流れ</h2>
     <p>$k$ ビットの情報語を、検査ビットを足して $n$ ビットの符号語へ伸ばす線形符号を $(n, k)$ 線形符号と呼びます。演算はすべて $\mathrm{GF}(2)$ 上（足し算＝XOR、掛け算＝AND）で行い、次の 3 つの要素で構成されます（右肩の $T$ は行ベクトルを列ベクトルへ転置する記号です）。</p>
-    <div class="sum-grid">
-      <div class="sum-card">
-        <b>生成行列 $G$（$k \times n$ 行列）</b>
-        <p>$k$ ビットの情報語 $u$ に掛け、検査ビットを付けた $n$ ビットの符号語 $c = uG$ を作る。</p>
-      </div>
-      <div class="sum-card">
-        <b>通信路の誤り $e$（$n$ ビット）</b>
-        <p>反転した桁だけ 1 の誤りベクトル $e$ が足され、受信語は $r = c \oplus e$ となる。誤りがなければ $e = 0$。</p>
-      </div>
-      <div class="sum-card">
-        <b>検査行列 $H$ とシンドローム $s$</b>
-        <p>$(n-k) \times n$ 行列 $H$ を正しい符号語すべてで $H c^T = 0$ となるよう設計する。行列積の分配則より $s = H r^T = H c^T \oplus H e^T = H e^T$ となり、元データ $c$ が消えて誤り $e$ の情報だけが残る。</p>
-      </div>
-    </div>
+    <ol class="flow">
+      <li class="flow-step">
+        <span class="flow-num">01</span>
+        <div class="flow-body">
+          <div class="flow-title">符号化：生成行列 $G$（$k \times n$ 行列）</div>
+          <p>$k$ ビットの情報語 $u$ に掛け、検査ビットを付けた $n$ ビットの符号語 $c = uG$ を作る。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">02</span>
+        <div class="flow-body">
+          <div class="flow-title">通信路：誤りベクトル $e$（$n$ ビット）の混入</div>
+          <p>反転した桁だけ 1 の誤りベクトル $e$ が足され、受信語は $r = c \oplus e$ となる（誤りがなければ $e = 0$）。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">03</span>
+        <div class="flow-body">
+          <div class="flow-title">検査：検査行列 $H$ とシンドローム $s$</div>
+          <p>正しい符号語すべてで $H c^T = 0$ となる $(n-k) \times n$ 行列 $H$ を掛ける。分配則より $s = H r^T = H c^T \oplus H e^T = H e^T$ となり、元データ $c$ が消えて誤り $e$ の情報だけが残る。</p>
+        </div>
+      </li>
+    </ol>
     <p>たとえば検査ビットを $p_1 = u_1 \oplus u_2 \oplus u_4$ と定義しておけば、両辺に $p_1$ を XOR して $u_1 \oplus u_2 \oplus u_4 \oplus p_1 = 0$ となります（$\mathrm{GF}(2)$ では $p_1 \oplus p_1 = 0$ のため）。この 0 になる検査式を各行に並べたものが検査行列 $H$ です。</p>
   </section>
 

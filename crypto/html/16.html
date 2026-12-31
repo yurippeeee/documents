@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -52,39 +52,75 @@
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>共通鍵暗号（AES）と公開鍵暗号（RSA）の役割分担</h2>
     <p>共通鍵暗号と公開鍵暗号にはそれぞれ得意分野と制約があるため、実際の通信では両方を組み合わせて使います。</p>
-    <figure class="vis">
-      <div class="cmp-cap">実務（HTTPS など）では両方をハイブリッド併用する</div>
-      <div class="cmp-grid">
-        <div class="cmp-card">
-          <div class="cmp-head">共通鍵暗号（AES・14章）</div>
-          <ul class="key-list" style="margin-top:0">
-            <li>暗号化も復号も同じ 1 本の鍵を使う</li>
-            <li>処理が非常に高速（数 GB/秒）</li>
-            <li>事前の鍵配送が課題</li>
-          </ul>
-        </div>
-        <div class="cmp-card cmp-focus">
-          <div class="cmp-head">公開鍵暗号（RSA・本章）</div>
-          <ul class="key-list" style="margin-top:0">
-            <li>公開鍵と秘密鍵のペアを使う</li>
-            <li>初対面の相手にも安全に鍵を渡せる</li>
-            <li>計算が重いため、AES 鍵の交換や署名に使う</li>
-          </ul>
-        </div>
-      </div>
-      <figcaption>まず公開鍵暗号でセッション用の AES 鍵を安全に共有し、本文データはその AES 鍵で高速に暗号化します。</figcaption>
-    </figure>
+    <div class="tbl-cap">共通鍵暗号（AES）と公開鍵暗号（RSA）の比較</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr>
+            <th class="nw">観点</th>
+            <th>共通鍵（AES）</th>
+            <th>公開鍵（RSA）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k nw">鍵</td>
+            <td>暗号化・復号とも同じ 1 本</td>
+            <td>公開鍵と秘密鍵のペア</td>
+          </tr>
+          <tr>
+            <td class="k nw">速度</td>
+            <td><span class="mk-ok">非常に高速</span>（数 GB/秒）</td>
+            <td>重い（べき乗剰余）</td>
+          </tr>
+          <tr>
+            <td class="k nw">配布</td>
+            <td>事前の安全な共有が必要</td>
+            <td><span class="mk-ok">初対面でも安全に渡せる</span></td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k nw">役割</td>
+            <td>本文データの高速暗号化</td>
+            <td>AES 鍵の共有・署名</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>RSA の鍵生成・暗号化・復号の手順</h2>
     <p>第1章（拡張ユークリッドの互除法）と第15章（オイラーの定理・素数判定・繰り返し二乗法）を組み合わせ、次の 4 手順で鍵生成と送受信を行います。</p>
-    <ul class="key-list">
-      <li>鍵の準備：異なる大きな素数 $p, q$ を選び、公開する法 $n = pq$ と秘密の値 $\varphi(n) = (p - 1)(q - 1)$ を計算する</li>
-      <li>公開指数と秘密指数：$\varphi(n)$ と互いに素な整数 $e$ を選び、拡張ユークリッドの互除法で $e d \equiv 1 \pmod{\varphi(n)}$ を満たす逆元 $d$ を求める（すなわち、ある整数 $k$ を用いて $e d = 1 + k\,\varphi(n)$ と書ける）</li>
-      <li>鍵の配布：$(n, e)$ を公開鍵として公開し、$d$（および $p, q, \varphi(n)$）を秘密鍵として手元に秘匿する</li>
-      <li>暗号化と復号：平文 $M$（$0 \le M < n$）に対し、暗号文を $C = M^e \bmod n$、復号を $C^d \bmod n$ で計算する</li>
-    </ul>
+    <ol class="flow">
+      <li class="flow-step">
+        <span class="flow-num">01</span>
+        <div class="flow-body">
+          <div class="flow-title">鍵の準備</div>
+          <p>異なる大きな素数 $p, q$ を選び、公開する法 $n = pq$ と秘密の値 $\varphi(n) = (p - 1)(q - 1)$ を計算する。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">02</span>
+        <div class="flow-body">
+          <div class="flow-title">公開指数 $e$ と秘密指数 $d$</div>
+          <p>$\varphi(n)$ と互いに素な $e$ を選び、拡張ユークリッドの互除法で $e d \equiv 1 \pmod{\varphi(n)}$ を満たす逆元 $d$ を求める（すなわち、ある整数 $k$ を用いて $e d = 1 + k\,\varphi(n)$ と書ける）。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">03</span>
+        <div class="flow-body">
+          <div class="flow-title">鍵の配布</div>
+          <p>$(n, e)$ を公開鍵として公開し、$d$（および $p, q, \varphi(n)$）を秘密鍵として手元に秘匿する。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">04</span>
+        <div class="flow-body">
+          <div class="flow-title">暗号化と復号</div>
+          <p>平文 $M$（$0 \le M < n$）に対し、暗号化を $C = M^e \bmod n$、復号を $C^d \bmod n$ で計算する。</p>
+        </div>
+      </li>
+    </ol>
     <div class="math-card">
       <div class="mlabel">RSA の暗号化・復号と正しさの根拠</div>
       $$\begin{aligned}

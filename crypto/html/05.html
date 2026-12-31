@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -46,35 +46,47 @@
 
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>素数体 $\mathrm{GF}(p)$ と拡大体 $\mathrm{GF}(2^m)$ の対比</h2>
-    <p>第1〜3章で構成した素数体 $\mathrm{GF}(p)$ の仕組みをそのまま多項式へ移し替えると、要素数がちょうど $2^m$ 個の有限体（拡大体）$\mathrm{GF}(2^m)$ が得られます。両者の対応を並べて確認します。</p>
-    <figure class="vis">
-      <div class="cmp-cap">「割る相手」を素数から既約多項式へ取り替えた対応関係</div>
-      <div class="cmp-grid">
-        <div class="cmp-card">
-          <div class="cmp-head">第3章：素数体 GF(p)</div>
-          <ul class="key-list" style="margin-top:0">
-            <li>対象：整数</li>
-            <li>法：素数 $p$（それ以上割れない数）</li>
-            <li>余り：$0 \sim p-1$ の $p$ 個</li>
-          </ul>
-        </div>
-        <div class="cmp-card cmp-focus">
-          <div class="cmp-head">第5章：拡大体 GF(2^m)</div>
-          <ul class="key-list" style="margin-top:0">
-            <li>対象：GF(2) 多項式（ビット列）</li>
-            <li>法：$m$ 次の既約多項式（割れない式）</li>
-            <li>余り：$m$ ビット列すべて $2^m$ 個</li>
-          </ul>
-        </div>
-      </div>
-      <figcaption>$m = 8$ にすれば <code>0x00</code>〜<code>0xFF</code> の 256 バイトがそのまま体になり、QR コード（RS 符号）や AES 暗号で使えます。</figcaption>
-    </figure>
+    <p>第1〜3章で構成した素数体 $\mathrm{GF}(p)$ の仕組みをそのまま多項式へ移し替えると、要素数がちょうど $2^m$ 個の有限体（拡大体）$\mathrm{GF}(2^m)$ が得られます。</p>
+
+    <div class="tbl-cap">素数体 $\mathrm{GF}(p)$ と拡大体 $\mathrm{GF}(2^m)$ の対応表</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr><th class="nw">観点</th><th>素数体 $\mathrm{GF}(p)$</th><th>拡大体 $\mathrm{GF}(2^m)$</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="k nw">対象</td><td>整数</td><td>$\mathrm{GF}(2)$ 多項式（ビット列）</td></tr>
+          <tr><td class="k nw">法</td><td>素数 $p$</td><td>$m$ 次の既約多項式</td></tr>
+          <tr><td class="k nw">要素</td><td>$0 \sim p-1$（$p$ 個）</td><td>$m$ ビット列（$2^m$ 個）</td></tr>
+          <tr class="row-focus"><td class="k nw">応用</td><td>RSA・DH・楕円曲線</td><td>AES・QR（RS 符号）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>$m = 8$ にすると <code>0x00</code>〜<code>0xFF</code> の 256 バイトがそのまま体になり、1 バイト単位の暗号・誤り訂正で使えます。</p>
   </section>
 
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>原始元 $\alpha$ のリング — 掛け算と割り算の回転表現</h2>
-    <p>具体例として、3 次の原始多項式 $P(x) = x^3 + x + 1$ を法とする 3 ビットの体 $\mathrm{GF}(2^3)$（要素数 $2^3 = 8$）を考えます。$P(\alpha) = \alpha^3 + \alpha + 1 = 0$ を満たす元（根）を $\alpha$ とおくと、$\mathrm{GF}(2)$ では足し算と引き算が同じなので $\alpha^3 = \alpha + 1$ という変換規則が得られます。</p>
-    <p>この規則を使って $\alpha$ のべき乗を順に計算すると、$\alpha^0 = 1$、$\alpha^1 = \alpha$、$\alpha^2 = \alpha^2$、$\alpha^3 = \alpha + 1$、$\alpha^4 = \alpha^2 + \alpha$、$\alpha^5 = \alpha^2 + \alpha + 1$、$\alpha^6 = \alpha^2 + 1$ と 0 以外の 7 個すべてが重複なく現れ、$\alpha^7 = 1$ で一周します。</p>
+    <p>具体例として、3 次の原始多項式 $P(x) = x^3 + x + 1$ を法とする 3 ビットの体 $\mathrm{GF}(2^3)$（要素数 $2^3 = 8$）を考えます。$P(\alpha) = \alpha^3 + \alpha + 1 = 0$ を満たす根を $\alpha$ とおくと、$\alpha^3 = \alpha + 1$ より 0 以外の 7 個すべてが $\alpha$ のべき乗で表せます。</p>
+
+    <div class="tbl-cap">$\mathrm{GF}(2^3)$（法 $x^3 + x + 1$）の指数・多項式・3 ビット対応表</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr><th class="c">指数</th><th>多項式表現</th><th class="c">3ビット</th><th class="c">変換メモ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="k c">$\alpha^0$</td><td>$1$</td><td class="c"><code>001</code></td><td class="c">単位元</td></tr>
+          <tr><td class="k c">$\alpha^1$</td><td>$\alpha$</td><td class="c"><code>010</code></td><td class="c">—</td></tr>
+          <tr><td class="k c">$\alpha^2$</td><td>$\alpha^2$</td><td class="c"><code>100</code></td><td class="c">—</td></tr>
+          <tr class="row-focus"><td class="k c">$\alpha^3$</td><td>$\alpha + 1$</td><td class="c"><code>011</code></td><td class="c">$\alpha^3 = \alpha + 1$</td></tr>
+          <tr><td class="k c">$\alpha^4$</td><td>$\alpha^2 + \alpha$</td><td class="c"><code>110</code></td><td class="c">$\alpha \cdot \alpha^3$</td></tr>
+          <tr><td class="k c">$\alpha^5$</td><td>$\alpha^2 + \alpha + 1$</td><td class="c"><code>111</code></td><td class="c">$\alpha^3 + \alpha^2$</td></tr>
+          <tr><td class="k c">$\alpha^6$</td><td>$\alpha^2 + 1$</td><td class="c"><code>101</code></td><td class="c">次で $\alpha^7 = 1$</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <ul class="key-list">
       <li>掛け算 $\alpha^i \times \alpha^j = \alpha^{(i+j) \bmod 7}$：指数を足す（リング上を時計回りに進める）</li>
       <li>割り算 $\alpha^i \div \alpha^j = \alpha^{(i-j) \bmod 7}$：指数を引く（リング上を反時計回りに戻す）</li>

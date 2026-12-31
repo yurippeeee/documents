@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -46,12 +46,36 @@
   <section class="sec" id="s1">
     <h2><span class="sn">01</span>AES の 1 ラウンドを構成する 4 つの変換</h2>
     <p>安全なブロック暗号は、鍵と暗号文の関係を複雑にする「混乱（confusion）」と、平文 1 ビットの変化を暗号文全体へ広げる「拡散（diffusion）」の 2 原則で設計されます。AES-128 では 128 ビット（16 バイト）の平文ブロックを $4 \times 4$ のバイト行列（State）に並べ、次の 4 つの可逆な変換を 1 ラウンドとして 10 ラウンド繰り返します（最終ラウンドのみ MixColumns を省略します）。</p>
-    <div class="sum-grid">
-      <div class="sum-card"><b>SubBytes（混乱）</b><p>各バイトを $\mathrm{GF}(2^8)$ の逆元＋アフィン変換（S-Box）で置き換え、非線形性を与える。</p></div>
-      <div class="sum-card"><b>ShiftRows（横の拡散）</b><p>行ごとに 0, 1, 2, 3 マス左へシフトし、各列のバイトを別の列へ散らす。</p></div>
-      <div class="sum-card"><b>MixColumns（縦の拡散）</b><p>各列に $\mathrm{GF}(2^8)$ 上の行列を掛け、1 バイトの変化を列全体 4 バイトへ波及させる。</p></div>
-      <div class="sum-card"><b>AddRoundKey（鍵混合）</b><p>16 バイトのラウンド鍵を XOR し、秘密鍵の情報を行列へ混ぜ込む。</p></div>
-    </div>
+    <ol class="flow">
+      <li class="flow-step">
+        <span class="flow-num">01</span>
+        <div class="flow-body">
+          <div class="flow-title">SubBytes（混乱）</div>
+          <p>各バイトを $\mathrm{GF}(2^8)$ の逆元＋アフィン変換（S-Box）で置き換え、非線形性を与える。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">02</span>
+        <div class="flow-body">
+          <div class="flow-title">ShiftRows（横の拡散）</div>
+          <p>行ごとに 0, 1, 2, 3 マス左へシフトし、各列のバイトを別の列へ散らす。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">03</span>
+        <div class="flow-body">
+          <div class="flow-title">MixColumns（縦の拡散）</div>
+          <p>各列に $\mathrm{GF}(2^8)$ 上の行列を掛け、1 バイトの変化を列全体 4 バイトへ波及させる（最終ラウンドは省略）。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">04</span>
+        <div class="flow-body">
+          <div class="flow-title">AddRoundKey（鍵混合）</div>
+          <p>16 バイトのラウンド鍵を XOR し、秘密鍵の情報を行列へ混ぜ込む。</p>
+        </div>
+      </li>
+    </ol>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 1</span><span class="lab-title">AES 4×4 State 変換ステップ実行ラボ</span></div>
@@ -71,11 +95,45 @@
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>長いデータの暗号化：ECB vs CBC / CTR モード</h2>
     <p>AES 単体は 16 バイトの固定ブロックしか暗号化できません。長い平文を 16 バイトのブロック $P_1, P_2, \dots$ に分割してつなぐ方式を利用モードと呼びます。</p>
-    <ul class="key-list">
-      <li>ECB モード：ブロックごとに独立して $C_i = E_K(P_i)$ と暗号化するため、同じ内容のブロックが同じ暗号文になり、画像の輪郭が透けて見える</li>
-      <li>CBC モード：1 つ前の暗号ブロックを XOR してから暗号化する（$C_i = E_K(P_i \oplus C_{i-1})$、先頭にはランダムな初期ベクトル IV を用いる）。前のブロックに連鎖するため、同じ平文でも異なる暗号文になる</li>
-      <li>CTR / GCM モード：カウンタ値を暗号化して鍵ストリームを作り平文と XOR する。GCM は暗号化と同時に改ざん検知を行う認証付き暗号（AEAD）として HTTPS で標準的に使われる</li>
-    </ul>
+    <div class="tbl-cap">ブロック暗号の利用モード比較</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr>
+            <th>モード</th>
+            <th>暗号化の仕組み</th>
+            <th class="c">連鎖</th>
+            <th class="c">認証</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k nw">ECB</td>
+            <td>ブロック独立：$C_i = E_K(P_i)$（輪郭が透ける）</td>
+            <td class="c"><span class="mk-ng">×</span></td>
+            <td class="c"><span class="mk-ng">×</span></td>
+          </tr>
+          <tr>
+            <td class="k nw">CBC</td>
+            <td>前ブロックと連鎖：$C_i = E_K(P_i \oplus C_{i-1})$（先頭は IV）</td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td class="c"><span class="mk-ng">×</span></td>
+          </tr>
+          <tr>
+            <td class="k nw">CTR</td>
+            <td>カウンタ値を暗号化して平文と XOR（並列処理可）</td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td class="c"><span class="mk-ng">×</span></td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k nw">GCM</td>
+            <td>CTR ＋ 認証タグ（AEAD：HTTPS の標準）</td>
+            <td class="c"><span class="mk-ok">○</span></td>
+            <td class="c"><span class="mk-ok">○</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 2</span><span class="lab-title">画像による比較：ECB モード vs CBC モード</span></div>

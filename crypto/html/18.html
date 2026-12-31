@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -109,12 +109,36 @@
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>HTTPS 通信における全 18 章の連携</h2>
     <p>ブラウザで HTTPS のページを開くとき、ここまで学んだ全 18 章の技術が次の 4 段階で連携して動作します。</p>
-    <div class="sum-grid">
-      <div class="sum-card"><b>1. サーバー確認</b><p>デジタル署名＋ハッシュ（CH 15, 16, 18）</p></div>
-      <div class="sum-card"><b>2. 共通鍵の共有</b><p>楕円曲線 DH 鍵交換（CH 01–03, 17）</p></div>
-      <div class="sum-card"><b>3. 本文の高速暗号化</b><p>AES-GCM と $\mathrm{GF}(2^8)$（CH 04–05, 14, 18）</p></div>
-      <div class="sum-card"><b>4. 物理・回線層の送信</b><p>CRC と誤り訂正符号（CH 06–11）</p></div>
-    </div>
+    <ol class="flow">
+      <li class="flow-step">
+        <span class="flow-num">01</span>
+        <div class="flow-body">
+          <div class="flow-title">サーバーの本人確認</div>
+          <p>デジタル署名とハッシュで証明書の正当性を検証する（CH 15, 16, 18）。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">02</span>
+        <div class="flow-body">
+          <div class="flow-title">一時的な共通鍵の共有</div>
+          <p>楕円曲線 DH 鍵交換で盗聴者に知られず共通鍵を作る（CH 01–03, 17）。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">03</span>
+        <div class="flow-body">
+          <div class="flow-title">本文の高速暗号化と改ざん検知</div>
+          <p>AES-GCM と拡大体 $\mathrm{GF}(2^8)$ で通信内容を保護する（CH 04–05, 14, 18）。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">04</span>
+        <div class="flow-body">
+          <div class="flow-title">物理・回線層での送信</div>
+          <p>CRC や誤り訂正符号で通信ノイズを検出・修復しながら届ける（CH 06–11）。</p>
+        </div>
+      </li>
+    </ol>
     <p>第1章の合同算術（mod）と有限体（ガロア体）を土台として、誤り訂正符号と現代暗号が一本の体系としてつながります。</p>
   </section>
 

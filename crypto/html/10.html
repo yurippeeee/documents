@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -68,20 +68,29 @@
   <section class="sec" id="s2">
     <h2><span class="sn">02</span>複数ビットを同時に特定する復号の 3 ステップ</h2>
     <p>ここでは 2 ビット訂正（$t = 2$）の $(15, 7)$ BCH 符号を例に、壊れた 2 箇所のビット位置 $i, j$（誤り位置の表現を $X_1 = \alpha^i,\; X_2 = \alpha^j$ とおきます）を特定する手順を確認します。受信語は $r(x) = c(x) + e(x)$ であり、正しい符号語では $c(\alpha) = c(\alpha^3) = 0$ なので、$r(x)$ に根を代入すると符号語 $c(x)$ が消えて誤り $e(x)$ の情報だけが残ります。</p>
-    <div class="sum-grid">
-      <div class="sum-card">
-        <b>シンドローム計算</b>
-        <p>$S_1 = r(\alpha) = X_1 + X_2$、$S_3 = r(\alpha^3) = X_1^3 + X_2^3$ を計算し、壊れた位置の和と 3 乗和を取り出す。</p>
-      </div>
-      <div class="sum-card">
-        <b>誤り位置多項式 $\sigma(z)$</b>
-        <p>$(1 + X_1 z)(1 + X_2 z) = 1 + (X_1 + X_2)z + (X_1 X_2)z^2 = 1 + \sigma_1 z + \sigma_2 z^2$ の係数 $\sigma_1, \sigma_2$ を $S_1, S_3$ から求める。この式は $z = X_1^{-1}, X_2^{-1}$ で 0 になる。</p>
-      </div>
-      <div class="sum-card">
-        <b>チェン探索と反転</b>
-        <p>全位置 $j = 0 \dots 14$ について $z = \alpha^{-j}$ を順に代入し、$\sigma(\alpha^{-j}) = 0$ になった桁 $j$ を反転して修復する。</p>
-      </div>
-    </div>
+    <ol class="flow">
+      <li class="flow-step">
+        <span class="flow-num">01</span>
+        <div class="flow-body">
+          <div class="flow-title">シンドローム計算</div>
+          <p>$S_1 = r(\alpha) = X_1 + X_2$、$S_3 = r(\alpha^3) = X_1^3 + X_2^3$ を計算し、壊れた位置の和と 3 乗和を取り出す。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">02</span>
+        <div class="flow-body">
+          <div class="flow-title">誤り位置多項式 $\sigma(z)$ の構成</div>
+          <p>$(1 + X_1 z)(1 + X_2 z) = 1 + (X_1 + X_2)z + (X_1 X_2)z^2 = 1 + \sigma_1 z + \sigma_2 z^2$ の係数 $\sigma_1, \sigma_2$ を $S_1, S_3$ から求める（根は $z = X_1^{-1}, X_2^{-1}$）。</p>
+        </div>
+      </li>
+      <li class="flow-step">
+        <span class="flow-num">03</span>
+        <div class="flow-body">
+          <div class="flow-title">チェン探索とビット反転</div>
+          <p>全位置 $j = 0 \dots 14$ について $z = \alpha^{-j}$ を順に代入し、$\sigma(\alpha^{-j}) = 0$ になった桁 $j$ を反転して修復する。</p>
+        </div>
+      </li>
+    </ol>
     <p>2 ビット誤りなら 2 次方程式、一般に $t$ ビット誤りなら $t$ 次の誤り位置多項式（バーレカンプ・マッセイ法などで構成）を解くことで、壊れたすべての位置を同時に特定できます。</p>
   </section>
 

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -109,10 +109,44 @@
 
   <section class="sec" id="s4">
     <h2><span class="sn">04</span>第 II 部のまとめ</h2>
-    <div class="sum-grid">
-      <div class="sum-card"><b>ハミング符号（08）</b><p>高速な 1 ビット訂正＋2 ビット検出。サーバー ECC メモリの標準。</p></div>
-      <div class="sum-card"><b>CRC（09）</b><p>軽量でバースト誤りに強い誤り検出。Ethernet・USB・ZIP の標準。</p></div>
-      <div class="sum-card"><b>BCH / RS 符号（10–11）</b><p>複数誤り・バースト誤りの訂正。SSD・QR コード・CD・宇宙通信で採用。</p></div>
+    <div class="tbl-cap">誤り検出・訂正方式の比較</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr>
+            <th>方式（章）</th>
+            <th class="c">処理単位</th>
+            <th>得意な誤り・役割</th>
+            <th>主な用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k">ハミング / SECDED（08）</td>
+            <td class="c">1 bit</td>
+            <td>高速な 1 bit 訂正＋2 bit 検出</td>
+            <td>サーバー ECC メモリ</td>
+          </tr>
+          <tr>
+            <td class="k">CRC（09）</td>
+            <td class="c">1 bit</td>
+            <td>軽量な誤り検出（バースト検出に強い）</td>
+            <td>Ethernet, USB, ZIP, PNG</td>
+          </tr>
+          <tr>
+            <td class="k">BCH 符号（10）</td>
+            <td class="c">1 bit</td>
+            <td>任意の複数ビット誤りの同時訂正</td>
+            <td>SSD（NAND フラッシュ）</td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k">RS 符号（11）</td>
+            <td class="c">1 byte</td>
+            <td>連続傷（バースト誤り）・消失の訂正</td>
+            <td>QR コード, CD/BD, 宇宙通信</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
     <p>次章からは第 III 部「暗号」に進みます。第 I 部で作った $\mathrm{GF}(2^8)$ と合同算術が、秘密の保護と認証の基盤として再び登場します。</p>
   </section>

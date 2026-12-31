@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261230a">
-<link rel="stylesheet" href="assets/mist.css?v=20261230b">
+<link rel="stylesheet" href="assets/mist.css?v=20270101a">
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -67,28 +67,41 @@
     <p>通常の $(7, 4)$ ハミング符号は最小距離 $d_{\min} = 3$ なので、2 箇所同時に壊れるとシンドロームが別の 1 箇所を指して誤訂正してしまいます。そこで、符号語全体の 1 の個数が偶数になるように全体パリティを 1 ビット追加した $(8, 4)$ 拡張ハミング符号（SECDED：Single Error Correction, Double Error Detection）を構成します。</p>
     <p>すべての符号語で 1 の個数が偶数になると、異なる 2 つの符号語の差も必ず偶数ビットになるため、最小距離は $d_{\min} = 3$ から $4$ へ上がります。同じ 2 ビット同時誤りに対する振る舞いを比較します。</p>
 
-    <figure class="vis">
-      <div class="cmp-cap">同じ 2 ビット同時誤りに対する振る舞いの比較</div>
-      <div class="cmp-grid">
-        <div class="cmp-card">
-          <div class="cmp-head">(7,4) 通常ハミング（$d_{\min} = 3$）</div>
-          <ul class="key-list" style="margin-top:0">
-            <li>シンドローム $\neq 0$ が出る</li>
-            <li>1 ビット誤りと区別できない</li>
-            <li style="color:var(--rose)">無関係なビットを反転し誤訂正する</li>
-          </ul>
-        </div>
-        <div class="cmp-card cmp-focus">
-          <div class="cmp-head">(8,4) 拡張ハミング SECDED（$d_{\min} = 4$）</div>
-          <ul class="key-list" style="margin-top:0">
-            <li>シンドローム $\neq 0$ かつ全体パリティ $= 0$（偶数）</li>
-            <li>1 ビット誤りなら全体パリティは奇数になるはず</li>
-            <li>誤訂正せず、2 ビット誤りとして検出する</li>
-          </ul>
-        </div>
-      </div>
-      <figcaption>全体パリティを 1 ビット追加するだけで、1 ビット訂正と 2 ビット検出（SECDED：サーバー ECC メモリの標準）が両立します。</figcaption>
-    </figure>
+    <div class="tbl-cap">(8, 4) SECDED（$d_{\min} = 4$）のシンドロームと全体パリティによる判定表</div>
+    <div class="tbl-wrap">
+      <table class="dtbl">
+        <thead>
+          <tr>
+            <th class="c">シンドローム</th>
+            <th class="c">全体パリティ</th>
+            <th>判定と処理</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="k c">$= 0$</td>
+            <td class="c">偶数（0）</td>
+            <td><span class="mk-ok">誤りなし</span>（そのまま採用）</td>
+          </tr>
+          <tr>
+            <td class="k c">$= 0$</td>
+            <td class="c">奇数（1）</td>
+            <td>全体パリティビット自身の 1 bit 誤り（訂正可）</td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k c">$\neq 0$</td>
+            <td class="c">奇数（1）</td>
+            <td><span class="mk-ok">1 bit 誤り</span>（シンドロームの示す位置を自動訂正）</td>
+          </tr>
+          <tr>
+            <td class="k c">$\neq 0$</td>
+            <td class="c">偶数（0）</td>
+            <td><span class="mk-ng">2 bit 同時誤りを検出</span>（誤訂正せず上位へ通知）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>全体パリティを 1 ビット追加するだけで、1 ビット訂正と 2 ビット検出（SECDED：サーバー ECC メモリの標準）を誤訂正なしで両立できます。</p>
   </section>
 
   <section class="sec" id="s3">
