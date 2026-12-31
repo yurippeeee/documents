@@ -37,8 +37,7 @@
     <p class="ch-lead">暗号や誤り訂正で扱うのは、直線上に無限に続く数ではなく、時計の文字盤のように一周して 0 に戻る有限の数です。</p>
     <ul class="key-list ch-points">
       <li>余りが同じ数を同じ位置とみなす合同算術（mod）</li>
-      <li>割り算の代わりとなる乗法逆元と、互いに素の条件</li>
-      <li>素数を法とすると 0 以外のすべての数に逆元が存在することの証明</li>
+      <li>割り算の代わりとなる乗法逆元と、素数を法とする場合に逆元が揃う理由</li>
       <li>大きな法でも逆元を求められる拡張ユークリッドの互除法</li>
     </ul>
     <img class="ch-banner" src="assets/img/part1_math.jpg" alt="時計の文字盤と有限体の数学イメージ">
@@ -48,9 +47,8 @@
     <a href="#s1">01 時計の算数</a>
     <a href="#s2">02 割り算の破綻</a>
     <a href="#s3">03 乗法逆元</a>
-    <a href="#s4">04 素数と逆元の存在</a>
-    <a href="#s5">05 ユークリッドの互除法</a>
-    <a href="#s6">06 まとめ</a>
+    <a href="#s4">04 ユークリッドの互除法</a>
+    <a href="#s5">05 まとめ</a>
   </nav>
 
   <!-- Section 1 -->
@@ -132,62 +130,15 @@
       <div class="lab-out" id="l2-out"></div>
     </div>
 
-    <p>$a \cdot x \equiv 1 \pmod m$ が成り立つとは、「ある整数 $k$ が存在して $a \cdot x - m \cdot k = 1$ となる」ことです。もし $a$ と $m$ が $1$ より大きい共通の約数 $g$ を持つと、左辺の $a \cdot x - m \cdot k$ はどんな整数 $x, k$ を選んでも必ず $g$ の倍数になるため、$1$ にはなり得ません。たとえば $m=12,\; a=4$ では 4 の倍数（$0, 4, 8$）しか踏めず、逆元は存在しません。</p>
+    <p>$a \cdot x \equiv 1 \pmod m$ とは、ある整数 $k$ を用いて $a \cdot x - m \cdot k = 1$ と書けることです。$a$ と $m$ が $1$ より大きい共通の約数 $g$ を持つとき、左辺の $a \cdot x - m \cdot k$ はどんな整数 $x, k$ を入れても $g$ の倍数になるため、$1$ にはなりません。たとえば $m = 12,\; a = 4$ では $4$ の倍数（$0, 4, 8$）しか現れず、逆元は存在しません。</p>
+    <p>逆に $a$ と $m$ が互いに素なら、$x = 0, 1, \dots, m - 1$ に対する $a \cdot x \bmod m$ の値は 1 つも重複しません。仮に異なる $x_1 < x_2$（$0 \le x_1 < x_2 < m$）で余りが一致すると、差 $a(x_2 - x_1)$ が $m$ の倍数になります。$a$ と $m$ は互いに素なので $x_2 - x_1$ が $m$ の倍数になるはずですが、$0 < x_2 - x_1 < m$ のため矛盾します。余りの候補は $0$〜$m - 1$ の $m$ 通りしかないので、重複がなければ全目盛りがちょうど 1 回ずつ現れ、その中に $1$ になる $x$（逆元）がただ 1 つ定まります。</p>
+    <p>法に素数 $p$ を選ぶと、正の約数は $1$ と $p$ 自身だけなので、$1$ から $p - 1$ のどの数も $p$ と互いに素になります。したがって、素数を法とする世界では $0$ 以外のすべての数に逆元が存在します（第3章の有限体 $\mathrm{GF}(p)$）。</p>
   </section>
 
   <!-- Section 4 -->
   <section class="sec" id="s4">
-    <h2><span class="sn">04</span>素数と逆元の存在</h2>
-    <p>共通の約数 $g > 1$ があると逆元が存在できないことは分かりました。では逆に、$a$ と $m$ が互いに素（$\gcd(a, m) = 1$）であれば、本当に必ず逆元が存在するのでしょうか。$x = 0, 1, \dots, m-1$ に $a$ を掛けた余りの並びを、合成数と素数で比べてみます。</p>
-
-    <figure class="vis">
-      <div class="cmp-cap">$a \times 0,\; a \times 1,\; \dots,\; a \times (m-1)$ を $m$ で割った余りの並び</div>
-      <div class="cmp-grid">
-        <div class="cmp-card">
-          <div class="cmp-head">mod 6 で a = 2（共通の約数 2 あり）</div>
-          <p class="cmp-text-mono">0, 2, 4, <span style="color:var(--rose);font-weight:700">0, 2, 4</span></p>
-          <p class="cmp-sub">同じ余りが重複し、1 が一度も現れない</p>
-        </div>
-        <div class="cmp-card cmp-focus">
-          <div class="cmp-head">mod 7 で a = 3（互いに素）</div>
-          <p class="cmp-text-mono">0, 3, 6, 2, 5, <span style="color:var(--accent);font-weight:700">1</span>, 4</p>
-          <p class="cmp-sub">0〜6 の全 7 箇所が重複なく 1 回ずつ現れる（x = 5 で 3×5 ≡ 1）</p>
-        </div>
-      </div>
-      <figcaption>互いに素なときは余りに重複が起きないため、目盛りがすべて埋まり、その中に 1 が必ず含まれます。</figcaption>
-    </figure>
-
-    <p>この「重複しないので 1 が必ず現れる」という仕組みは、次の手順で一般に確かめられます。</p>
-
-    <div class="math-card">
-      <div class="mlabel">互いに素 ⟹ 逆元が存在する証明（重複なし）</div>
-      $$\begin{aligned}
-      a x_2 &\equiv a x_1 \pmod m \\
-      \Longrightarrow\quad a(x_2 - x_1) &\text{ は } m \text{ の倍数}
-      \end{aligned}$$
-    </div>
-
-    <ul class="key-list">
-      <li>$x = 0, 1, 2, \dots, m-1$ の $m$ 個について、$a \cdot x \bmod m$ の値を並べる</li>
-      <li>もし異なる 2 つの数 $x_1 < x_2$（$0 \le x_1 < x_2 \le m-1$）で同じ余りになったとすると、差 $a(x_2 - x_1)$ は $m$ の倍数になる</li>
-      <li>$a$ と $m$ が互いに素（共通の素因数を持たない）ならば、$m$ を作る素因数はすべて $(x_2 - x_1)$ の側に含まれなければならず、$x_2 - x_1$ が $m$ の倍数になる</li>
-      <li>しかし $1 \le x_2 - x_1 \le m-1$ なので $x_2 - x_1$ は $m$ の倍数になり得ず、仮定は矛盾する（つまり余りに重複は 1 つもない）</li>
-      <li>余りの候補は $0, 1, \dots, m-1$ の $m$ 種類しかなく、$m$ 個の値がすべて異なるのだから、すべての目盛りがちょうど 1 回ずつ現れる</li>
-      <li>したがって、その中に必ず「余りが $1$ になる $x$」がただ 1 つ存在し、それが $a$ の逆元になる</li>
-    </ul>
-
-    <p>ここで法 $m$ に素数 $p$ を選ぶと、素数の正の約数は $1$ と $p$ 自身だけなので、$1$ から $p-1$ までのどの数 $a$ を選んでも $p$ より小さく、共通の約数は $1$ しかあり得ません。</p>
-
-    <ul class="key-list">
-      <li>法が素数 $p$ なら、$0$ 以外のすべての数 $a \in \{1, 2, \dots, p-1\}$ に対して自動的に $\gcd(a, p) = 1$ が成り立つ</li>
-      <li>上の証明より、$0$ 以外のすべての数にただ 1 つの逆元が存在し、どの数でも割り算できる世界（第3章の有限体 $\mathrm{GF}(p)$）が構成できる</li>
-    </ul>
-  </section>
-
-  <!-- Section 5 -->
-  <section class="sec" id="s5">
-    <h2><span class="sn">05</span>ユークリッドの互除法による逆元の計算</h2>
-    <p>ここまでの証明で「$\gcd(a, m) = 1$ なら逆元が必ず存在する」ことが保証されました。12時間時計なら総当たりで探せますが、RSA 暗号では 600 桁を超える法を使うため総当たりは不可能です。</p>
+    <h2><span class="sn">04</span>ユークリッドの互除法による逆元の計算</h2>
+    <p>互いに素な数には逆元が存在しますが、12時間時計なら総当たりで探せても、RSA 暗号では 600 桁を超える法を使うため総当たりは不可能です。</p>
     <p>そこで使うのがユークリッドの互除法です。2 つの正の整数 $b, a$ を割って $b = q a + r$ と書くとき、$b$ と $a$ の公約数は差 $r = b - q a$ も割り、逆に $a$ と $r$ の公約数は $b = q a + r$ も割ります。したがって $\gcd(b, a) = \gcd(a, r)$ が成り立ち、長方形から最大の正方形を切り落として辺を小さくしても最大公約数は変わりません。</p>
 
     <div class="sum-grid">
@@ -197,7 +148,7 @@
 
     <div class="lab">
       <div class="lab-head"><span class="lab-tag">LIVE LAB 3</span><span class="lab-title">長方形タイリング ↔ 割り算 ↔ 逆元の代入 連動ラボ</span></div>
-      <p class="lab-desc">図の正方形（①②③…）と下の表の行が1対1で対応しています。「次の段」や表の行をクリックすると、切り出しの順序と余りの辺が強調表示されます。</p>
+      <p class="lab-desc">図の正方形（①②③…）と下の各段が 1 対 1 で対応しています。「次の段」や各段をクリックすると、切り出しの順序と余りの辺が強調表示されます。</p>
       <div class="lab-stage"><canvas id="l3-canvas"></canvas></div>
       <div class="lab-ctrls">
         <div class="fctrl"><label>逆元を求めたい数 a<b id="l3-av">7</b></label><input id="l3-a" type="range" min="2" max="55" value="7"></div>
@@ -211,9 +162,9 @@
     </div>
   </section>
 
-  <!-- Section 6 -->
-  <section class="sec" id="s6">
-    <h2><span class="sn">06</span>まとめ</h2>
+  <!-- Section 5 -->
+  <section class="sec" id="s5">
+    <h2><span class="sn">05</span>まとめ</h2>
     <ul class="key-list">
       <li>合同算術（mod）：足し算・引き算・掛け算は途中で余りに置き換えても結果が変わらない</li>
       <li>乗法逆元：掛けると 1 に戻る整数であり、$\gcd(a, m) = 1$ のとき余りが重複しないため必ずただ 1 つ存在する</li>
