@@ -111,7 +111,7 @@
       while (d % 2 === 0) { d /= 2; s++; }
       var bases = [2, 3, 5, 7].filter(function(a){ return a < n - 1; });
       var allPass = true;
-      var html = '<table class="dtbl"><thead><tr><th>証人候補 a</th><th>a^d mod n</th><th>2乗の連鎖</th><th>判定</th></tr></thead><tbody>';
+      var html = '<table class="dtbl"><thead><tr><th class="c nw">底 a</th><th class="c nw">a<sup>d</sup></th><th>2乗の連鎖</th><th class="c nw">判定</th></tr></thead><tbody>';
       bases.forEach(function(a){
         var x = CV.modPow(a, d, n);
         var chain = [x];
@@ -122,8 +122,8 @@
           if (x === n - 1) pass = true;
         }
         if (!pass) allPass = false;
-        html += '<tr><td><b>a = ' + a + '</b></td><td><code>' + chain[0] + '</code></td><td><code>' + chain.join(' → ') + '</code></td><td>' +
-          (pass ? '<span style="color:var(--green);font-weight:700">通過（素数かも）</span>' : '<span style="color:var(--rose);font-weight:700">✗ 合成数の証拠！</span>') + '</td></tr>';
+        html += '<tr><td class="k c nw">' + a + '</td><td class="c nw"><code>' + chain[0] + '</code></td><td><code>' + chain.join(' → ') + '</code></td><td class="c nw">' +
+          (pass ? '<span class="mk-ok">通過</span>' : '<span class="mk-ng">合成数</span>') + '</td></tr>';
       });
       html += '</tbody></table>';
       mrTbl.innerHTML = html;

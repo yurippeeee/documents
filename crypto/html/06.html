@@ -48,12 +48,12 @@
     <h2><span class="sn">01</span>ハミング距離と 3 方式の比較（3 ビット空間）</h2>
     <p>同じ長さの 2 つのビット列で、値が異なる桁の個数をハミング距離といいます（例：<code>000</code> と <code>011</code> の距離は 2）。送信に許されたビット列（符号語）どうしのハミング距離のうち最小の値を最小距離 $d_{\min}$ と呼びます。同じ 3 ビット空間（全 8 通り）の中で符号語を絞ると $d_{\min}$ が広がり、検出・訂正能力が変わります。</p>
 
-    <div class="tbl-cap">3 ビット空間（全 8 通り）における 3 方式の比較</div>
+    <div class="tbl-cap">3 ビット空間（全 8 通り）における 3 方式の比較（検出・訂正はビット数）</div>
     <div class="tbl-wrap">
       <table class="dtbl">
         <thead>
           <tr>
-            <th>方式</th>
+            <th class="nw">方式</th>
             <th>符号語</th>
             <th class="c">$d_{\min}$</th>
             <th class="c">検出</th>
@@ -62,25 +62,25 @@
         </thead>
         <tbody>
           <tr>
-            <td class="k">対策なし</td>
-            <td><code>000</code>〜<code>111</code>（8 個）</td>
+            <td class="k nw">対策なし</td>
+            <td><code>000</code>〜<code>111</code><span class="tbl-sub">8 個</span></td>
             <td class="c">1</td>
-            <td class="c"><span class="mk-ng">0 bit</span></td>
-            <td class="c"><span class="mk-ng">0 bit</span></td>
+            <td class="c"><span class="mk-ng">0</span></td>
+            <td class="c"><span class="mk-ng">0</span></td>
           </tr>
           <tr>
-            <td class="k">偶数パリティ</td>
-            <td><code>000, 011, 101, 110</code>（4 個）</td>
+            <td class="k nw">偶数パリティ</td>
+            <td><code>000, 011, 101, 110</code><span class="tbl-sub">4 個</span></td>
             <td class="c">2</td>
-            <td class="c"><span class="mk-ok">1 bit</span></td>
-            <td class="c"><span class="mk-ng">0 bit</span></td>
+            <td class="c"><span class="mk-ok">1</span></td>
+            <td class="c"><span class="mk-ng">0</span></td>
           </tr>
           <tr class="row-focus">
-            <td class="k">3 回繰り返し</td>
-            <td><code>000, 111</code>（2 個）</td>
+            <td class="k nw">3 回繰り返し</td>
+            <td><code>000, 111</code><span class="tbl-sub">2 個</span></td>
             <td class="c">3</td>
-            <td class="c"><span class="mk-ok">2 bit</span></td>
-            <td class="c"><span class="mk-ok">1 bit</span></td>
+            <td class="c"><span class="mk-ok">2</span></td>
+            <td class="c"><span class="mk-ok">1</span></td>
           </tr>
         </tbody>
       </table>

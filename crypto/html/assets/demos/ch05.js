@@ -108,14 +108,13 @@
         cur = nxt;
       }
 
-      var html = '<table class="dtbl"><thead><tr><th>段</th><th>A × x<sup>k</sup></th><th>2進ビット</th><th>Bのビット</th><th>次段へ xtime</th></tr></thead><tbody>';
+      var html = '<table class="dtbl"><thead><tr><th class="c nw">段</th><th class="nw">A × x<sup>k</sup></th><th class="c nw">B の桁</th><th>次段へ</th></tr></thead><tbody>';
       rows.forEach(function(r){
-        html += '<tr' + (r.bit ? ' style="background:var(--accent-soft)"' : '') + '>' +
-          '<td>x<sup>' + r.i + '</sup></td>' +
-          '<td><code>0x' + CV.hex2(r.val) + '</code></td>' +
-          '<td><code>' + r.val.toString(2).padStart(8, '0') + '</code></td>' +
-          '<td><b>' + r.bit + '</b>' + (r.bit ? ' ← XOR!' : '') + '</td>' +
-          '<td>' + (r.overflow ? '<span style="color:var(--amber)">最上位=1 → 左シフト ⊕ 0x1B</span>' : '左シフトのみ') + '</td></tr>';
+        html += '<tr' + (r.bit ? ' class="row-focus"' : '') + '>' +
+          '<td class="k c nw">x<sup>' + r.i + '</sup></td>' +
+          '<td class="nw"><code>0x' + CV.hex2(r.val) + '</code><span class="tbl-sub"><code>' + r.val.toString(2).padStart(8, '0') + '</code></span></td>' +
+          '<td class="c nw">' + (r.bit ? '<span class="mk-ok">1</span><span class="tbl-sub">加算</span>' : '<span class="mk-na">0</span>') + '</td>' +
+          '<td class="nw">' + (r.overflow ? '<span class="mk-ok">左シフト ⊕ 0x1B</span><span class="tbl-sub">最上位 = 1</span>' : '左シフトのみ') + '</td></tr>';
       });
       html += '</tbody></table>';
       vis.innerHTML = html;

@@ -114,34 +114,29 @@
       <table class="dtbl">
         <thead>
           <tr>
-            <th>方式（章）</th>
-            <th class="c">処理単位</th>
-            <th>得意な誤り・役割</th>
+            <th class="nw">方式</th>
+            <th>役割・特徴</th>
             <th>主な用途</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td class="k">ハミング / SECDED（08）</td>
-            <td class="c">1 bit</td>
-            <td>高速な 1 bit 訂正＋2 bit 検出</td>
+            <td class="k nw">ハミング<span class="tbl-sub">08章 · 1 bit</span></td>
+            <td>高速な 1 bit 訂正＋2 bit 検出（SECDED）</td>
             <td>サーバー ECC メモリ</td>
           </tr>
           <tr>
-            <td class="k">CRC（09）</td>
-            <td class="c">1 bit</td>
-            <td>軽量な誤り検出（バースト検出に強い）</td>
+            <td class="k nw">CRC<span class="tbl-sub">09章 · 1 bit</span></td>
+            <td>軽量な誤り検出（連続誤りに強い）</td>
             <td>Ethernet, USB, ZIP, PNG</td>
           </tr>
           <tr>
-            <td class="k">BCH 符号（10）</td>
-            <td class="c">1 bit</td>
+            <td class="k nw">BCH 符号<span class="tbl-sub">10章 · 1 bit</span></td>
             <td>任意の複数ビット誤りの同時訂正</td>
             <td>SSD（NAND フラッシュ）</td>
           </tr>
           <tr class="row-focus">
-            <td class="k">RS 符号（11）</td>
-            <td class="c">1 byte</td>
+            <td class="k nw">RS 符号<span class="tbl-sub">11章 · 1 byte</span></td>
             <td>連続傷（バースト誤り）・消失の訂正</td>
             <td>QR コード, CD/BD, 宇宙通信</td>
           </tr>

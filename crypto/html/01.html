@@ -89,13 +89,38 @@
     <div class="tbl-wrap">
       <table class="dtbl">
         <thead>
-          <tr><th>演算</th><th>15 に対する結果</th><th>3 に対する結果</th><th>判定</th></tr>
+          <tr>
+            <th class="nw">演算</th>
+            <th class="nw">15 の結果</th>
+            <th class="nw">3 の結果</th>
+            <th class="c nw">判定</th>
+          </tr>
         </thead>
         <tbody>
-          <tr><td>足し算（+4）</td><td><code>15 + 4 = 19 ≡ 7</code></td><td><code>3 + 4 = 7 ≡ 7</code></td><td>一致</td></tr>
-          <tr><td>引き算（−4）</td><td><code>15 − 4 = 11 ≡ 11</code></td><td><code>3 − 4 = −1 ≡ 11</code></td><td>一致</td></tr>
-          <tr><td>掛け算（×2）</td><td><code>15 × 2 = 30 ≡ 6</code></td><td><code>3 × 2 = 6 ≡ 6</code></td><td>一致</td></tr>
-          <tr><td>割り算（÷3）</td><td><code>15 ÷ 3 = 5</code></td><td><code>3 ÷ 3 = 1</code></td><td style="color:var(--rose)">不一致（5 ≠ 1）</td></tr>
+          <tr>
+            <td class="k nw">足し算<span class="tbl-sub">+4</span></td>
+            <td><code class="nw">15 + 4 = 19</code><br><code class="nw">≡ 7</code></td>
+            <td><code class="nw">3 + 4 = 7</code><br><code class="nw">≡ 7</code></td>
+            <td class="c nw"><span class="mk-ok">一致</span></td>
+          </tr>
+          <tr>
+            <td class="k nw">引き算<span class="tbl-sub">−4</span></td>
+            <td><code class="nw">15 − 4 = 11</code><br><code class="nw">≡ 11</code></td>
+            <td><code class="nw">3 − 4 = −1</code><br><code class="nw">≡ 11</code></td>
+            <td class="c nw"><span class="mk-ok">一致</span></td>
+          </tr>
+          <tr>
+            <td class="k nw">掛け算<span class="tbl-sub">×2</span></td>
+            <td><code class="nw">15 × 2 = 30</code><br><code class="nw">≡ 6</code></td>
+            <td><code class="nw">3 × 2 = 6</code><br><code class="nw">≡ 6</code></td>
+            <td class="c nw"><span class="mk-ok">一致</span></td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k nw">割り算<span class="tbl-sub">÷3</span></td>
+            <td><code class="nw">15 ÷ 3 = 5</code></td>
+            <td><code class="nw">3 ÷ 3 = 1</code></td>
+            <td class="c nw"><span class="mk-ng">不一致</span><span class="tbl-sub">5 ≠ 1</span></td>
+          </tr>
         </tbody>
       </table>
     </div>

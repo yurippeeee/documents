@@ -86,11 +86,29 @@
     <p>改ざん検知と認証の仕組みには、共通鍵を使う MAC（メッセージ認証コード、代表例 HMAC）と、公開鍵暗号を使うデジタル署名の 2 つがあります。HMAC は送受信者で同じ秘密鍵を共有するため当事者間の改ざんを検知できますが、受信者自身もタグを作れるため第三者への証明（否認防止）はできません。デジタル署名は文書のハッシュ値に対して送信者の秘密鍵で署名を作り、誰でも公開鍵で検証できるため、改ざん検知と本人証明を両立します。</p>
     <div class="tbl-wrap">
       <table class="dtbl">
-        <thead><tr><th>技術</th><th>使う鍵</th><th>できること</th><th>主な用途</th></tr></thead>
+        <thead>
+          <tr>
+            <th class="nw">技術</th>
+            <th class="nw">使う鍵</th>
+            <th>できること・用途</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>CRC（9章）</td><td>なし</td><td>偶然の通信ノイズを検出</td><td>Ethernet, USB, ZIP</td></tr>
-          <tr><td>HMAC</td><td>共通鍵（秘密）</td><td>改ざん検知＋当事者認証</td><td>API 認証, JWT, TLS 内部</td></tr>
-          <tr><td>デジタル署名</td><td>秘密鍵で署名／公開鍵で検証</td><td>改ざん検知＋本人証明＋第三者への否認防止</td><td>HTTPS 証明書, OS 更新, 署名文書</td></tr>
+          <tr>
+            <td class="k nw">CRC<span class="tbl-sub">09章</span></td>
+            <td class="nw">なし</td>
+            <td>偶然の通信ノイズ検出<span class="tbl-sub">Ethernet, USB, ZIP</span></td>
+          </tr>
+          <tr>
+            <td class="k nw">HMAC</td>
+            <td class="nw">共通鍵</td>
+            <td>改ざん検知＋当事者認証<span class="tbl-sub">API 認証, JWT, TLS</span></td>
+          </tr>
+          <tr class="row-focus">
+            <td class="k nw">デジタル署名</td>
+            <td class="nw">公開鍵ペア<span class="tbl-sub">秘密鍵で署名</span></td>
+            <td>改ざん検知＋本人証明＋否認防止<span class="tbl-sub">HTTPS 証明書, OS 更新</span></td>
+          </tr>
         </tbody>
       </table>
     </div>

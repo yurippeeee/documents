@@ -52,30 +52,30 @@
       <table class="dtbl">
         <thead>
           <tr>
-            <th>段階</th>
-            <th>Alice（手元）</th>
+            <th class="c nw">手順</th>
+            <th>Alice</th>
             <th class="c">公開通信路</th>
-            <th>Bob（手元）</th>
+            <th>Bob</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td class="k">1. 秘密を選ぶ</td>
-            <td>秘密 $a$ を生成</td>
-            <td class="c">素数 $p$、原始元 $g$</td>
-            <td>秘密 $b$ を生成</td>
+            <td class="k c nw">01</td>
+            <td>秘密 $a$ 生成</td>
+            <td class="c">素数 $p$<br>原始元 $g$</td>
+            <td>秘密 $b$ 生成</td>
           </tr>
           <tr>
-            <td class="k">2. 公開値を交換</td>
-            <td>$A = g^a \bmod p$</td>
-            <td class="c">$A \rightarrow$ ／ $\leftarrow B$</td>
-            <td>$B = g^b \bmod p$</td>
+            <td class="k c nw">02</td>
+            <td>$A = g^a$<span class="tbl-sub">$\mathrm{mod}\;p$</span></td>
+            <td class="c">$A \rightarrow$<br>$\leftarrow B$</td>
+            <td>$B = g^b$<span class="tbl-sub">$\mathrm{mod}\;p$</span></td>
           </tr>
           <tr class="row-focus">
-            <td class="k">3. 共有鍵を計算</td>
-            <td>$S = B^a \bmod p$</td>
-            <td class="c"><span class="mk-na">（送らない）</span></td>
-            <td>$S = A^b \bmod p$</td>
+            <td class="k c nw">03</td>
+            <td>$S = B^a$<span class="tbl-sub">$\mathrm{mod}\;p$</span></td>
+            <td class="c"><span class="mk-na">送らない</span></td>
+            <td>$S = A^b$<span class="tbl-sub">$\mathrm{mod}\;p$</span></td>
           </tr>
         </tbody>
       </table>
